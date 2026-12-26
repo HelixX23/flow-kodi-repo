@@ -27,6 +27,14 @@ msgctxt "#30103"
 msgid "Behaviour"
 msgstr "Verhalten"
 
+msgctxt "#30104"
+msgid "Live view"
+msgstr "Livebild"
+
+msgctxt "#30105"
+msgid "Advanced"
+msgstr "Erweitert"
+
 msgctxt "#30110"
 msgid "Frigate address"
 msgstr "Frigate-Adresse"
@@ -87,6 +95,10 @@ msgctxt "#30128"
 msgid "Pause per camera"
 msgstr "Pause je Kamera"
 
+msgctxt "#30129"
+msgid "Minimum duration"
+msgstr "Mindestdauer"
+
 msgctxt "#30130"
 msgid "Alerts only"
 msgstr "Nur Alarme"
@@ -131,6 +143,10 @@ msgctxt "#30148"
 msgid "Show bounding boxes"
 msgstr "Erkennungsrahmen anzeigen"
 
+msgctxt "#30149"
+msgid "Settings per camera …"
+msgstr "Einstellungen je Kamera …"
+
 msgctxt "#30150"
 msgid "After a fixed time"
 msgstr "Nach fester Zeit"
@@ -155,6 +171,10 @@ msgctxt "#30155"
 msgid "Bottom left"
 msgstr "Unten links"
 
+msgctxt "#30156"
+msgid "Centre"
+msgstr "Mitte"
+
 msgctxt "#30160"
 msgid "When to show"
 msgstr "Wann einblenden"
@@ -171,6 +191,22 @@ msgctxt "#30163"
 msgid "Play a sound"
 msgstr "Ton abspielen"
 
+msgctxt "#30164"
+msgid "Show during quiet hours"
+msgstr "In der Ruhezeit trotzdem zeigen"
+
+msgctxt "#30165"
+msgid "Quiet hours"
+msgstr "Ruhezeit"
+
+msgctxt "#30166"
+msgid "Quiet hours from"
+msgstr "Ruhezeit von"
+
+msgctxt "#30167"
+msgid "Quiet hours until"
+msgstr "Ruhezeit bis"
+
 msgctxt "#30170"
 msgid "Always"
 msgstr "Immer"
@@ -178,6 +214,58 @@ msgstr "Immer"
 msgctxt "#30171"
 msgid "Only while a video is playing"
 msgstr "Nur während ein Video läuft"
+
+msgctxt "#30172"
+msgid "Off"
+msgstr "Aus"
+
+msgctxt "#30173"
+msgid "Show nothing"
+msgstr "Nichts einblenden"
+
+msgctxt "#30174"
+msgid "Without sound"
+msgstr "Nur ohne Ton"
+
+msgctxt "#30175"
+msgid "People only"
+msgstr "Nur Personen"
+
+msgctxt "#30180"
+msgid "Instant notifications"
+msgstr "Sofortmeldungen"
+
+msgctxt "#30190"
+msgid "Assign button …"
+msgstr "Taste festlegen …"
+
+msgctxt "#30191"
+msgid "Remove button"
+msgstr "Taste entfernen"
+
+msgctxt "#30192"
+msgid "Type"
+msgstr "Art"
+
+msgctxt "#30193"
+msgid "Live video with sound"
+msgstr "Livevideo mit Ton"
+
+msgctxt "#30194"
+msgid "Large picture, video paused"
+msgstr "Großes Bild, Film angehalten"
+
+msgctxt "#30195"
+msgid "Address (empty = same as Frigate)"
+msgstr "Adresse (leer = wie Frigate)"
+
+msgctxt "#30196"
+msgid "Username"
+msgstr "Benutzername"
+
+msgctxt "#30197"
+msgid "Password"
+msgstr "Passwort"
 
 msgctxt "#30200"
 msgid "Frigate address and login."
@@ -194,6 +282,14 @@ msgstr "Aussehen und Dauer der Einblendung."
 msgctxt "#30203"
 msgid "What else happens when the overlay appears."
 msgstr "Was beim Einblenden zusätzlich passiert."
+
+msgctxt "#30204"
+msgid "Open the camera in full screen with one button while the overlay is visible."
+msgstr "Kamera während der Einblendung per Taste groß öffnen."
+
+msgctxt "#30205"
+msgid "Connection details. The defaults are usually fine."
+msgstr "Verbindung und Abfrage. Normalerweise passt hier alles."
 
 msgctxt "#30210"
 msgid "For example 192.168.1.10:5000 (no login) or https://192.168.1.10:8971 (with login). Port 5000 is used if none is given."
@@ -248,12 +344,16 @@ msgid "Only trigger for events in these zones. Separated by commas."
 msgstr "Nur Ereignisse in diesen Zonen auslösen. Durch Komma getrennt."
 
 msgctxt "#30227"
-msgid "Shorter reacts faster, longer is easier on slow devices."
-msgstr "Kürzer reagiert schneller, länger schont schwache Geräte."
+msgid "Applies when instant notifications are unavailable. Shorter reacts faster, longer is easier on slow devices."
+msgstr "Gilt, wenn keine Sofortmeldungen ankommen. Kürzer reagiert schneller, länger schont schwache Geräte."
 
 msgctxt "#30228"
 msgid "How long a camera stays quiet after closing. Useful for busy streets."
 msgstr "So lange bleibt eine Kamera nach dem Ausblenden still. Hilfreich an belebten Straßen."
+
+msgctxt "#30229"
+msgid "Only show the overlay once an object has been visible this long. Filters brief false alarms, but the overlay appears later. 0 = immediately."
+msgstr "Einblenden erst, wenn ein Objekt so lange zu sehen ist. Filtert kurze Fehlalarme, die Einblendung kommt dafür entsprechend später. 0 = sofort."
 
 msgctxt "#30240"
 msgid "\"While the event is active\" keeps the camera open until Frigate ends the event, usually about 40 seconds after the last movement."
@@ -291,6 +391,10 @@ msgctxt "#30248"
 msgid "Shows Frigate's boxes around detected objects."
 msgstr "Zeigt die Rahmen von Frigate um erkannte Objekte."
 
+msgctxt "#30249"
+msgid "Individual corner, size, duration, sound, minimum duration and quiet hours for each camera."
+msgstr "Eigene Ecke, Größe, Dauer, Ton, Mindestdauer und Ruhezeit für einzelne Kameras."
+
 msgctxt "#30260"
 msgid "Always, or only while a video is playing."
 msgstr "Immer oder nur, während ein Video läuft."
@@ -306,6 +410,46 @@ msgstr "Hält das Video an und setzt es nach dem Ausblenden fort."
 msgctxt "#30263"
 msgid "Short chime when the overlay appears. Kodi cannot play it during audio passthrough."
 msgstr "Kurzer Gong beim Einblenden. Bei durchgeschleiftem Ton (Passthrough) spielt Kodi ihn nicht ab."
+
+msgctxt "#30265"
+msgid "What applies during this time. Cameras shown manually always appear."
+msgstr "Was in dieser Zeit gilt. Von Hand eingeblendete Kameras erscheinen immer."
+
+msgctxt "#30266"
+msgid "Uses the clock of this Kodi device."
+msgstr "Es gilt die Uhr dieses Kodi-Geräts."
+
+msgctxt "#30267"
+msgid "May be after midnight, for example 22:00 to 06:00."
+msgstr "Darf nach Mitternacht liegen, zum Beispiel 22:00 bis 06:00."
+
+msgctxt "#30280"
+msgid "Frigate reports events by itself, so the image appears faster. If the channel fails, the add-on falls back to checking regularly."
+msgstr "Frigate meldet Ereignisse von selbst, das Bild erscheint schneller. Ist der Kanal gestört, fragt das Addon automatisch wieder ab."
+
+msgctxt "#30290"
+msgid "The next button you press will open the live view while the overlay is visible. Press it again to return to your video."
+msgstr "Die nächste gedrückte Taste öffnet während der Einblendung das Livebild. Noch einmal drücken führt zurück zum Film."
+
+msgctxt "#30291"
+msgid "Releases the button. Please do this before uninstalling the add-on."
+msgstr "Gibt die Taste wieder frei. Bitte vor dem Deinstallieren des Addons ausführen."
+
+msgctxt "#30292"
+msgid "Live video interrupts your video and resumes it at the same position. The large picture only pauses it, but shows still images without sound."
+msgstr "Livevideo unterbricht den Film und setzt ihn danach an derselben Stelle fort. Das große Bild hält den Film nur an, zeigt aber Einzelbilder ohne Ton."
+
+msgctxt "#30295"
+msgid "The live stream uses port 8554. It must be set up under go2rtc in Frigate and the port must be open."
+msgstr "Der Livestream kommt von Port 8554. Er muss in Frigate unter go2rtc eingerichtet und der Port freigegeben sein."
+
+msgctxt "#30296"
+msgid "Only needed if the go2rtc live stream has its own credentials."
+msgstr "Nur nötig, wenn der Livestream in go2rtc eigene Zugangsdaten hat."
+
+msgctxt "#30297"
+msgid "Kodi stores the password unencrypted in the add-on data."
+msgstr "Kodi speichert das Passwort unverschlüsselt in den Addon-Daten."
 
 msgctxt "#30400"
 msgid "Show a camera now"
@@ -334,6 +478,10 @@ msgstr "an"
 msgctxt "#30406"
 msgid "off"
 msgstr "aus"
+
+msgctxt "#30407"
+msgid "Open live view of a camera"
+msgstr "Livebild einer Kamera öffnen"
 
 msgctxt "#30420"
 msgid "Please enter the Frigate address in the settings first."
@@ -398,6 +546,78 @@ msgstr "Diese Frigate-Version ist zu alt. Benötigt wird 0.14 oder neuer."
 msgctxt "#30436"
 msgid "Unexpected response. Is this really the Frigate address?"
 msgstr "Unerwartete Antwort. Ist das wirklich die Adresse von Frigate?"
+
+msgctxt "#30440"
+msgid "Opening live view …"
+msgstr "Livebild wird geöffnet …"
+
+msgctxt "#30441"
+msgid "Live stream cannot be reached. Is port 8554 open?"
+msgstr "Livestream nicht erreichbar. Ist Port 8554 freigegeben?"
+
+msgctxt "#30442"
+msgid "The previous video could not be resumed."
+msgstr "Das vorige Video ließ sich nicht fortsetzen."
+
+msgctxt "#30443"
+msgid "No live stream (go2rtc) is set up for this camera in Frigate."
+msgstr "In Frigate ist für diese Kamera kein Livestream (go2rtc) eingerichtet."
+
+msgctxt "#30444"
+msgid "The live stream requires different credentials."
+msgstr "Der Livestream verlangt andere Zugangsdaten."
+
+msgctxt "#30450"
+msgid "Press the button you want to use"
+msgstr "Jetzt die gewünschte Taste drücken"
+
+msgctxt "#30451"
+msgid "Preferably an unused one such as a colour button. Back cancels."
+msgstr "Am besten eine sonst ungenutzte, etwa eine Farbtaste. Zurück bricht ab."
+
+msgctxt "#30452"
+msgid "No button detected."
+msgstr "Keine Taste erkannt."
+
+msgctxt "#30453"
+msgid "Kodi needs this button itself. Please choose another one."
+msgstr "Diese Taste braucht Kodi selbst. Bitte eine andere wählen."
+
+msgctxt "#30454"
+msgid "The button is set up. It opens the live view while an overlay is visible, otherwise a camera selection."
+msgstr "Die Taste ist eingerichtet. Während einer Einblendung öffnet sie das Livebild, sonst eine Kameraauswahl."
+
+msgctxt "#30455"
+msgid "The button has been released."
+msgstr "Die Taste ist wieder frei."
+
+msgctxt "#30456"
+msgid "No button is set up."
+msgstr "Es ist keine Taste eingerichtet."
+
+msgctxt "#30470"
+msgid "{} s"
+msgstr "{} s"
+
+msgctxt "#30471"
+msgid "Yes"
+msgstr "Ja"
+
+msgctxt "#30472"
+msgid "No"
+msgstr "Nein"
+
+msgctxt "#30473"
+msgid "Same as general settings"
+msgstr "Wie allgemein eingestellt"
+
+msgctxt "#30474"
+msgid "Default"
+msgstr "Standard"
+
+msgctxt "#30475"
+msgid "Reset everything to default"
+msgstr "Alles auf Standard zurücksetzen"
 
 msgctxt "#30500"
 msgid "Person"

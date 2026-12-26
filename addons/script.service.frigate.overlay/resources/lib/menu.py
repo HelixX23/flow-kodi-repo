@@ -2,8 +2,9 @@
 """Menü des Addons und Befehle für RunScript(...)."""
 import xbmcgui
 
-from . import kodi
+from . import keys, kodi
 from .client import FrigateError, camera_names, object_labels, zone_names
+from .rules import read_overrides, write_overrides
 
 SELECTIONS = {
     'select_cameras': ('cameras', 30121, camera_names),
@@ -12,6 +13,8 @@ SELECTIONS = {
                                       for label in object_labels(config)}),
     'select_zones': ('zones', 30125, zone_names),
 }
+
+POSITION_TEXTS = (30152, 30153, 30154, 30155, 30156)
 
 
 def main(arguments):
@@ -22,6 +25,17 @@ def main(arguments):
         kodi.tell_service('hide')
     elif command == 'toggle':
         _toggle()
+    elif command == 'live':
+        _live(arguments[1:])
+    elif command == 'cameras':
+        _camera_rules()
+        kodi.addon().openSettings()
+    elif command == 'learn_key':
+        keys.learn()
+        kodi.addon().openSettings()
+    elif command == 'forget_key':
+        keys.forget()
+        kodi.addon().openSettings()
     elif command == 'test':
         _test()
         kodi.addon().openSettings()
@@ -40,6 +54,7 @@ def _menu():
     state = kodi.text(30405 if settings.enabled else 30406)
     entries = [
         (kodi.text(30400), lambda: _show([])),
+        (kodi.text(30407), lambda: _live([])),
         (kodi.text(30401), lambda: kodi.tell_service('hide')),
         (kodi.text(30402).format(state), _toggle),
         (kodi.text(30403), _test),
@@ -85,17 +100,29 @@ def _show(arguments):
             data['duration'] = arguments[1].strip()
         kodi.tell_service('show', data)
         return
+    camera, title = _choose_camera(30400)
+    if camera:
+        kodi.tell_service('show', {'camera': camera, 'title': title})
+
+
+def _live(arguments):
+    camera = arguments[0].strip() if arguments else _choose_camera(30407)[0]
+    if camera:
+        kodi.tell_service('live', {'camera': camera})
+
+
+def _choose_camera(heading):
     result = _config()
     if not result:
-        return
+        return None, None
     cameras = camera_names(result[1])
     if not cameras:
         _complain(kodi.text(30424))
-        return
+        return None, None
     names = list(cameras)
-    choice = xbmcgui.Dialog().select(kodi.text(30400), [cameras[name] for name in names])
-    if choice >= 0:
-        kodi.tell_service('show', {'camera': names[choice], 'title': cameras[names[choice]]})
+    choice = xbmcgui.Dialog().select(
+        kodi.text(heading), [cameras[name] for name in names])
+    return (names[choice], cameras[names[choice]]) if choice >= 0 else (None, None)
 
 
 def _toggle():
@@ -136,3 +163,82 @@ def _select(setting, heading, options_from):
     # sind später hinzugefügte Kameras automatisch dabei.
     chosen = [] if len(picked) == len(keys) else [keys[index] for index in picked]
     source.setSetting(setting, ','.join(chosen))
+
+
+# -- Abweichende Einstellungen je Kamera --------------------------------------
+
+def _seconds(value):
+    return kodi.text(30470).format(value)
+
+
+def _yes_no(value):
+    return kodi.text(30471 if value else 30472)
+
+
+# (Schlüssel, Beschriftung, mögliche Werte, Anzeige eines Werts)
+CAMERA_OPTIONS = (
+    ('position', 30143, range(5), lambda value: kodi.text(POSITION_TEXTS[value])),
+    ('width', 30144, (15, 20, 25, 30, 40, 50, 60, 70, 80), '{} %'.format),
+    ('duration', 30141, (5, 10, 15, 20, 30, 45, 60, 90, 120), _seconds),
+    ('sound', 30163, (1, 0), _yes_no),
+    ('pause', 30162, (1, 0), _yes_no),
+    ('min_seconds', 30129, (0, 2, 3, 5, 8, 10, 15), _seconds),
+    ('quiet', 30164, (1, 0), _yes_no),
+)
+
+
+def _camera_rules():
+    result = _config()
+    if not result:
+        return
+    cameras = camera_names(result[1])
+    if not cameras:
+        _complain(kodi.text(30424))
+        return
+    names = list(cameras)
+    chosen = 0
+    while True:
+        overrides = read_overrides(kodi.addon().getSetting('camera_rules'))
+        entries = []
+        for name in names:
+            own = overrides.get(name, {})
+            details = ', '.join(
+                '{}: {}'.format(kodi.text(label), show(own[key]))
+                for key, label, _, show in CAMERA_OPTIONS if key in own)
+            entries.append(xbmcgui.ListItem(cameras[name], details or kodi.text(30473)))
+        chosen = xbmcgui.Dialog().select(
+            kodi.text(30149), entries, preselect=chosen, useDetails=True)
+        if chosen < 0:
+            return
+        _one_camera(names[chosen], cameras[names[chosen]])
+
+
+def _one_camera(camera, title):
+    chosen = 0
+    while True:
+        overrides = read_overrides(kodi.addon().getSetting('camera_rules'))
+        own = overrides.setdefault(camera, {})
+        entries = ['{}: {}'.format(
+            kodi.text(label), show(own[key]) if key in own else kodi.text(30474))
+            for key, label, _, show in CAMERA_OPTIONS]
+        entries.append(kodi.text(30475))
+        chosen = xbmcgui.Dialog().select(title, entries, preselect=max(0, chosen))
+        if chosen < 0:
+            return
+        if chosen == len(CAMERA_OPTIONS):
+            overrides.pop(camera)
+        else:
+            key, label, values, show = CAMERA_OPTIONS[chosen]
+            values = list(values)
+            current = values.index(own[key]) + 1 if own.get(key) in values else 0
+            choice = xbmcgui.Dialog().select(
+                '{} – {}'.format(title, kodi.text(label)),
+                [kodi.text(30474)] + [show(value) for value in values],
+                preselect=current)
+            if choice < 0:
+                continue
+            if choice == 0:
+                own.pop(key, None)
+            else:
+                own[key] = values[choice - 1]
+        kodi.addon().setSetting('camera_rules', write_overrides(overrides))

@@ -33,11 +33,31 @@ Kodi speichert das Passwort unverschlüsselt. Lege dafür am besten einen eigene
 
 Kodi kann nur ein Video gleichzeitig abspielen. Die Kachel zeigt deshalb Einzelbilder (1 bis 5 pro Sekunde) ohne Ton.
 
+### Livebild auf Tastendruck
+
+1. In den Einstellungen unter **Livebild → Taste festlegen …** die gewünschte Taste drücken, am besten eine sonst ungenutzte.
+2. Während einer Einblendung öffnet diese Taste die Kamera als echtes Video im Vollbild. Noch einmal drücken, **Zurück** oder **Stopp** führt zum Film zurück, an dieselbe Stelle. Ohne Einblendung öffnet die Taste eine Kameraauswahl.
+
+Voraussetzung ist ein Livestream in Frigate: Die Kamera muss unter `go2rtc` eingetragen und Port `8554` vom Kodi-Gerät aus erreichbar sein. Fehlt der Stream, zeigt das Addon stattdessen ein großes Bild und hält den Film nur an. Dieses Verhalten lässt sich unter **Art** auch fest einstellen, zum Beispiel, wenn ein Streaming-Addon seine Videos nicht an derselben Stelle fortsetzen kann.
+
+Vor dem Deinstallieren des Addons bitte **Taste entfernen** wählen, sonst bleibt die Taste belegt.
+
+### Einstellungen je Kamera, Ruhezeit, Mindestdauer
+
+- **Anzeige → Einstellungen je Kamera …** legt Ecke, Größe, Dauer, Ton, Pause, Mindestdauer und Ruhezeit für einzelne Kameras fest. Alles andere folgt den allgemeinen Einstellungen.
+- **Verhalten → Ruhezeit** blendet nachts nichts ein, nur ohne Ton oder nur Personen. Einzelne Kameras können ausgenommen werden.
+- **Ereignisse → Mindestdauer** zeigt ein Ereignis erst, wenn ein Objekt so lange zu sehen ist.
+
+### Sofortmeldungen
+
+Frigate meldet Ereignisse über einen WebSocket (`/ws`) von selbst. Lässt ein Reverse-Proxy das nicht durch, fragt das Addon wie bisher regelmäßig ab.
+
 ### Befehle für Tasten
 
 ```
 RunScript(script.service.frigate.overlay,show,einfahrt,20)
 RunScript(script.service.frigate.overlay,hide)
+RunScript(script.service.frigate.overlay,live,einfahrt)
 RunScript(script.service.frigate.overlay,toggle)
 ```
 
@@ -71,7 +91,7 @@ data:
     title: Es klingelt
 ```
 
-`message: hide` schließt die Einblendung.
+`message: hide` schließt die Einblendung, `message: live` mit `camera` öffnet das Livebild und schließt es beim zweiten Aufruf wieder.
 
 ## Eine neue Version veröffentlichen
 

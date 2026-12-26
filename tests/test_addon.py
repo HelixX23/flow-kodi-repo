@@ -1,9 +1,12 @@
 """Tests der Teile, die ohne Kodi laufen."""
+import json
 import shutil
+import socket
 import ssl
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -13,10 +16,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'addons' / 'script.service.frigate.overlay'))
 sys.path.insert(0, str(ROOT / 'tests'))
 
-from fake_frigate import PLAIN_JPEG, FakeFrigate  # noqa: E402
+from fake_frigate import PLAIN_JPEG, FakeFrigate, frame  # noqa: E402
 from resources.lib import client as frigate  # noqa: E402
-from resources.lib import layout  # noqa: E402
-from resources.lib.tracker import EventFilter, EventTracker  # noqa: E402
+from resources.lib import layout, rules  # noqa: E402
+from resources.lib.push import PushChannel  # noqa: E402
+from resources.lib.tracker import EventFilter, EventTracker, parse_segment  # noqa: E402
+from resources.lib.websocket import WebSocket, WebSocketClosed  # noqa: E402
 
 
 class AddressTest(unittest.TestCase):
@@ -138,6 +143,12 @@ class ServerTest(unittest.TestCase):
         trusting = frigate.FrigateClient(server.url, 'kodi', 'geheim', False)
         self.addCleanup(trusting.close)
         self.assertEqual(trusting.version(), '0.18.4-fake')
+        # Sofortmeldungen laufen über dieselbe verschlüsselte Verbindung
+        channel = trusting.open_websocket('/ws')
+        self.addCleanup(channel.close)
+        self.assertIn(b'stats', channel.receive(3))
+        server.start_event('a', 'einfahrt')
+        self.assertIn(b'"reviews"', channel.receive(3))
 
     def test_image_for_old_and_new_versions(self):
         for old_style in (False, True):
@@ -157,6 +168,124 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(frigate.object_labels(config),
                          ['bark', 'car', 'dog', 'package', 'person'])
         self.assertEqual(frigate.zone_names(config), {'vor_dem_haus': 'Vor dem haus'})
+
+    def test_live_stream_names(self):
+        config = frigate.FrigateClient(self.serve().url).config()
+        self.assertEqual(frigate.live_stream(config, 'einfahrt'), 'einfahrt_hd')
+        self.assertEqual(frigate.live_stream(config, 'haustuer'), 'haustuer')
+        self.assertEqual(frigate.live_stream(config, 'garten_hinten'), '')
+        # bis Frigate 0.15 hieß die Einstellung anders
+        config['cameras']['garten_hinten']['live'] = {'stream_name': 'einfahrt_hd'}
+        self.assertEqual(frigate.live_stream(config, 'garten_hinten'), 'einfahrt_hd')
+
+    def test_single_event(self):
+        server = self.serve()
+        client = frigate.FrigateClient(server.url)
+        self.addCleanup(client.close)
+        server.start_event('a', 'einfahrt', start=100.0)
+        self.assertEqual(client.event('a-objekt')['start_time'], 100.0)
+        self.assertIsNone(client.event('gibt-es-nicht'))
+
+
+class PushTest(unittest.TestCase):
+    def channel(self, server, *login):
+        self.addCleanup(server.stop)
+        messages = []
+        channel = PushChannel(frigate.FrigateClient(server.url, *login), messages.append)
+        channel.messages = messages
+        channel.start()
+        self.addCleanup(channel.join, 3)
+        self.addCleanup(channel.stop)
+        return channel
+
+    def wait(self, condition, seconds=5):
+        until = time.monotonic() + seconds
+        while time.monotonic() < until:
+            if condition():
+                return True
+            time.sleep(0.02)
+        return False
+
+    def test_event_arrives_immediately(self):
+        server = FakeFrigate()
+        channel = self.channel(server)
+        self.assertTrue(self.wait(lambda: channel.connected and server.sockets))
+        begun, items = time.monotonic(), []
+        server.start_event('a', 'einfahrt')
+        self.assertTrue(self.wait(lambda: items.extend(channel.take()) or items))
+        self.assertLess(time.monotonic() - begun, 0.5)
+        self.assertEqual(parse_segment(items[0]).camera, 'einfahrt')
+        server.end_event('a')
+        items = []
+        self.assertTrue(self.wait(lambda: items.extend(channel.take()) or items))
+        self.assertIsNotNone(parse_segment(items[0]).end)
+
+    def test_login_is_used(self):
+        server = FakeFrigate(credentials=('kodi', 'geheim'))
+        channel = self.channel(server, 'kodi', 'geheim')
+        self.assertTrue(self.wait(lambda: channel.connected))
+        self.assertEqual(server.logins, 1)
+
+    def test_blocked_channel_reports_once_and_recovers(self):
+        server = FakeFrigate()
+        server.push_enabled = False
+        with mock.patch('resources.lib.push.FIRST_RETRY', 0.05):
+            channel = self.channel(server)
+            self.assertTrue(self.wait(lambda: channel.messages))
+            time.sleep(0.4)
+            self.assertEqual(len(channel.messages), 1)
+            self.assertFalse(channel.connected)
+            server.push_enabled = True
+            self.assertTrue(self.wait(lambda: channel.connected and channel.resync))
+
+    def test_stops_quickly(self):
+        server = FakeFrigate()
+        channel = self.channel(server)
+        self.wait(lambda: channel.connected)
+        begun = time.monotonic()
+        channel.stop()
+        channel.join(3)
+        self.assertFalse(channel.is_alive())
+        self.assertLess(time.monotonic() - begun, 1.5)
+
+
+class WebSocketTest(unittest.TestCase):
+    def setUp(self):
+        self.server, client = socket.socketpair()
+        self.addCleanup(self.server.close)
+        with mock.patch.object(WebSocket, '_handshake'):
+            self.client = WebSocket(client, 'x', '/')
+        self.addCleanup(self.client.close)
+
+    def test_sizes(self):
+        for size in (0, 1, 125, 126, 65535, 65536, 300000):
+            data = b'x' * size
+            thread = threading.Thread(target=self.server.sendall, args=(frame(1, data),))
+            thread.start()
+            self.assertEqual(self.client.receive(3), data, size)
+            thread.join()
+
+    def test_fragments_with_ping_in_between(self):
+        self.server.sendall(frame(1, b'Hal', final=False) + frame(9, b'p')
+                            + frame(0, b'lo') + frame(1, b'zwei'))
+        self.assertEqual(self.client.receive(1), b'Hallo')
+        self.assertEqual(self.client.receive(1), b'zwei')
+        pong = self.server.recv(64)
+        self.assertEqual(pong[0], 0x8A)
+        self.assertTrue(pong[1] & 0x80, 'Client muss maskieren')
+
+    def test_split_delivery_and_silence(self):
+        self.assertIsNone(self.client.receive(0.05))
+        data = frame(1, b'y' * 200)
+        self.server.sendall(data[:3])
+        self.assertIsNone(self.client.receive(0.05))
+        self.server.sendall(data[3:])
+        self.assertEqual(self.client.receive(1), b'y' * 200)
+
+    def test_close(self):
+        self.server.sendall(frame(8, b''))
+        with self.assertRaises(WebSocketClosed):
+            self.client.receive(1)
 
 
 def review(identifier, camera='einfahrt', severity='alert', end=None, objects=('person',),
@@ -227,6 +356,25 @@ class TrackerTest(unittest.TestCase):
             review('spaeter', 'haustuer', start=2000), review('frueher')])),
             ['frueher', 'spaeter'])
 
+    def test_push_and_poll_do_not_double(self):
+        tracker = self.tracker()
+        self.assertEqual(self.ids(tracker.push(review('a'))), ['a'])
+        self.assertEqual(self.ids(tracker.push(review('a'))), [])
+        fresh, running = tracker.update([review('a')])
+        self.assertEqual((fresh, list(running)), ([], ['einfahrt']))
+        _, running = tracker.push(review('a', end=1010.0), 1011)
+        self.assertEqual(running, {})
+
+    def test_push_before_first_poll_stays_quiet(self):
+        tracker = EventTracker(EventFilter())
+        self.assertEqual(self.ids(tracker.push(review('a'))), [])
+        self.assertEqual(self.ids(tracker.update([review('a')])), [])
+
+    def test_push_respects_filters(self):
+        tracker = self.tracker(cameras=['haustuer'])
+        self.assertEqual(tracker.push(review('a')), ([], {}))
+        self.assertEqual(tracker.push('Unsinn'), ([], {}))
+
     def test_broken_entries_are_skipped(self):
         self.assertEqual(self.ids(self.tracker().update([{}, {'id': 1}, review('a')])), ['a'])
 
@@ -238,31 +386,95 @@ class LayoutTest(unittest.TestCase):
 
     def test_everything_stays_on_screen(self):
         wide, portrait = 16 / 9, 9 / 16
+        corners = (layout.TOP_RIGHT, layout.TOP_LEFT, layout.BOTTOM_RIGHT, layout.BOTTOM_LEFT)
+        mixes = [[position] * 4 for position in corners + (layout.CENTER,)]
+        mixes += [[a, b, c, d] for a in corners for b in corners for c in corners[:2]
+                  for d in corners[2:]]
         for screen in ((1920, 1080), (1280, 720)):
-            for position in range(4):
-                for percent in (15, 30, 60):
-                    for aspects in ([wide], [portrait], [wide] * 4, [wide, portrait, 4 / 3]):
-                        tiles = layout.arrange(*screen, aspects, position, percent, True)
-                        previous = None
-                        for tile in tiles:
-                            frame, image = tile.frame, tile.image
-                            label = (screen, position, percent, aspects)
-                            self.assertGreaterEqual(frame.x, 0, label)
-                            self.assertGreaterEqual(frame.y, 0, label)
-                            self.assertLessEqual(frame.x + frame.width, screen[0], label)
-                            self.assertLessEqual(frame.y + frame.height, screen[1], label)
-                            self.assertGreater(tile.caption.width, 0, label)
-                            if previous:
-                                self.assertTrue(
-                                    frame.y >= previous.y + previous.height
-                                    or previous.y >= frame.y + frame.height, label)
-                            previous = frame
-                            self.assertGreater(image.width, 0)
+            for percent in (15, 30, 60, 88):
+                for aspects in ([wide], [portrait], [wide] * 4, [wide, portrait, 4 / 3, wide]):
+                    for mix in mixes:
+                        self.check(screen, [
+                            layout.Wish(aspect, position, percent)
+                            for aspect, position in zip(aspects, mix)])
+
+    def check(self, screen, wishes):
+        label = (screen, wishes)
+        tiles = layout.arrange(screen[0], screen[1], wishes, True)
+        frames = [tile.frame for tile in tiles]
+        for frame_, tile in zip(frames, tiles):
+            self.assertGreaterEqual(min(frame_.x, frame_.y), 0, label)
+            self.assertLessEqual(frame_.x + frame_.width, screen[0], label)
+            self.assertLessEqual(frame_.y + frame_.height, screen[1], label)
+            self.assertGreater(min(tile.image.width, tile.image.height,
+                                   tile.caption.width), 0, label)
+        for index, one in enumerate(frames):
+            for two in frames[index + 1:]:
+                self.assertTrue(
+                    one.x + one.width <= two.x or two.x + two.width <= one.x
+                    or one.y + one.height <= two.y or two.y + two.height <= one.y, label)
 
     def test_picture_is_not_distorted(self):
         for aspect in (16 / 9, 4 / 3, 9 / 16, 32 / 9):
-            image = layout.arrange(1920, 1080, [aspect])[0].image
+            image = layout.arrange(1920, 1080, [layout.Wish(aspect, 0, 30)])[0].image
             self.assertAlmostEqual(image.width / image.height, aspect, delta=0.03)
+
+    def test_center(self):
+        frame_ = layout.arrange(1920, 1080, [layout.Wish(16 / 9, layout.CENTER, 50)])[0].frame
+        self.assertAlmostEqual(frame_.x + frame_.width / 2, 960, delta=1)
+        self.assertAlmostEqual(frame_.y + frame_.height / 2, 540, delta=1)
+
+
+class RulesTest(unittest.TestCase):
+    defaults = rules.Look(position=0, width=30, duration=20, sound=False, pause=False,
+                          min_seconds=0, ignores_quiet=False)
+
+    def segment(self, camera='einfahrt', label='person'):
+        return parse_segment(review('a', camera, objects=[label]))
+
+    def test_camera_overrides(self):
+        text = rules.write_overrides({'haustuer': {'position': 4, 'sound': 1}, 'leer': {}})
+        self.assertEqual(json.loads(text), {'haustuer': {'position': 4, 'sound': 1}})
+        own = rules.Rules(self.defaults, rules.read_overrides(text))
+        self.assertEqual(own.look('haustuer'), self.defaults._replace(position=4, sound=True))
+        self.assertEqual(own.look('einfahrt'), self.defaults)
+
+    def test_damaged_overrides_are_ignored(self):
+        for text in ('', 'kaputt', '[]', '{"a": 5}', '{"a": {"position": "x", "fremd": 1}}'):
+            self.assertEqual(rules.read_overrides(text), {}, text)
+
+    def test_quiet_time_over_midnight(self):
+        night = rules.Rules(self.defaults, {}, rules.QUIET_HIDE, '22:00', '06:00')
+        for clock, quiet in (('21:59', False), ('22:00', True), ('00:00', True),
+                             ('05:59', True), ('06:00', False), ('12:00', False)):
+            self.assertEqual(night.is_quiet(rules.minutes(clock)), quiet, clock)
+        noon = rules.Rules(self.defaults, {}, rules.QUIET_HIDE, '13:00:00', '14:30')
+        self.assertTrue(noon.is_quiet(rules.minutes('14:29')))
+        self.assertFalse(noon.is_quiet(rules.minutes('22:00')))
+        for start, end in (('', '06:00'), ('25:00', '06:00'), ('08:00', '08:00')):
+            broken = rules.Rules(self.defaults, {}, rules.QUIET_HIDE, start, end)
+            self.assertFalse(broken.is_quiet(rules.minutes('08:00')), (start, end))
+
+    def test_quiet_modes(self):
+        loud = self.defaults._replace(sound=True)
+        own = {'haustuer': {'quiet': 1}}
+        now = rules.minutes('23:00')
+        hide = rules.Rules(loud, own, rules.QUIET_HIDE)
+        self.assertIsNone(hide.decide(self.segment(), now))
+        self.assertEqual(hide.decide(self.segment(), rules.minutes('12:00')), loud)
+        self.assertTrue(hide.decide(self.segment('haustuer'), now).sound)
+        silent = rules.Rules(loud, own, rules.QUIET_SILENT)
+        self.assertFalse(silent.decide(self.segment(), now).sound)
+        persons = rules.Rules(loud, own, rules.QUIET_PERSONS)
+        self.assertIsNotNone(persons.decide(self.segment(), now))
+        self.assertIsNone(persons.decide(self.segment(label='car'), now))
+        self.assertIsNotNone(rules.Rules(loud).decide(self.segment(), now))
+
+    def test_presence(self):
+        self.assertEqual(rules.longest_presence([], 100), 0)
+        self.assertEqual(rules.longest_presence([
+            {'start_time': 90.0, 'end_time': 91.0}, {'start_time': 95.0, 'end_time': None}],
+            100), 5)
 
 
 class BuildTest(unittest.TestCase):

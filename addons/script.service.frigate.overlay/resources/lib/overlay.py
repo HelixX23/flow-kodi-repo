@@ -26,11 +26,14 @@ import xbmcvfs
 
 from . import kodi, layout
 from .client import FrigateError
+from .rules import Look
 from .tracker import ALERT
 
 TICK = 0.1
 KEEP_FILES = 6
 NO_IMAGE_AFTER = 5.0
+LARGE_SECONDS = 180
+LARGE_FRAMES = 5
 
 HOME = 10000
 LEFTOVERS = 'frigate.overlay.controls'
@@ -110,7 +113,7 @@ class _Feed(threading.Thread):
 
 
 class _Tile:
-    def __init__(self, camera, caption, severity, feed, minimum, maximum, follow):
+    def __init__(self, camera, caption, severity, feed, look, maximum, follow):
         now = time.monotonic()
         self.camera = camera
         self.caption = caption
@@ -118,14 +121,21 @@ class _Tile:
         self.feed = feed
         self.clock = time.strftime('%H:%M')
         self.opened = now
-        self.minimum = minimum
-        self.maximum = maximum
+        self.position = look.position
+        self.width = look.width
+        self.minimum = look.duration
+        self.maximum = max(look.duration, maximum)
         self.follow = follow
         self.running = follow
+        self.large = False
         self.shown = ''
         self.warned = False
 
-    def renew(self, caption, severity):
+    def renew(self, caption, severity, look, maximum):
+        self.position = look.position
+        self.width = look.width
+        self.minimum = look.duration
+        self.maximum = max(look.duration, maximum)
         self.caption = caption
         self.severity = severity
         self.clock = time.strftime('%H:%M')
@@ -141,7 +151,7 @@ class _Tile:
 
     def look(self):
         return (self.camera, self.caption, self.severity, self.clock,
-                round(self.feed.aspect, 2))
+                self.position, self.width, round(self.feed.aspect, 2))
 
 
 class Overlay:
@@ -155,6 +165,8 @@ class Overlay:
         self._tiles = []
         self._closed_at = {}
         self._serial = 0
+        # Vom Livebild gesetzt: das eigene Livebild nie anhalten
+        self.live_running = False
         # Zustand der Oberfläche, nur vom Zeichen-Thread angefasst
         self._window = None
         self._controls = []     # [(Kachel, Bild-ID)]
@@ -178,8 +190,11 @@ class Overlay:
                 self._drop(list(self._tiles))
         self._wake.set()
 
-    def show_event(self, segment, caption):
-        """Blendet ein Frigate-Ereignis ein. False, wenn es unterdrückt wird."""
+    def show_event(self, segment, caption, look):
+        """Blendet ein Frigate-Ereignis ein. False, wenn es unterdrückt wird.
+
+        look: die für diese Kamera gültigen Werte aus rules.py
+        """
         with self._lock:
             settings = self._settings
             tile = self._find(segment.camera)
@@ -190,26 +205,38 @@ class Overlay:
             if settings.only_video and not xbmc.Player().isPlayingVideo():
                 return False
             if tile is not None:
-                tile.renew(caption, segment.severity)
+                tile.renew(caption, segment.severity, look, settings.max_duration)
                 tile.follow = settings.follow_event
-                tile.running = segment.end is None
-                tile.minimum = settings.duration
-                tile.maximum = max(settings.duration, settings.max_duration)
             else:
                 tile = self._open(segment.camera, caption, segment.severity,
-                                  settings.duration, settings.follow_event)
-                tile.running = tile.follow and segment.end is None
-        self._attention()
+                                  look, settings.follow_event)
+            tile.running = tile.follow and segment.end is None
+        self._attention(look)
         self._wake.set()
         return True
 
-    def show_manual(self, camera, caption, duration):
+    def show_manual(self, camera, caption, look):
         with self._lock:
             tile = self._find(camera)
             if tile is not None:
                 self._drop([tile])
-            self._open(camera, caption, '', duration, False)
+            self._open(camera, caption, '', look, False)
         self._wake.set()
+
+    def show_large(self, camera, caption):
+        """Eine Kamera groß in der Mitte, ein laufendes Video wartet so lange."""
+        look = Look(position=layout.CENTER, width=88, duration=LARGE_SECONDS,
+                    sound=False, pause=True, min_seconds=0, ignores_quiet=True)
+        with self._lock:
+            self._drop(list(self._tiles))
+            tile = self._open(camera, caption, '', look, False, LARGE_FRAMES)
+            tile.large = True
+        self._attention(look)
+        self._wake.set()
+
+    def is_large(self):
+        with self._lock:
+            return any(tile.large for tile in self._tiles)
 
     def sync(self, running, caption_for):
         """Gleicht offene Kacheln mit den laufenden Ereignissen ab."""
@@ -229,9 +256,19 @@ class Overlay:
             self._drop(list(self._tiles))
         self._wake.set()
 
-    def is_visible(self):
+    def top_camera(self):
+        """Kamera der obersten Kachel oder None."""
         with self._lock:
-            return bool(self._tiles)
+            return self._tiles[0].camera if self._tiles else None
+
+    def release_player(self):
+        """Gibt ein vom Overlay angehaltenes Video aus der Hand.
+
+        Rückgabe: ob es angehalten war. Das Livebild übernimmt es dann.
+        """
+        with self._lock:
+            paused, self._paused_player = self._paused_player, False
+            return paused
 
     def stop(self):
         self._stopping = True
@@ -251,16 +288,16 @@ class Overlay:
                 return tile
         return None
 
-    def _open(self, camera, caption, severity, duration, follow):
+    def _open(self, camera, caption, severity, look, follow, frames=0):
         settings = self._settings
         self._serial += 1
         feed = _Feed(
             self._client, camera,
             os.path.join(self._folder, str(self._serial)),
-            layout.request_height(1920, settings.width_percent, 16 / 9.0),
-            1.0 / settings.frames_per_second, settings.boxes)
-        tile = _Tile(camera, caption, severity, feed, duration,
-                     max(duration, settings.max_duration), follow)
+            layout.request_height(1920, look.width, 16 / 9.0),
+            1.0 / (frames or settings.frames_per_second), settings.boxes)
+        tile = _Tile(camera, caption, severity, feed, look,
+                     settings.max_duration, follow)
         self._tiles.insert(0, tile)
         self._drop(self._tiles[settings.max_tiles:])
         feed.start()
@@ -272,13 +309,13 @@ class Overlay:
             self._closed_at[tile.camera] = time.monotonic()
             self._tiles.remove(tile)
 
-    def _attention(self):
+    def _attention(self, look):
         settings = self._settings
         if settings.wake_screen and xbmc.getCondVisibility('System.ScreenSaverActive'):
             kodi.rpc('Input.ExecuteAction', {'action': 'noop'})
-        if settings.sound:
+        if look.sound:
             xbmc.playSFX(kodi.media('chime.wav'))
-        if (settings.pause_video and not self._paused_player
+        if (look.pause and not self._paused_player and not self.live_running
                 and xbmc.getCondVisibility('Player.Playing + Player.HasVideo')):
             xbmc.Player().pause()
             self._paused_player = True
@@ -332,7 +369,7 @@ class Overlay:
             self._detach()
             return True
 
-        signature = (window_id, settings.look(), tuple(tile.look() for tile in ready))
+        signature = (window_id, settings.caption, tuple(tile.look() for tile in ready))
         if signature != self._signature or not self._still_attached():
             self._detach()
             self._attach(window_id, ready, settings)
@@ -344,9 +381,12 @@ class Overlay:
     def _attach(self, window_id, tiles, settings):
         window = xbmcgui.Window(window_id)
         width, height = window.getWidth(), window.getHeight()
+        # Kacheln in der Mitte zuletzt, sie liegen über den anderen
+        tiles = sorted(tiles, key=lambda tile: tile.position == layout.CENTER)
         boxes = layout.arrange(
-            width, height, [tile.feed.aspect for tile in tiles],
-            settings.position, settings.width_percent, settings.caption)
+            width, height,
+            [layout.Wish(tile.feed.aspect, tile.position, tile.width) for tile in tiles],
+            settings.caption)
         controls, images = [], []
         white = kodi.media('white.png')
         for tile, box in zip(tiles, boxes):

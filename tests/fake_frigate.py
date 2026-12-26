@@ -2,10 +2,13 @@
 
 Verhält sich in den Punkten wie das Original, auf die es dem Addon ankommt:
 Anmeldung über /api/login mit Cookie, 5-Sekunden-Puffer des Webservers,
-Zeitstempel als Kommazahl, end_time = null bei laufenden Ereignissen.
+Zeitstempel als Kommazahl, end_time = null bei laufenden Ereignissen,
+Sofortmeldungen über /ws mit doppelt verpacktem JSON.
 """
 import base64
+import hashlib
 import json
+import struct
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -33,6 +36,9 @@ class FakeFrigate:
         self.old_style = old_style
         self.picture = picture or (lambda camera, height, boxes: PLAIN_JPEG)
         self.sessions = set()
+        self.events = {}
+        self.push_enabled = True
+        self.sockets = []
         self.logins = 0
         self.close_after_each = False
         self._cache = {}
@@ -40,7 +46,8 @@ class FakeFrigate:
             'cameras': {
                 'einfahrt': {'enabled': True, 'friendly_name': 'Einfahrt',
                              'objects': {'track': ['person', 'car']},
-                             'zones': {'vor_dem_haus': {}}, 'ui': {'order': 1}},
+                             'zones': {'vor_dem_haus': {}}, 'ui': {'order': 1},
+                             'live': {'streams': {'HD': 'einfahrt_hd'}}},
                 'haustuer': {'enabled': True, 'friendly_name': 'Haustür',
                              'objects': {'track': ['person', 'package']},
                              'audio': {'enabled': True, 'listen': ['bark']},
@@ -48,7 +55,8 @@ class FakeFrigate:
                 'garten_hinten': {'enabled': True, 'objects': {'track': ['dog']},
                                   'zones': {}, 'ui': {'order': 2}},
                 'alt': {'enabled': False},
-            }
+            },
+            'go2rtc': {'streams': {'einfahrt_hd': ['rtsp://x'], 'haustuer': ['rtsp://y']}},
         }
         owner = self
 
@@ -80,24 +88,83 @@ class FakeFrigate:
 
     def start_event(self, identifier, camera, severity='alert', objects=('person',),
                     zones=(), names=(), audio=(), start=None):
+        begun = start or time.time()
+        self.events[identifier + '-objekt'] = {
+            'id': identifier + '-objekt', 'camera': camera,
+            'start_time': begun, 'end_time': None}
         self.reviews.insert(0, {
             'id': identifier, 'camera': camera, 'severity': severity,
-            'start_time': start or time.time(), 'end_time': None,
+            'start_time': begun, 'end_time': None,
             'has_been_reviewed': False, 'thumb_path': '/x.webp',
             'data': {'objects': list(objects), 'zones': list(zones),
                      'sub_labels': list(names), 'audio': list(audio),
-                     'detections': []}})
+                     'detections': [identifier + '-objekt']}})
+        self.announce('new', self.reviews[0])
 
     def change_event(self, identifier, **changes):
         for review in self.reviews:
             if review['id'] == identifier:
                 review.update(changes)
+                self.announce('end' if review['end_time'] else 'update', review)
+
+    def end_object(self, identifier, when=None):
+        """Das Objekt ist weg, das Ereignis selbst läuft wie bei Frigate nach."""
+        self.events[identifier + '-objekt']['end_time'] = when or time.time()
 
     def end_event(self, identifier, when=None):
+        self.end_object(identifier, when)
         self.change_event(identifier, end_time=when or time.time())
 
     def forget(self):
         del self.reviews[:]
+
+    # -- Sofortmeldungen -------------------------------------------------------
+
+    def announce(self, kind, review):
+        payload = json.dumps({'type': kind, 'before': review, 'after': review})
+        self.broadcast(json.dumps({'topic': 'reviews', 'payload': payload}))
+
+    def broadcast(self, text):
+        for connection in list(self.sockets):
+            try:
+                connection.sendall(frame(0x1, text.encode('utf-8')))
+            except OSError:
+                self.sockets.remove(connection)
+
+    def cut_push(self):
+        """Kanal kappen und nicht wieder annehmen."""
+        self.push_enabled = False
+        for connection in self.sockets:
+            try:
+                connection.shutdown(2)
+            except OSError:
+                pass
+        del self.sockets[:]
+
+    def allow_push(self):
+        self.push_enabled = True
+
+    def upgrade(self, request):
+        key = request.headers['Sec-WebSocket-Key']
+        digest = hashlib.sha1((key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode()).digest()
+        request.connection.sendall((
+            'HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n'
+            'Connection: Upgrade\r\nSec-WebSocket-Accept: {}\r\n\r\n').format(
+                base64.b64encode(digest).decode()).encode())
+        request.close_connection = True
+        self.sockets.append(request.connection)
+        # Anderer Verkehr auf demselben Kanal, wie beim Original
+        self.broadcast(json.dumps({'topic': 'stats', 'payload': '{"reviews": 1}'}))
+        while True:
+            head = request.rfile.read(2)
+            if len(head) < 2:
+                break
+            rest = request.rfile.read((head[1] & 0x7F) + 4)
+            if head[0] & 0x0F == 0x9:
+                request.connection.sendall(frame(0xA, bytes(
+                    value ^ rest[index % 4] for index, value in enumerate(rest[4:]))))
+        if request.connection in self.sockets:
+            self.sockets.remove(request.connection)
 
     # -- HTTP ----------------------------------------------------------------
 
@@ -116,6 +183,15 @@ class FakeFrigate:
             return self.login(request, body)
         if self.credentials and not self.allowed(request):
             return self.answer(request, 401, b'{"message": "unauthorized"}')
+        if parts.path == '/ws':
+            if not self.push_enabled or request.headers.get('Upgrade') != 'websocket':
+                return self.answer(request, 400, b'no upgrade')
+            return self.upgrade(request)
+        if parts.path.startswith('/api/events/'):
+            event = self.events.get(unquote(parts.path.split('/')[3]))
+            if event is None:
+                return self.answer(request, 404, b'{"message": "Event not found"}')
+            return self.answer(request, 200, json.dumps(event).encode())
         if parts.path == '/api/version':
             return self.answer(request, 200, b'0.18.4-fake', 'text/plain')
         if parts.path == '/api/config':
@@ -175,3 +251,13 @@ class FakeFrigate:
             request.close_connection = True
         request.end_headers()
         request.wfile.write(body)
+
+
+def frame(opcode, payload, final=True):
+    """Unmaskierter Rahmen, so wie ein Server ihn sendet."""
+    head = (0x80 if final else 0) | opcode
+    if len(payload) < 126:
+        return struct.pack('!BB', head, len(payload)) + payload
+    if len(payload) < 65536:
+        return struct.pack('!BBH', head, 126, len(payload)) + payload
+    return struct.pack('!BBQ', head, 127, len(payload)) + payload

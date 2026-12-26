@@ -27,6 +27,14 @@ msgctxt "#30103"
 msgid "Behaviour"
 msgstr ""
 
+msgctxt "#30104"
+msgid "Live view"
+msgstr ""
+
+msgctxt "#30105"
+msgid "Advanced"
+msgstr ""
+
 msgctxt "#30110"
 msgid "Frigate address"
 msgstr ""
@@ -87,6 +95,10 @@ msgctxt "#30128"
 msgid "Pause per camera"
 msgstr ""
 
+msgctxt "#30129"
+msgid "Minimum duration"
+msgstr ""
+
 msgctxt "#30130"
 msgid "Alerts only"
 msgstr ""
@@ -131,6 +143,10 @@ msgctxt "#30148"
 msgid "Show bounding boxes"
 msgstr ""
 
+msgctxt "#30149"
+msgid "Settings per camera …"
+msgstr ""
+
 msgctxt "#30150"
 msgid "After a fixed time"
 msgstr ""
@@ -155,6 +171,10 @@ msgctxt "#30155"
 msgid "Bottom left"
 msgstr ""
 
+msgctxt "#30156"
+msgid "Centre"
+msgstr ""
+
 msgctxt "#30160"
 msgid "When to show"
 msgstr ""
@@ -171,12 +191,80 @@ msgctxt "#30163"
 msgid "Play a sound"
 msgstr ""
 
+msgctxt "#30164"
+msgid "Show during quiet hours"
+msgstr ""
+
+msgctxt "#30165"
+msgid "Quiet hours"
+msgstr ""
+
+msgctxt "#30166"
+msgid "Quiet hours from"
+msgstr ""
+
+msgctxt "#30167"
+msgid "Quiet hours until"
+msgstr ""
+
 msgctxt "#30170"
 msgid "Always"
 msgstr ""
 
 msgctxt "#30171"
 msgid "Only while a video is playing"
+msgstr ""
+
+msgctxt "#30172"
+msgid "Off"
+msgstr ""
+
+msgctxt "#30173"
+msgid "Show nothing"
+msgstr ""
+
+msgctxt "#30174"
+msgid "Without sound"
+msgstr ""
+
+msgctxt "#30175"
+msgid "People only"
+msgstr ""
+
+msgctxt "#30180"
+msgid "Instant notifications"
+msgstr ""
+
+msgctxt "#30190"
+msgid "Assign button …"
+msgstr ""
+
+msgctxt "#30191"
+msgid "Remove button"
+msgstr ""
+
+msgctxt "#30192"
+msgid "Type"
+msgstr ""
+
+msgctxt "#30193"
+msgid "Live video with sound"
+msgstr ""
+
+msgctxt "#30194"
+msgid "Large picture, video paused"
+msgstr ""
+
+msgctxt "#30195"
+msgid "Address (empty = same as Frigate)"
+msgstr ""
+
+msgctxt "#30196"
+msgid "Username"
+msgstr ""
+
+msgctxt "#30197"
+msgid "Password"
 msgstr ""
 
 msgctxt "#30200"
@@ -193,6 +281,14 @@ msgstr ""
 
 msgctxt "#30203"
 msgid "What else happens when the overlay appears."
+msgstr ""
+
+msgctxt "#30204"
+msgid "Open the camera in full screen with one button while the overlay is visible."
+msgstr ""
+
+msgctxt "#30205"
+msgid "Connection details. The defaults are usually fine."
 msgstr ""
 
 msgctxt "#30210"
@@ -248,11 +344,15 @@ msgid "Only trigger for events in these zones. Separated by commas."
 msgstr ""
 
 msgctxt "#30227"
-msgid "Shorter reacts faster, longer is easier on slow devices."
+msgid "Applies when instant notifications are unavailable. Shorter reacts faster, longer is easier on slow devices."
 msgstr ""
 
 msgctxt "#30228"
 msgid "How long a camera stays quiet after closing. Useful for busy streets."
+msgstr ""
+
+msgctxt "#30229"
+msgid "Only show the overlay once an object has been visible this long. Filters brief false alarms, but the overlay appears later. 0 = immediately."
 msgstr ""
 
 msgctxt "#30240"
@@ -291,6 +391,10 @@ msgctxt "#30248"
 msgid "Shows Frigate's boxes around detected objects."
 msgstr ""
 
+msgctxt "#30249"
+msgid "Individual corner, size, duration, sound, minimum duration and quiet hours for each camera."
+msgstr ""
+
 msgctxt "#30260"
 msgid "Always, or only while a video is playing."
 msgstr ""
@@ -305,6 +409,46 @@ msgstr ""
 
 msgctxt "#30263"
 msgid "Short chime when the overlay appears. Kodi cannot play it during audio passthrough."
+msgstr ""
+
+msgctxt "#30265"
+msgid "What applies during this time. Cameras shown manually always appear."
+msgstr ""
+
+msgctxt "#30266"
+msgid "Uses the clock of this Kodi device."
+msgstr ""
+
+msgctxt "#30267"
+msgid "May be after midnight, for example 22:00 to 06:00."
+msgstr ""
+
+msgctxt "#30280"
+msgid "Frigate reports events by itself, so the image appears faster. If the channel fails, the add-on falls back to checking regularly."
+msgstr ""
+
+msgctxt "#30290"
+msgid "The next button you press will open the live view while the overlay is visible. Press it again to return to your video."
+msgstr ""
+
+msgctxt "#30291"
+msgid "Releases the button. Please do this before uninstalling the add-on."
+msgstr ""
+
+msgctxt "#30292"
+msgid "Live video interrupts your video and resumes it at the same position. The large picture only pauses it, but shows still images without sound."
+msgstr ""
+
+msgctxt "#30295"
+msgid "The live stream uses port 8554. It must be set up under go2rtc in Frigate and the port must be open."
+msgstr ""
+
+msgctxt "#30296"
+msgid "Only needed if the go2rtc live stream has its own credentials."
+msgstr ""
+
+msgctxt "#30297"
+msgid "Kodi stores the password unencrypted in the add-on data."
 msgstr ""
 
 msgctxt "#30400"
@@ -333,6 +477,10 @@ msgstr ""
 
 msgctxt "#30406"
 msgid "off"
+msgstr ""
+
+msgctxt "#30407"
+msgid "Open live view of a camera"
 msgstr ""
 
 msgctxt "#30420"
@@ -397,6 +545,78 @@ msgstr ""
 
 msgctxt "#30436"
 msgid "Unexpected response. Is this really the Frigate address?"
+msgstr ""
+
+msgctxt "#30440"
+msgid "Opening live view …"
+msgstr ""
+
+msgctxt "#30441"
+msgid "Live stream cannot be reached. Is port 8554 open?"
+msgstr ""
+
+msgctxt "#30442"
+msgid "The previous video could not be resumed."
+msgstr ""
+
+msgctxt "#30443"
+msgid "No live stream (go2rtc) is set up for this camera in Frigate."
+msgstr ""
+
+msgctxt "#30444"
+msgid "The live stream requires different credentials."
+msgstr ""
+
+msgctxt "#30450"
+msgid "Press the button you want to use"
+msgstr ""
+
+msgctxt "#30451"
+msgid "Preferably an unused one such as a colour button. Back cancels."
+msgstr ""
+
+msgctxt "#30452"
+msgid "No button detected."
+msgstr ""
+
+msgctxt "#30453"
+msgid "Kodi needs this button itself. Please choose another one."
+msgstr ""
+
+msgctxt "#30454"
+msgid "The button is set up. It opens the live view while an overlay is visible, otherwise a camera selection."
+msgstr ""
+
+msgctxt "#30455"
+msgid "The button has been released."
+msgstr ""
+
+msgctxt "#30456"
+msgid "No button is set up."
+msgstr ""
+
+msgctxt "#30470"
+msgid "{} s"
+msgstr ""
+
+msgctxt "#30471"
+msgid "Yes"
+msgstr ""
+
+msgctxt "#30472"
+msgid "No"
+msgstr ""
+
+msgctxt "#30473"
+msgid "Same as general settings"
+msgstr ""
+
+msgctxt "#30474"
+msgid "Default"
+msgstr ""
+
+msgctxt "#30475"
+msgid "Reset everything to default"
 msgstr ""
 
 msgctxt "#30500"

@@ -10,6 +10,7 @@ import xbmcvfs
 
 from .client import FrigateClient, FrigateError, normalize_url
 from .layout import TOP_RIGHT
+from .rules import Look, Rules, read_overrides
 from .tracker import EventFilter
 
 ADDON_ID = 'script.service.frigate.overlay'
@@ -56,9 +57,9 @@ def media(name):
         xbmcvfs.translatePath(addon().getAddonInfo('path')), 'resources', 'media', name)
 
 
-def notify(heading, message, error=False):
+def notify(heading, message, error=False, seconds=6):
     icon = xbmcgui.NOTIFICATION_ERROR if error else addon().getAddonInfo('icon')
-    xbmcgui.Dialog().notification(heading, message, icon, 6000, False)
+    xbmcgui.Dialog().notification(heading, message, icon, seconds * 1000, False)
 
 
 def rpc(method, params=None):
@@ -124,7 +125,9 @@ class Settings:
         self.cameras = names('cameras')
         self.labels = names('labels')
         self.zones = names('zones')
+        self.push = flag('push')
         self.poll_seconds = max(1, number('poll_seconds', 2))
+        self.min_seconds = number('min_seconds', 0)
         self.cooldown = number('cooldown', 0)
 
         self.follow_event = number('end_mode', 0) == 1
@@ -143,11 +146,26 @@ class Settings:
         self.pause_video = flag('pause_video')
         self.sound = flag('sound')
 
+        self.quiet_mode = number('quiet_mode', 0)
+        self.quiet_start = string('quiet_start')
+        self.quiet_end = string('quiet_end')
+        self.overrides = read_overrides(source.getSetting('camera_rules'))
+
+        self.live_as_picture = number('live_mode', 0) == 1
+        self.live_address = string('live_address')
+        self.live_username = string('live_username')
+        self.live_password = source.getSetting('live_password')
+
     def connection(self):
         return (self.url, self.username, self.password, self.verify_tls)
 
-    def look(self):
-        return (self.position, self.width_percent, self.caption)
+    def rules(self):
+        defaults = Look(
+            position=self.position, width=self.width_percent, duration=self.duration,
+            sound=self.sound, pause=self.pause_video, min_seconds=self.min_seconds,
+            ignores_quiet=False)
+        return Rules(defaults, self.overrides, self.quiet_mode,
+                     self.quiet_start, self.quiet_end)
 
     def event_filter(self):
         return EventFilter(self.alerts_only, self.cameras, self.labels, self.zones)

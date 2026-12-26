@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """Kleiner Frigate-Client, nur mit der Python-Standardbibliothek.
 
-Benutzt werden drei Endpunkte (Frigate 0.14 oder neuer):
+Benutzte Endpunkte (Frigate 0.14 oder neuer):
   /api/review                  laufende und vergangene Ereignisse
   /api/<kamera>/latest.jpg     aktuelles Kamerabild
+  /api/events/<id>             wie lange ein Objekt schon verfolgt wird
   /api/config, /api/version    Kameraliste und Verbindungstest
+  /ws                          Sofortmeldungen (siehe push.py)
 
 Port 5000 braucht keine Anmeldung. Auf Port 8971 meldet sich der Client mit
 Benutzername und Passwort an und erneuert die Sitzung selbst.
@@ -16,6 +18,8 @@ import ssl
 import threading
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote, urlencode, urlsplit
+
+from .websocket import HandshakeRefused, WebSocket
 
 DEFAULT_PORT = 5000
 AUTH_PORT = 8971
@@ -132,6 +136,38 @@ class FrigateClient:
         if body[:2] != b'\xff\xd8':
             raise FrigateError(FrigateError.BAD_ANSWER, 'jpeg')
         return body
+
+    def event(self, identifier):
+        """Einzelnes verfolgtes Objekt oder None, wenn Frigate es nicht speichert."""
+        try:
+            _, body = self._get('/api/events/{}'.format(quote(identifier, safe='')))
+        except FrigateError as error:
+            if error.reason == FrigateError.NOT_FOUND:
+                return None
+            raise
+        data = self._json(body)
+        return data if isinstance(data, dict) else None
+
+    def open_websocket(self, path):
+        for attempt in (0, 1):
+            cookie = self._cookie
+            try:
+                connection = socket.create_connection(
+                    (self._host, self._port), self._timeout)
+                if self._https:
+                    connection = self._tls.wrap_socket(
+                        connection, server_hostname=self._host)
+                headers = {'User-Agent': USER_AGENT}
+                if cookie:
+                    headers['Cookie'] = cookie
+                return WebSocket(connection, urlsplit(self.url).netloc,
+                                 self._prefix + path, headers)
+            except HandshakeRefused as error:
+                if error.status != 401 or attempt:
+                    raise
+                self._login(cookie)
+            finally:
+                self.close()
 
     def close(self):
         """Schließt die Verbindung des aufrufenden Threads."""
@@ -311,6 +347,19 @@ def zone_names(config):
         for name, zone in ((camera or {}).get('zones') or {}).items():
             zones[name] = (zone or {}).get('friendly_name') or pretty(name)
     return dict(sorted(zones.items(), key=lambda item: item[1].lower()))
+
+
+def live_stream(config, camera):
+    """Name des Livestreams in go2rtc oder '', wenn keiner eingerichtet ist."""
+    details = (config.get('cameras') or {}).get(camera) or {}
+    live = details.get('live') or {}
+    known = (config.get('go2rtc') or {}).get('streams') or {}
+    wanted = list((live.get('streams') or {}).values())     # ab Frigate 0.16
+    wanted += [live.get('stream_name'), camera]             # davor
+    for name in wanted:
+        if name and name in known:
+            return name
+    return ''
 
 
 def pretty(name):

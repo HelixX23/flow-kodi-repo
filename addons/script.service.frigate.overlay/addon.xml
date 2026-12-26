@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.service.frigate.overlay" name="Frigate Events Overlay" version="1.0.2" provider-name="HelixX23">
+<addon id="script.service.frigate.overlay" name="Frigate Events Overlay" version="1.1.0" provider-name="HelixX23">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
     </requires>
@@ -10,14 +10,22 @@
     <extension point="xbmc.addon.metadata">
         <summary lang="de_DE">Blendet Überwachungskameras ein, sobald Frigate etwas erkennt</summary>
         <summary lang="en_GB">Shows your security cameras as soon as Frigate detects something</summary>
-        <description lang="de_DE">Meldet Frigate einen Alarm, erscheint das Bild der betroffenen Kamera als Kachel über dem laufenden Film oder dem Menü und verschwindet danach von selbst. Die Fernbedienung bleibt dabei voll nutzbar. Kameras, Objektarten, Zonen, Größe, Ecke und Anzeigedauer sind einstellbar. Benötigt Frigate 0.14 oder neuer.</description>
-        <description lang="en_GB">When Frigate raises an alert, the camera image appears as a tile on top of the current video or menu and disappears on its own. Your remote keeps working the whole time. Cameras, object types, zones, size, corner and duration are configurable. Requires Frigate 0.14 or newer.</description>
+        <description lang="de_DE">Meldet Frigate einen Alarm, erscheint das Bild der betroffenen Kamera als Kachel über dem laufenden Film oder dem Menü und verschwindet danach von selbst. Die Fernbedienung bleibt dabei voll nutzbar. Auf Tastendruck öffnet sich das Livebild im Vollbild, danach geht der Film weiter. Kameras, Objektarten, Zonen, Ruhezeiten, Größe, Ecke und Dauer sind einstellbar, auch je Kamera. Benötigt Frigate 0.14 oder neuer.</description>
+        <description lang="en_GB">When Frigate raises an alert, the camera image appears as a tile on top of the current video or menu and disappears on its own. Your remote keeps working the whole time. One button opens the live view in full screen, then your video continues. Cameras, object types, zones, quiet hours, size, corner and duration are configurable, even per camera. Requires Frigate 0.14 or newer.</description>
         <disclaimer lang="de_DE">Inoffizielle Erweiterung, nicht mit dem Frigate-Projekt verbunden.</disclaimer>
         <disclaimer lang="en_GB">Unofficial add-on, not affiliated with the Frigate project.</disclaimer>
         <platform>all</platform>
         <license>MIT</license>
         <source>https://github.com/HelixX23/flow-kodi-repo</source>
-        <news>v1.0.2
+        <news>v1.1.0
+- Einstellungen je Kamera: Ecke, Größe, Dauer, Ton und mehr
+- Ruhezeiten mit drei Stufen
+- Livebild auf Tastendruck, danach geht der Film an derselben Stelle weiter
+- Mindestdauer gegen kurze Fehlalarme
+- Sofortmeldungen: Das Bild erscheint deutlich schneller
+- Neue Position: Mitte
+
+v1.0.2
 - Klarer Hinweis, wenn https:// statt http:// eingetragen ist, auf allen Geräten
 
 v1.0.1

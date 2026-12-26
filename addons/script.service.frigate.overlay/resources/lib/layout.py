@@ -2,14 +2,19 @@
 """Größen und Positionen der Kacheln, ohne Kodi-Abhängigkeit."""
 from collections import namedtuple
 
-TOP_RIGHT, TOP_LEFT, BOTTOM_RIGHT, BOTTOM_LEFT = range(4)
+TOP_RIGHT, TOP_LEFT, BOTTOM_RIGHT, BOTTOM_LEFT, CENTER = range(5)
+RIGHT_SIDE = (TOP_RIGHT, BOTTOM_RIGHT)
+LEFT_SIDE = (TOP_LEFT, BOTTOM_LEFT)
+BOTTOM_SIDE = (BOTTOM_RIGHT, BOTTOM_LEFT)
+OPPOSITE = {TOP_RIGHT: BOTTOM_RIGHT, BOTTOM_RIGHT: TOP_RIGHT,
+            TOP_LEFT: BOTTOM_LEFT, BOTTOM_LEFT: TOP_LEFT}
 
 Box = namedtuple('Box', 'x y width height')
+Wish = namedtuple('Wish', 'aspect position percent')
 TileLayout = namedtuple('TileLayout', 'frame image caption clock')
 
 # Hochkant-Kameras (Türklingeln) sollen nicht den halben Bildschirm füllen
 MAX_IMAGE_HEIGHT = 0.5
-MAX_STACK_HEIGHT = 0.94
 
 
 def jpeg_size(data):
@@ -39,11 +44,28 @@ def request_height(screen_width, width_percent, aspect):
     return int(min(1080, max(180, -(-wanted // 36) * 36)))
 
 
-def arrange(screen_width, screen_height, aspects, position=TOP_RIGHT,
-            width_percent=30, caption=True):
-    """Berechnet die Kacheln. aspects: Seitenverhältnis je Kachel."""
-    if not aspects:
-        return []
+def arrange(screen_width, screen_height, wishes, caption=True):
+    """Berechnet die Kacheln in der Reihenfolge der Wünsche.
+
+    Jede Ecke bekommt ihren eigenen Stapel. Sind mehrere Ecken belegt, teilen
+    sie sich den Platz, damit sich nichts überdeckt. Nur die Mitte liegt
+    bewusst über allem.
+    """
+    used = {wish.position for wish in wishes}
+    result = [None] * len(wishes)
+    for position in used:
+        members = [index for index, wish in enumerate(wishes) if wish.position == position]
+        share = 0.5 if OPPOSITE.get(position) in used else 1.0
+        both_sides = used.intersection(RIGHT_SIDE) and used.intersection(LEFT_SIDE)
+        widest = 0.5 if both_sides and position != CENTER else 1.0
+        stack = _stack(screen_width, screen_height, [wishes[index] for index in members],
+                       position, caption, share, widest)
+        for index, tile in zip(members, stack):
+            result[index] = tile
+    return result
+
+
+def _stack(screen_width, screen_height, wishes, position, caption, share, widest):
     unit = screen_height / 1080.0
     margin = round(36 * unit)
     gap = round(18 * unit)
@@ -51,35 +73,37 @@ def arrange(screen_width, screen_height, aspects, position=TOP_RIGHT,
     caption_height = round(46 * unit) if caption else 0
 
     sizes = []
-    for aspect in aspects:
-        width = screen_width * width_percent / 100.0
-        height = width / aspect
+    for wish in wishes:
+        width = min(screen_width * wish.percent / 100.0,
+                    screen_width * widest - 2 * margin - 2 * border)
+        height = width / wish.aspect
         limit = screen_height * MAX_IMAGE_HEIGHT
-        if height > limit and aspect < 1.6:
+        if height > limit and wish.aspect < 1.6:
             height = limit
-            width = height * aspect
+            width = height * wish.aspect
         sizes.append((width, height))
 
-    # Passt der Stapel nicht auf den Schirm, werden alle Bilder gleich
-    # verkleinert.
+    # Passt der Stapel nicht, werden alle Bilder gleich verkleinert
+    room = screen_height * share - (2 if share == 1.0 else 1.5) * margin
     fixed = len(sizes) * (2 * border + caption_height) + (len(sizes) - 1) * gap
-    pictures = sum(height for _, height in sizes)
-    available = screen_height * MAX_STACK_HEIGHT - fixed
-    scale = min(1.0, available / pictures)
-    sizes = [(round(width * scale), round(height * scale)) for width, height in sizes]
+    scale = min(1.0, (room - fixed) / sum(height for _, height in sizes))
+    sizes = [(int(width * scale), int(height * scale)) for width, height in sizes]
 
-    right = position in (TOP_RIGHT, BOTTOM_RIGHT)
-    bottom = position in (BOTTOM_RIGHT, BOTTOM_LEFT)
-    result = []
-    offset = margin if not bottom else screen_height - margin
-    if len(sizes) > 1 and pictures * scale + fixed + 2 * margin > screen_height:
-        spare = max(0, round((screen_height - pictures * scale - fixed) / 2))
-        offset = spare if not bottom else screen_height - spare
+    bottom = position in BOTTOM_SIDE
+    offset = screen_height - margin if bottom else margin
+    if position == CENTER:
+        offset = round((screen_height - fixed - sum(height for _, height in sizes)) / 2)
 
+    tiles = []
     for width, height in sizes:
         total_width = width + 2 * border
         total_height = height + 2 * border + caption_height
-        x = screen_width - margin - total_width if right else margin
+        if position in RIGHT_SIDE:
+            x = screen_width - margin - total_width
+        elif position == CENTER:
+            x = round((screen_width - total_width) / 2)
+        else:
+            x = margin
         y = offset - total_height if bottom else offset
         offset = y - gap if bottom else y + total_height + gap
         frame = Box(x, y, total_width, total_height)
@@ -96,5 +120,5 @@ def arrange(screen_width, screen_height, aspects, position=TOP_RIGHT,
                             clock_width, caption_height)
             # sonst zu schmal: Kameraname und Objekt sind wichtiger als die Uhr
             label = Box(x + border + pad, top, text_width, caption_height)
-        result.append(TileLayout(frame, image, label, clock))
-    return result
+        tiles.append(TileLayout(frame, image, label, clock))
+    return tiles

@@ -1,20 +1,25 @@
 # -*- coding: utf-8 -*-
-"""Hintergrunddienst: fragt Frigate ab und steuert das Overlay."""
+"""Hintergrunddienst: nimmt Frigate-Ereignisse entgegen und steuert das Overlay."""
 import json
 import time
 
 import xbmc
 
-from . import kodi
-from .client import FrigateError, camera_names, pretty
+from . import kodi, live
+from .client import FrigateError, camera_names, live_stream, pretty
 from .overlay import Overlay
+from .push import PushChannel
+from .rules import longest_presence
 from .tracker import EventTracker
 
 # So lange darf Frigate wortlos fehlen, etwa während das Netzwerk beim
 # Einschalten noch hochfährt.
 QUIET_FAILURE_SECONDS = 60
 MAX_BACKOFF = 60
-NAMES_REFRESH_SECONDS = 1800
+CONFIG_REFRESH_SECONDS = 1800
+# Mit Sofortmeldungen ist die Abfrage nur noch ein Sicherheitsnetz
+POLL_WITH_PUSH = 20
+WAITING_CHECK_SECONDS = 1.0
 
 
 class Monitor(xbmc.Monitor):
@@ -41,16 +46,28 @@ class Service:
     def __init__(self):
         self._monitor = Monitor()
         self._settings = kodi.Settings()
+        self._rules = self._settings.rules()
         self._client = self._new_client()
         self._tracker = EventTracker(self._settings.event_filter())
         self._overlay = Overlay(
             self._client, self._settings, self._monitor.abortRequested)
-        self._names = {}
-        self._names_at = 0
+        self._live = live.LiveView(self._overlay, self._live_unavailable)
+        self._push = None
+        self._next_poll = 0
+        self._clock = None
+        self._waiting = {}
+        self._waiting_check = 0
+        self._running = {}
+        self._forget_config()
         self._forget_errors()
 
     def _new_client(self):
         return self._settings.client() if self._settings.url else None
+
+    def _forget_config(self):
+        self._names = {}
+        self._streams = {}
+        self._config_at = 0
 
     def _forget_errors(self):
         self._failures = 0
@@ -61,44 +78,85 @@ class Service:
         kodi.log('Dienst gestartet')
         if not self._settings.url:
             kodi.notify(kodi.addon().getAddonInfo('name'), kodi.text(30420))
+        self._start_push()
         try:
-            next_poll = 0
             while not self._monitor.abortRequested():
                 if self._monitor.settings_changed:
                     self._monitor.settings_changed = False
                     self._reload()
-                    next_poll = 0
                 while self._monitor.commands:
                     self._execute(*self._monitor.commands.pop(0))
-                if (self._client and self._settings.enabled
-                        and time.monotonic() >= next_poll):
-                    next_poll = time.monotonic() + self._poll()
-                if self._monitor.waitForAbort(0.25):
+                if self._client and self._settings.enabled:
+                    self._watch()
+                self._live.tick()
+                if self._monitor.waitForAbort(0.1):
                     break
         finally:
+            self._stop_push(wait=True)
             self._overlay.stop()
             kodi.log('Dienst beendet')
 
     def _reload(self):
         before = self._settings
         self._settings = kodi.Settings()
-        if self._settings.connection() != before.connection():
+        self._rules = self._settings.rules()
+        reconnect = self._settings.connection() != before.connection()
+        if reconnect:
             self._client = self._new_client()
-            self._names = {}
-            self._names_at = 0
+            self._forget_config()
             self._forget_errors()
+        if (reconnect or self._settings.push != before.push
+                or self._settings.enabled != before.enabled):
+            self._start_push()
         if not self._settings.enabled:
             self._overlay.hide()
         self._tracker.set_filter(self._settings.event_filter())
+        self._waiting = {}
         self._overlay.configure(self._client, self._settings)
+        self._next_poll = 0
 
-    # -- Abfrage -------------------------------------------------------------
+    # -- Sofortmeldungen -----------------------------------------------------
 
-    def _poll(self):
+    def _start_push(self):
+        self._stop_push()
+        if self._client and self._settings.enabled and self._settings.push:
+            self._push = PushChannel(self._client, kodi.log)
+            self._push.start()
+
+    def _stop_push(self, wait=False):
+        if self._push is not None:
+            self._push.stop()
+            if wait:
+                self._push.join(1.5)
+            self._push = None
+
+    # -- Ereignisse ----------------------------------------------------------
+
+    def _watch(self):
+        now = time.monotonic()
+        push = self._push
+        pushed = push is not None and push.connected
+        if pushed and push.resync:
+            push.resync = False
+            self._next_poll = 0
+        elif (not pushed and not self._failures
+              and self._next_poll - now > self._settings.poll_seconds):
+            self._next_poll = 0     # Kanal ausgefallen, wieder normal abfragen
+        if now >= self._next_poll:
+            pause = self._poll(POLL_WITH_PUSH if pushed else self._settings.poll_seconds)
+            self._next_poll = time.monotonic() + pause
+        if push is not None:
+            for item in push.take():
+                self._handle(*self._tracker.push(item, self._server_now()))
+        if self._waiting and now >= self._waiting_check:
+            self._waiting_check = now + WAITING_CHECK_SECONDS
+            self._check_waiting()
+
+    def _poll(self, pause):
         """Fragt einmal ab und liefert die Pause bis zum nächsten Mal."""
         settings = self._settings
         try:
-            self._refresh_names()
+            self._refresh_config()
             server_now, items = self._client.reviews(
                 settings.cameras, settings.alerts_only)
         except FrigateError as error:
@@ -106,22 +164,76 @@ class Service:
         if self._failures:
             kodi.log('Verbindung zu Frigate steht wieder')
         self._forget_errors()
+        # Die Kopfzeile kennt nur ganze Sekunden, im Mittel fehlt eine halbe
+        self._clock = (server_now + 0.5 - time.monotonic()) if server_now else None
+        self._handle(*self._tracker.update(items, server_now))
+        return pause
 
-        fresh, running = self._tracker.update(items, server_now)
+    def _server_now(self):
+        """Aktuelle Zeit auf dem Frigate-Rechner."""
+        if self._clock is None:
+            return time.time()
+        return self._clock + time.monotonic()
+
+    def _handle(self, fresh, running):
+        self._running = running
+        for segment in running.values():
+            if segment.id in self._waiting:
+                self._waiting[segment.id] = segment
         self._overlay.sync(running, self._caption)
         for segment in fresh:
-            shown = self._overlay.show_event(segment, self._caption(segment))
-            kodi.log('Ereignis {} auf {}: {}{}'.format(
-                segment.severity, segment.camera,
-                ', '.join(segment.labels) or '-', '' if shown else ' (unterdrückt)'))
-        return settings.poll_seconds
+            if self._rules.look(segment.camera).min_seconds > 0:
+                self._waiting[segment.id] = segment
+                self._waiting_check = 0
+            else:
+                self._show(segment)
 
-    def _refresh_names(self):
+    def _check_waiting(self):
+        """Zeigt zurückgestellte Ereignisse, sobald sie lange genug dauern."""
+        now = self._server_now()
+        for segment in list(self._waiting.values()):
+            needed = self._rules.look(segment.camera).min_seconds
+            if segment.start is not None and now - segment.start < needed:
+                continue
+            try:
+                objects = [self._client.event(number) for number in segment.objects[-5:]]
+            except FrigateError:
+                return
+            objects = [item for item in objects if item]
+            current = self._running.get(segment.camera)
+            over = current is None or current.id != segment.id
+            # Speichert Frigate zu dem Objekt nichts, lässt sich die Dauer
+            # nicht beurteilen. Dann lieber zeigen als etwas verpassen.
+            if not objects or longest_presence(objects, now) >= needed:
+                del self._waiting[segment.id]
+                self._show(segment)
+            elif over:
+                del self._waiting[segment.id]
+                kodi.log('Ereignis auf {} war kürzer als {} s'.format(
+                    segment.camera, needed))
+
+    def _show(self, segment):
+        clock = time.localtime()
+        look = self._rules.decide(segment, clock.tm_hour * 60 + clock.tm_min)
+        if look is None:
+            result = ' (Ruhezeit)'
+        elif self._live.busy and self._live.camera == segment.camera:
+            result = ' (Livebild läuft bereits)'
+        elif self._overlay.show_event(segment, self._caption(segment), look):
+            result = ''
+        else:
+            result = ' (unterdrückt)'
+        kodi.log('Ereignis {} auf {}: {}{}'.format(
+            segment.severity, segment.camera, ', '.join(segment.labels) or '-', result))
+
+    def _refresh_config(self):
         now = time.monotonic()
-        if self._names and now - self._names_at < NAMES_REFRESH_SECONDS:
+        if self._names and now - self._config_at < CONFIG_REFRESH_SECONDS:
             return
-        self._names = camera_names(self._client.config())
-        self._names_at = now
+        config = self._client.config()
+        self._names = camera_names(config)
+        self._streams = {name: live_stream(config, name) for name in self._names}
+        self._config_at = now
 
     def _failed(self, error):
         now = time.monotonic()
@@ -154,14 +266,53 @@ class Service:
     def _execute(self, command, data):
         if command == 'hide':
             self._overlay.hide()
+        elif command == 'live' and self._client:
+            self._toggle_live(str(data.get('camera') or ''))
         elif command == 'show' and self._client and data.get('camera'):
             camera = str(data['camera'])
+            look = self._rules.look(camera)
             try:
                 duration = max(3, min(3600, int(data.get('duration'))))
             except (TypeError, ValueError):
-                duration = self._settings.duration
+                duration = look.duration
             caption = str(data.get('title') or self._title(camera))
-            self._overlay.show_manual(camera, caption, duration)
+            self._overlay.show_manual(camera, caption, look._replace(duration=duration))
+
+    def _toggle_live(self, camera):
+        """Eine Taste für alles: öffnen, und beim zweiten Druck zurück."""
+        if self._live.busy:
+            self._live.close()
+            return
+        if self._overlay.is_large():
+            self._overlay.hide()
+            return
+        camera = camera or self._overlay.top_camera()
+        if not camera:
+            xbmc.executebuiltin('RunScript({},live)'.format(kodi.ADDON_ID))
+            return
+        title = self._title(camera)
+        if self._settings.live_as_picture:
+            self._overlay.show_large(camera, title)
+            return
+        try:
+            self._refresh_config()
+        except FrigateError as error:
+            kodi.notify(title, kodi.error_text(error), True)
+            return
+        stream = self._streams.get(camera)
+        if not stream:
+            self._live_unavailable(camera, title, live.StreamError.MISSING)
+            return
+        settings = self._settings
+        self._live.open(
+            camera, title, live.stream_address(settings.url, settings.live_address),
+            stream, settings.live_username, settings.live_password)
+
+    def _live_unavailable(self, camera, title, reason):
+        """Ohne Livestream gibt es wenigstens ein großes Bild."""
+        texts = {live.StreamError.AUTH: 30444, live.StreamError.MISSING: 30443}
+        kodi.notify(title, kodi.text(texts.get(reason, 30441)), True)
+        self._overlay.show_large(camera, title)
 
 
 def main():
