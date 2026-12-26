@@ -220,7 +220,9 @@ class FrigateClient:
                 raise FrigateError(FrigateError.CERTIFICATE, str(error))
             except ssl.SSLError as error:
                 self.close()
-                if 'WRONG_VERSION_NUMBER' in str(error) or 'HTTP_REQUEST' in str(error):
+                if reused and attempt == 0:
+                    continue
+                if self._speaks_plain_http():
                     raise FrigateError(FrigateError.NEEDS_HTTP, str(error))
                 raise FrigateError(FrigateError.UNREACHABLE, str(error))
             except socket.timeout as error:
@@ -232,7 +234,29 @@ class FrigateClient:
                 # schließen. Dann genau einmal frisch versuchen.
                 if reused and attempt == 0:
                     continue
+                if isinstance(error, ConnectionResetError) and self._speaks_plain_http():
+                    raise FrigateError(FrigateError.NEEDS_HTTP, str(error))
                 raise FrigateError(FrigateError.UNREACHABLE, str(error))
+
+    def _speaks_plain_http(self):
+        """Antwortet hinter einer https-Adresse in Wahrheit ein http-Server?
+
+        Der Fehlertext der TLS-Bibliothek taugt dafür nicht, er ist je nach
+        Gerät verschieden. Die Probe enthält keine Zugangsdaten.
+        """
+        if not self._https:
+            return False
+        probe = http.client.HTTPConnection(self._host, self._port, timeout=2)
+        try:
+            probe.request('GET', self._prefix + '/api/version',
+                          headers={'User-Agent': USER_AGENT})
+            response = probe.getresponse()
+            # So antwortet ein echter https-Port auf eine http-Anfrage
+            return not (response.status == 400 and b'HTTPS port' in response.read(4096))
+        except (OSError, http.client.HTTPException):
+            return False
+        finally:
+            probe.close()
 
     def _connect(self):
         if self._https:

@@ -7,6 +7,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'addons' / 'script.service.frigate.overlay'))
@@ -103,6 +104,21 @@ class ServerTest(unittest.TestCase):
         plain = self.serve()
         self.fails_with('needs_http', frigate.FrigateClient(
             plain.url.replace('http:', 'https:')).version)
+
+    def test_https_address_for_a_http_port(self):
+        # Je nach TLS-Bibliothek kommt ein anderer Fehler, der Hinweis muss
+        # trotzdem immer derselbe sein.
+        server = self.serve(credentials=('kodi', 'geheim'))
+        address = server.url.replace('http:', 'https:')
+        for error in (ssl.SSLError(1, '[SSL: WRONG_VERSION_NUMBER] wrong version number'),
+                      ssl.SSLError(1, '[SSL: RECORD_LAYER_FAILURE] record layer failure'),
+                      ssl.SSLEOFError(8, 'EOF occurred in violation of protocol'),
+                      ConnectionResetError(104, 'Connection reset by peer')):
+            with mock.patch('http.client.HTTPSConnection.connect', side_effect=error):
+                self.fails_with('needs_http', frigate.FrigateClient(
+                    address, 'kodi', 'geheim').version)
+        self.assertEqual(server.logins, 0)
+        self.assertFalse([r for r in server.requests if 'Cookie' in r[3]])
 
     def test_self_signed_certificate(self):
         if not shutil.which('openssl'):
