@@ -39,6 +39,12 @@ class FakeFrigate:
         self.events = {}
         self.push_enabled = True
         self.sockets = []
+        # drehbare Kamera und alle Steuerbefehle als (Zeit, Kamera, Befehl)
+        self.ptz = {'einfahrt': {
+            'name': 'einfahrt', 'features': ['pt', 'zoom', 'pt-r'],
+            'presets': ['tor', 'haus_eingang'], 'profiles': []}}
+        self.ptz_log = []
+        self.ptz_delays = []
         self.logins = 0
         self.close_after_each = False
         self._cache = {}
@@ -131,6 +137,9 @@ class FakeFrigate:
             except OSError:
                 self.sockets.remove(connection)
 
+    def set_ptz(self, camera, info):
+        self.ptz[camera] = info
+
     def cut_push(self):
         """Kanal kappen und nicht wieder annehmen."""
         self.push_enabled = False
@@ -159,10 +168,21 @@ class FakeFrigate:
             head = request.rfile.read(2)
             if len(head) < 2:
                 break
-            rest = request.rfile.read((head[1] & 0x7F) + 4)
+            length = head[1] & 0x7F
+            if length == 126:
+                length = struct.unpack('!H', request.rfile.read(2))[0]
+            rest = request.rfile.read(length + 4)
+            payload = bytes(value ^ rest[index % 4] for index, value in enumerate(rest[4:]))
             if head[0] & 0x0F == 0x9:
-                request.connection.sendall(frame(0xA, bytes(
-                    value ^ rest[index % 4] for index, value in enumerate(rest[4:]))))
+                request.connection.sendall(frame(0xA, payload))
+            elif head[0] & 0x0F == 0x8:
+                request.connection.sendall(frame(0x8, payload))
+                break
+            elif head[0] & 0x0F == 0x1:
+                message = json.loads(payload)
+                camera, _, kind = message['topic'].partition('/')
+                if kind == 'ptz':
+                    self.ptz_log.append((time.time(), camera, message['payload']))
         if request.connection in self.sockets:
             self.sockets.remove(request.connection)
 
@@ -206,6 +226,13 @@ class FakeFrigate:
             self._cache[key] = (time.time(), data)
             return self.answer(request, 200, data)
         pieces = parts.path.split('/')
+        if parts.path == '/_ptz':
+            return self.answer(request, 200, json.dumps(self.ptz_log).encode())
+        if len(pieces) == 5 and pieces[3:] == ['ptz', 'info']:
+            if self.ptz_delays:
+                time.sleep(self.ptz_delays.pop(0))
+            return self.answer(request, 200, json.dumps(
+                self.ptz.get(unquote(pieces[2]), {})).encode())
         if len(pieces) == 4 and pieces[3] == 'latest.jpg':
             camera = unquote(pieces[2])
             if camera in self.config['cameras']:

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Schlanker WebSocket-Client (RFC 6455), nur mit der Standardbibliothek.
 
-Er kann genau das, was Frigate braucht: Textnachrichten empfangen, auf Pings
-antworten und selbst Pings senden.
+Er kann genau das, was Frigate braucht: Textnachrichten empfangen und senden,
+auf Pings antworten und selbst Pings senden.
 """
 import base64
 import hashlib
@@ -145,12 +145,33 @@ class WebSocket:
     def ping(self):
         self._send(PING, b'')
 
+    def send_text(self, text):
+        self._send(TEXT, text.encode('utf-8'))
+
     def _send(self, opcode, payload):
         # Vom Client gesendete Rahmen müssen maskiert sein
         mask = os.urandom(4)
+        if len(payload) < 126:
+            head = struct.pack('!BB', 0x80 | opcode, 0x80 | len(payload))
+        else:
+            head = struct.pack('!BBH', 0x80 | opcode, 0x80 | 126, len(payload))
         self._socket.settimeout(3)
-        self._socket.sendall(struct.pack('!BB', 0x80 | opcode, 0x80 | len(payload))
-                             + mask + _apply_mask(payload, mask))
+        self._socket.sendall(head + mask + _apply_mask(payload, mask))
+
+    def finish(self, timeout=0.6):
+        """Verabschiedet sich und wartet, bis alles Gesendete angekommen ist.
+
+        Ein sofortiges close() kann bereits gesendete Daten verwerfen, wenn
+        noch Ungelesenes im Empfangspuffer liegt.
+        """
+        self._send(CLOSE, struct.pack('!H', 1000))
+        deadline = time.monotonic() + timeout
+        try:
+            while time.monotonic() < deadline:
+                self.receive(max(0.01, deadline - time.monotonic()))
+        except OSError:
+            pass
+        self.close()
 
     def close(self):
         try:

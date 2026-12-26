@@ -153,6 +153,7 @@ class Settings:
 
         self.interactive = flag('interactive')
         self.hint = flag('hint')
+        self.ptz = flag('ptz')
         self.live_as_picture = number('live_mode', 0) == 1
         self.live_address = string('live_address')
         self.live_username = string('live_username')

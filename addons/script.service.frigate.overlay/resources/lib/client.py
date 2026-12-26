@@ -6,7 +6,9 @@ Benutzte Endpunkte (Frigate 0.14 oder neuer):
   /api/<kamera>/latest.jpg     aktuelles Kamerabild
   /api/events/<id>             wie lange ein Objekt schon verfolgt wird
   /api/config, /api/version    Kameraliste und Verbindungstest
-  /ws                          Sofortmeldungen (siehe push.py)
+  /api/<kamera>/ptz/info       was eine drehbare Kamera kann
+  /ws                          Sofortmeldungen (push.py) und Kamerasteuerung
+                               (ptzmotor.py)
 
 Port 5000 braucht keine Anmeldung. Auf Port 8971 meldet sich der Client mit
 Benutzername und Passwort an und erneuert die Sitzung selbst.
@@ -147,6 +149,16 @@ class FrigateClient:
             raise
         data = self._json(body)
         return data if isinstance(data, dict) else None
+
+    def ptz_info(self, camera):
+        """Was eine drehbare Kamera kann. Leer, wenn sie fest montiert ist."""
+        try:
+            _, body = self._get('/api/{}/ptz/info'.format(quote(camera, safe='')))
+        except FrigateError as error:
+            if error.reason == FrigateError.NOT_FOUND:
+                return {}
+            raise
+        return self._json(body)
 
     def open_websocket(self, path):
         for attempt in (0, 1):

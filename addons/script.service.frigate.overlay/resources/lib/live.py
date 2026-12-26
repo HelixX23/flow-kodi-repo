@@ -240,6 +240,13 @@ class LiveView:
     def busy(self):
         return self._state in (CHECKING, STARTING, PLAYING)
 
+    @property
+    def on_screen(self):
+        """(Kamera, Titel), deren Livebild gerade zu sehen ist, sonst None."""
+        if self._state == PLAYING or (self._state == CHECKING and self._switching):
+            return self.camera, self._title
+        return None
+
     def _enter(self, state):
         self._state = state
         self._since = time.monotonic()

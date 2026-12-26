@@ -58,6 +58,26 @@ Unter **Livebild → Taste festlegen …** kannst du zusätzlich eine eigene Tas
 
 Voraussetzung ist ein Livestream in Frigate: Die Kamera muss unter `go2rtc` eingetragen und Port `8554` vom Kodi-Gerät aus erreichbar sein. Fehlt der Stream, zeigt das Addon stattdessen ein großes Bild und hält den Film nur an. Dieses Verhalten lässt sich unter **Art** auch fest einstellen, zum Beispiel, wenn ein Streaming-Addon seine Videos nicht an derselben Stelle fortsetzen kann.
 
+### Drehbare Kameras
+
+Im Livebild einer drehbaren Kamera steuern die Tasten die Kamera. Bei fest montierten Kameras ändert sich nichts.
+
+| Was | Fernbedienung | Tastatur und Maus |
+| --- | --- | --- |
+| Schwenken | Pfeile: tippen für einen kleinen Schritt, halten zum Weiterdrehen | Pfeiltasten |
+| Zoomen | Vorspulen und Zurückspulen oder Kanaltasten | F und R, Bild auf und ab oder Mausrad |
+| Gespeicherte Positionen | OK | Enter oder Mausklick |
+| Steuerleiste von Kodi | Menütaste ≡ | M |
+| Zurück zum Film | Zurück | Rücktaste, mit der Maus über **Livebild beenden** im Menü |
+
+- Hat die Fernbedienung keine Spultasten: OK drücken und **Mit Hoch/Runter zoomen** wählen.
+- Voraussetzung ist, dass die Kamera in Frigate unter `onvif` eingerichtet ist und sich dort schwenken lässt. Die Positionen legst du in der Kamera an.
+- Das Livebild kommt etwas verzögert an. Mit kurzem Tippen triffst du deshalb genauer als mit Halten.
+- Ob beim Halten durchgehend geschwenkt wird, hängt bei HDMI-CEC vom Fernseher ab. Manche melden eine gehaltene Taste nur einmal, dann bewegt sich die Kamera je Druck einen Schritt.
+- Folgt Frigate Objekten automatisch (Autotracking), kann es die Kamera nach dem Schwenken wieder selbst bewegen.
+- Ist gerade die Kachel einer anderen Kamera zu sehen, gelten OK und Zurück zuerst für sie.
+- Abschalten lässt sich das unter **Livebild → Drehbare Kameras steuern**.
+
 ### Einstellungen je Kamera, Ruhezeit, Mindestdauer
 
 - **Anzeige → Einstellungen je Kamera …** legt Ecke, Größe, Dauer, Ton, Pause, Mindestdauer und Ruhezeit für einzelne Kameras fest. Alles andere folgt den allgemeinen Einstellungen.

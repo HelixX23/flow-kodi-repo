@@ -243,6 +243,10 @@ msgctxt "#30183"
 msgid "Show button hint"
 msgstr ""
 
+msgctxt "#30184"
+msgid "Control PTZ cameras"
+msgstr ""
+
 msgctxt "#30190"
 msgid "Assign button …"
 msgstr ""
@@ -443,6 +447,10 @@ msgctxt "#30283"
 msgid "Briefly shows which buttons apply after the tile appears."
 msgstr ""
 
+msgctxt "#30284"
+msgid "In the live view, the arrows pan and tilt, rewind and fast-forward zoom, and OK opens the saved positions. Only appears for cameras set up with ONVIF in Frigate."
+msgstr ""
+
 msgctxt "#30290"
 msgid "An extra button that always works: it opens the live view while a tile is visible, otherwise a camera selection. Press it again to return to your video."
 msgstr ""
@@ -641,6 +649,38 @@ msgstr ""
 
 msgctxt "#30475"
 msgid "Reset everything to default"
+msgstr ""
+
+msgctxt "#30480"
+msgid "Arrows: pan and tilt"
+msgstr ""
+
+msgctxt "#30481"
+msgid "Rewind/forward: zoom"
+msgstr ""
+
+msgctxt "#30482"
+msgid "OK: positions"
+msgstr ""
+
+msgctxt "#30483"
+msgid "Up/down: zoom"
+msgstr ""
+
+msgctxt "#30484"
+msgid "Zoom with up/down"
+msgstr ""
+
+msgctxt "#30485"
+msgid "Tilt with up/down again"
+msgstr ""
+
+msgctxt "#30486"
+msgid "Close live view"
+msgstr ""
+
+msgctxt "#30487"
+msgid "No connection to the camera control"
 msgstr ""
 
 msgctxt "#30500"

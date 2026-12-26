@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / 'tests'))
 
 from fake_frigate import PLAIN_JPEG, FakeFrigate, frame  # noqa: E402
 from resources.lib import client as frigate  # noqa: E402
-from resources.lib import keymaps, layout, rules  # noqa: E402
+from resources.lib import keymaps, layout, ptzmotor, rules  # noqa: E402
 from resources.lib.push import PushChannel  # noqa: E402
 from resources.lib.tracker import EventFilter, EventTracker, parse_segment  # noqa: E402
 from resources.lib.websocket import WebSocket, WebSocketClosed  # noqa: E402
@@ -248,6 +248,138 @@ class PushTest(unittest.TestCase):
         channel.join(3)
         self.assertFalse(channel.is_alive())
         self.assertLess(time.monotonic() - begun, 1.5)
+
+
+class PtzTest(unittest.TestCase):
+    def motor(self, server):
+        self.addCleanup(server.stop)
+        motor = ptzmotor.PtzMotor(frigate.FrigateClient(server.url), 'einfahrt', print)
+        motor.start()
+        self.addCleanup(motor.join, 3)
+        self.addCleanup(motor.stop)
+        until = time.monotonic() + 3
+        while time.monotonic() < until and not server.sockets:
+            time.sleep(0.02)
+        return motor
+
+    def commands(self, server):
+        return [command for _, _, command in server.ptz_log]
+
+    def test_tap_is_a_short_nudge(self):
+        server = FakeFrigate()
+        self.motor(server).press(ptzmotor.LEFT)
+        time.sleep(0.8)
+        self.assertEqual(self.commands(server), ['MOVE_LEFT', 'STOP'])
+        self.assertAlmostEqual(server.ptz_log[1][0] - server.ptz_log[0][0],
+                               ptzmotor.TAP_SECONDS, delta=0.15)
+
+    def test_holding_and_changing_direction(self):
+        server = FakeFrigate()
+        motor = self.motor(server)
+        for command in (ptzmotor.UP, ptzmotor.ZOOM_IN):
+            motor.press(command)
+            time.sleep(0.2)
+            for _ in range(12):
+                motor.press(command)
+                time.sleep(0.08)
+        time.sleep(0.8)
+        self.assertEqual(self.commands(server), ['MOVE_UP', 'STOP', 'ZOOM_IN', 'STOP'])
+        self.assertGreater(server.ptz_log[3][0] - server.ptz_log[2][0], 1.0)
+
+    def test_stops_when_the_live_view_closes(self):
+        server = FakeFrigate()
+        motor = self.motor(server)
+        motor.press(ptzmotor.RIGHT)
+        time.sleep(0.15)
+        motor.stop()
+        motor.join(3)
+        time.sleep(0.1)
+        self.assertEqual(self.commands(server), ['MOVE_RIGHT', 'STOP'])
+
+    def test_stops_after_a_lost_connection(self):
+        server = FakeFrigate()
+        motor = self.motor(server)
+        motor.press(ptzmotor.DOWN)
+        time.sleep(0.15)
+        with mock.patch.object(motor, '_log'):
+            server.cut_push()
+            server.allow_push()
+            time.sleep(1)
+        self.assertEqual(self.commands(server), ['MOVE_DOWN', 'STOP'])
+
+    def test_leaving_while_disconnected_still_stops(self):
+        server = FakeFrigate()
+        motor = self.motor(server)
+        motor.press(ptzmotor.DOWN)
+        time.sleep(0.15)
+        with mock.patch.object(motor, '_log'):
+            server.cut_push()
+            motor.stop()
+            server.allow_push()
+            motor.join(4)
+        self.assertFalse(motor.is_alive())
+        time.sleep(0.1)
+        self.assertEqual(self.commands(server)[-1], 'STOP')
+
+    def test_every_move_is_followed_by_a_stop(self):
+        # viele Abrisse zu zufälligen Zeitpunkten
+        server = FakeFrigate()
+        motor = self.motor(server)
+        with mock.patch.object(motor, '_log'):
+            for round_ in range(12):
+                motor.press(ptzmotor.LEFT if round_ % 2 else ptzmotor.UP)
+                time.sleep(0.03 + 0.037 * (round_ % 9))
+                server.cut_push()
+                server.allow_push()
+                time.sleep(0.9)
+            motor.stop()
+            motor.join(4)
+        time.sleep(0.2)
+        commands = self.commands(server)
+        for index, command in enumerate(commands):
+            if command != 'STOP':
+                self.assertIn('STOP', commands[index + 1:index + 2], commands)
+
+    def test_preset_with_long_name(self):
+        server = FakeFrigate()
+        self.motor(server).go_to('x' * 200)
+        time.sleep(0.4)
+        self.assertEqual(self.commands(server), ['preset_' + 'x' * 200])
+
+    def ask(self, camera, delays=(), timeout=5):
+        server = FakeFrigate()
+        self.addCleanup(server.stop)
+        server.ptz_delays = list(delays)
+        inquiry = ptzmotor.Inquiry(
+            frigate.FrigateClient(server.url, timeout=timeout), camera, lambda text: None)
+        inquiry.start()
+        inquiry.join(5)
+        self.assertFalse(inquiry.is_alive())
+        return inquiry.abilities
+
+    def test_inquiry(self):
+        movable = (True, True, ('tor', 'haus_eingang'))
+        self.assertEqual(self.ask('einfahrt'), movable)
+        self.assertEqual(self.ask('haustuer'), ptzmotor.NOTHING)
+        # Frigate meldet sich beim ersten Mal erst bei der Kamera an
+        self.assertEqual(self.ask('einfahrt', [1.2], timeout=0.5), movable)
+
+    def test_abilities(self):
+        read = ptzmotor.read_abilities
+        self.assertEqual(read({'features': ['zoom'], 'presets': None}), (False, True, ()))
+        for nothing in ({}, None, [], {'name': 'x'}):
+            self.assertEqual(read(nothing), ptzmotor.NOTHING)
+
+    def test_a_stuck_key_does_not_turn_forever(self):
+        pressure = ptzmotor.Pressure()
+        now = 0.0
+        while now < 60:
+            pressure.press(ptzmotor.LEFT, now)
+            moving = pressure.wanted(now + 0.01)
+            self.assertEqual(moving is not None, now < ptzmotor.LONGEST_MOVE - 0.01, now)
+            now += 0.1
+        pressure.press(ptzmotor.LEFT, now + 1)
+        self.assertEqual(pressure.wanted(now + 1.1), ptzmotor.LEFT)
 
 
 class WebSocketTest(unittest.TestCase):

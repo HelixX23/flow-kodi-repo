@@ -14,6 +14,7 @@ Addon deaktiviert oder aktualisiert, kann sie gesperrt sein, und beide Seiten
 würden aufeinander warten. Stattdessen blenden sich die Elemente über eine
 Bedingung selbst aus, und der nächste Start räumt Übriggebliebenes weg.
 """
+import json
 import os
 import shutil
 import tempfile
@@ -25,7 +26,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from . import keymaps, kodi, layout
+from . import keymaps, kodi, layout, ptz
 from .client import FrigateError
 from .rules import Look
 from .tilekeys import TileKeys
@@ -188,6 +189,8 @@ class Overlay:
         # Zustand der Oberfläche, nur vom Zeichen-Thread angefasst
         self._keys = TileKeys()
         self._buttons = []      # [(Kachel, ID zum Öffnen, ID zum Schließen)]
+        self._areas = []        # [(Kamera, Kachel, Kreuz)] in Anteilen des Schirms
+        self._told = ''
         self._focus_before = None
         self._shown_since = None
         self._hint_until = 0
@@ -370,6 +373,7 @@ class Overlay:
 
     def _remove_leftovers(self):
         home = xbmcgui.Window(HOME)
+        home.clearProperty(ptz.TILES)
         try:
             window_id, _, numbers = home.getProperty(LEFTOVERS).partition(':')
             home.clearProperty(LEFTOVERS)
@@ -431,6 +435,9 @@ class Overlay:
                 self._hint_until = now + HINT_SECONDS
             self._keys.apply(keymaps.TILE)
         self._show_hint(now < self._hint_until)
+        self._tell_remote(json.dumps({
+            'areas': self._areas,
+            'keys': large or now - self._shown_since >= GRACE_SECONDS}))
 
         for tile, open_id, close_id in self._buttons:
             # Ein Klick setzt immer auch den Fokus. Diese Abfrage ist billig
@@ -454,6 +461,20 @@ class Overlay:
         self._hint_until = 0
         self._show_hint(False)
         self._keys.apply(None)
+        self._tell_remote('')
+
+    def _tell_remote(self, text):
+        """Sagt der Kamerasteuerung (ptz.py), wo Kacheln sind.
+
+        Ihr Fenster liegt über den Kacheln und bekommt deren Tasten und Klicks.
+        """
+        if text != self._told:
+            self._told = text
+            home = xbmcgui.Window(HOME)
+            if text:
+                home.setProperty(ptz.TILES, text)
+            else:
+                home.clearProperty(ptz.TILES)
 
     def _show_hint(self, visible):
         if visible != self._hint_shown:
@@ -514,13 +535,18 @@ class Overlay:
             control.setVisibleCondition(WHILE_ENABLED)
         for control, condition in conditions:
             control.setVisibleCondition('{} + {}'.format(WHILE_ENABLED, condition))
+        self._areas = [
+            (tile.camera, _share(box.frame, width, height),
+             _share(_corner(box, height / 1080.0), width, height))
+            for tile, box in zip(tiles, boxes)]
         self._buttons = []
         for tile, opener, closer, cross in buttons:
             self._buttons.append((tile, opener.getId(), closer.getId()))
             # Das Kreuz erscheint erst, wenn die Maus über der Kachel ist
             cross.setVisibleCondition(
-                '{} + [Control.HasFocus({}) | Control.HasFocus({})]'.format(
-                    WHILE_ENABLED, opener.getId(), closer.getId()))
+                '{} + [Control.HasFocus({}) | Control.HasFocus({}) | '
+                '!String.IsEmpty(Window(home).Property({}))]'.format(
+                    WHILE_ENABLED, opener.getId(), closer.getId(), ptz.HOVER))
             self._lead_back(window, opener, closer)
         self._window = window_id
         self._control_ids = [control.getId() for control in controls]
@@ -531,10 +557,7 @@ class Overlay:
     @staticmethod
     def _input_controls(box, tile, unit, window_id, settings):
         """Unsichtbare Schaltflächen für die Maus, Kreuz und Hinweistext."""
-        size = min(round(56 * unit), box.image.height // 2, box.image.width // 3)
-        pad = round(8 * unit)
-        corner = layout.Box(box.image.x + box.image.width - size - pad,
-                            box.image.y + pad, size, size)
+        corner = _corner(box, unit)
         controls, conditions = [], []
         # In der Steuerleiste bedient OK deren Knöpfe, dort wäre er falsch
         if (settings.hint and not tile.large and window_id != VIDEO_OSD
@@ -642,6 +665,20 @@ class Overlay:
 def _image(box, filename, color):
     return xbmcgui.ControlImage(*box, filename=filename,
                                 aspectRatio=ASPECT_STRETCH, colorDiffuse=color)
+
+
+def _corner(box, unit):
+    """Platz für das Kreuz oben rechts im Bild."""
+    size = min(round(56 * unit), box.image.height // 2, box.image.width // 3)
+    pad = round(8 * unit)
+    return layout.Box(box.image.x + box.image.width - size - pad,
+                      box.image.y + pad, size, size)
+
+
+def _share(box, width, height):
+    """Dieselbe Fläche als Anteil des Bildschirms."""
+    return (box.x / float(width), box.y / float(height),
+            box.width / float(width), box.height / float(height))
 
 
 def _button(box):

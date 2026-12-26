@@ -2,7 +2,7 @@
 """Menü des Addons und Befehle für RunScript(...)."""
 import xbmcgui
 
-from . import keys, kodi
+from . import keys, kodi, ptz
 from .client import FrigateError, camera_names, object_labels, zone_names
 from .rules import read_overrides, write_overrides
 
@@ -27,6 +27,8 @@ def main(arguments):
         _toggle()
     elif command == 'live':
         _live(arguments[1:])
+    elif command == 'ptz':
+        ptz.run_remote()
     elif command == 'cameras':
         _camera_rules()
         kodi.addon().openSettings()

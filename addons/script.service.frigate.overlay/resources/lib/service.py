@@ -8,6 +8,7 @@ import xbmc
 from . import kodi, live
 from .client import FrigateError, camera_names, live_stream, pretty
 from .overlay import Overlay
+from .ptz import PtzControl
 from .push import PushChannel
 from .rules import longest_presence
 from .tracker import EventTracker
@@ -53,6 +54,7 @@ class Service:
         self._overlay = Overlay(
             self._client, self._settings, self._monitor.abortRequested)
         self._live = live.LiveView(self._overlay, self._live_unavailable)
+        self._ptz = PtzControl()
         self._push = None
         self._next_poll = 0
         self._clock = None
@@ -92,9 +94,11 @@ class Service:
                 if self._client and self._settings.enabled:
                     self._watch()
                 self._live.tick()
+                self._offer_steering()
                 if self._monitor.waitForAbort(0.1):
                     break
         finally:
+            self._ptz.halt()
             self._stop_push(wait=True)
             self._overlay.stop()
             kodi.log('Dienst beendet')
@@ -264,15 +268,25 @@ class Service:
     def _title(self, camera):
         return self._names.get(camera) or pretty(camera)
 
+    def _offer_steering(self):
+        """Drehbare Kameras lassen sich im Livebild bedienen."""
+        wanted = self._settings.ptz and self._client is not None and self._live.busy
+        self._ptz.update(self._client, self._live.camera if wanted else None,
+                         self._live.on_screen if wanted else None)
+
     # -- Befehle aus dem Menü, von Tasten oder aus der Hausautomation ----------
 
     def _execute(self, command, data):
         if command == 'hide':
             self._overlay.hide()
+        elif command == 'leave_live' and data.get('camera') == self._live.camera:
+            self._live.close()
         elif command == 'tile_open':
             self._open_tile()
         elif command == 'tile_close':
             self._close_tile()
+        elif command == 'tile_click' and data.get('camera'):
+            self._clicked(data.get('wish'), str(data['camera']))
         elif command == 'live' and self._client:
             self._toggle_live(str(data.get('camera') or ''))
         elif command == 'show' and self._client and data.get('camera'):

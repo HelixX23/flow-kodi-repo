@@ -243,6 +243,10 @@ msgctxt "#30183"
 msgid "Show button hint"
 msgstr "Bedienhinweis anzeigen"
 
+msgctxt "#30184"
+msgid "Control PTZ cameras"
+msgstr "Drehbare Kameras steuern"
+
 msgctxt "#30190"
 msgid "Assign button …"
 msgstr "Taste festlegen …"
@@ -443,6 +447,10 @@ msgctxt "#30283"
 msgid "Briefly shows which buttons apply after the tile appears."
 msgstr "Zeigt nach dem Einblenden kurz, welche Tasten gelten."
 
+msgctxt "#30284"
+msgid "In the live view, the arrows pan and tilt, rewind and fast-forward zoom, and OK opens the saved positions. Only appears for cameras set up with ONVIF in Frigate."
+msgstr "Im Livebild schwenken die Pfeile, die Spultasten zoomen und OK öffnet die gespeicherten Positionen. Erscheint nur bei Kameras, die in Frigate mit ONVIF eingerichtet sind."
+
 msgctxt "#30290"
 msgid "An extra button that always works: it opens the live view while a tile is visible, otherwise a camera selection. Press it again to return to your video."
 msgstr "Zusätzliche Taste, die immer gilt: Während einer Einblendung öffnet sie das Livebild, sonst eine Kameraauswahl. Noch einmal drücken führt zurück zum Film."
@@ -642,6 +650,38 @@ msgstr "Standard"
 msgctxt "#30475"
 msgid "Reset everything to default"
 msgstr "Alles auf Standard zurücksetzen"
+
+msgctxt "#30480"
+msgid "Arrows: pan and tilt"
+msgstr "Pfeile: schwenken"
+
+msgctxt "#30481"
+msgid "Rewind/forward: zoom"
+msgstr "Spulen: zoomen"
+
+msgctxt "#30482"
+msgid "OK: positions"
+msgstr "OK: Positionen"
+
+msgctxt "#30483"
+msgid "Up/down: zoom"
+msgstr "Hoch/Runter: zoomen"
+
+msgctxt "#30484"
+msgid "Zoom with up/down"
+msgstr "Mit Hoch/Runter zoomen"
+
+msgctxt "#30485"
+msgid "Tilt with up/down again"
+msgstr "Mit Hoch/Runter wieder schwenken"
+
+msgctxt "#30486"
+msgid "Close live view"
+msgstr "Livebild beenden"
+
+msgctxt "#30487"
+msgid "No connection to the camera control"
+msgstr "Keine Verbindung zur Kamerasteuerung"
 
 msgctxt "#30500"
 msgid "Person"

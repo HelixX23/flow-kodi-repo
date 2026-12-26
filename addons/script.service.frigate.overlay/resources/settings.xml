@@ -405,6 +405,11 @@
                 </setting>
             </group>
             <group id="2">
+                <setting id="ptz" type="boolean" label="30184" help="30284">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
                 <setting id="live_mode" type="integer" label="30192" help="30292">
                     <level>0</level>
                     <default>0</default>
