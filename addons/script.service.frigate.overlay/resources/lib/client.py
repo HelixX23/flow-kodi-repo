@@ -1,0 +1,294 @@
+# -*- coding: utf-8 -*-
+"""Kleiner Frigate-Client, nur mit der Python-Standardbibliothek.
+
+Benutzt werden drei Endpunkte (Frigate 0.14 oder neuer):
+  /api/review                  laufende und vergangene Ereignisse
+  /api/<kamera>/latest.jpg     aktuelles Kamerabild
+  /api/config, /api/version    Kameraliste und Verbindungstest
+
+Port 5000 braucht keine Anmeldung. Auf Port 8971 meldet sich der Client mit
+Benutzername und Passwort an und erneuert die Sitzung selbst.
+"""
+import http.client
+import json
+import socket
+import ssl
+import threading
+from email.utils import parsedate_to_datetime
+from urllib.parse import quote, urlencode, urlsplit
+
+DEFAULT_PORT = 5000
+AUTH_PORT = 8971
+MAX_BODY = 16 * 1024 * 1024
+USER_AGENT = 'Kodi-Frigate-Events-Overlay'
+
+
+class FrigateError(Exception):
+    """Fehler mit maschinenlesbarem Grund, damit die Oberfläche übersetzen kann."""
+
+    UNREACHABLE = 'unreachable'
+    AUTH = 'auth'
+    CERTIFICATE = 'certificate'
+    NEEDS_HTTPS = 'needs_https'
+    NEEDS_HTTP = 'needs_http'
+    TOO_OLD = 'too_old'
+    BAD_ANSWER = 'bad_answer'
+    NOT_FOUND = 'not_found'
+
+    def __init__(self, reason, detail=''):
+        super().__init__('{}: {}'.format(reason, detail) if detail else reason)
+        self.reason = reason
+        self.detail = detail
+
+
+def normalize_url(raw):
+    """Macht aus '192.168.1.10' eine vollständige Adresse.
+
+    Ohne http:// oder https:// gilt: Port 8971 spricht https, alles andere
+    http, und ohne Port wird 5000 angenommen. Eine vollständig angegebene
+    Adresse bleibt, wie sie ist.
+    """
+    raw = (raw or '').strip().rstrip('/')
+    if not raw:
+        return ''
+    if '://' not in raw:
+        parts = urlsplit('//' + raw)
+        scheme = 'https' if parts.port == AUTH_PORT else 'http'
+        netloc = parts.netloc
+        if parts.port is None:
+            netloc = '{}:{}'.format(netloc, DEFAULT_PORT)
+        raw = '{}://{}{}'.format(scheme, netloc, parts.path)
+    parts = urlsplit(raw)
+    if parts.scheme not in ('http', 'https') or not parts.hostname:
+        raise ValueError(raw)
+    parts.port  # löst ValueError aus, wenn der Port keine Zahl ist
+    path = parts.path.rstrip('/')
+    if path.endswith('/api'):
+        path = path[:-len('/api')]
+    return '{}://{}{}'.format(parts.scheme, parts.netloc, path)
+
+
+class FrigateClient:
+    """Thread-sicher: jeder Thread bekommt seine eigene Verbindung."""
+
+    def __init__(self, url, username='', password='', verify_tls=True, timeout=5):
+        parts = urlsplit(url)
+        self.url = url
+        self._https = parts.scheme == 'https'
+        self._host = parts.hostname
+        self._port = parts.port or (443 if self._https else 80)
+        self._prefix = parts.path.rstrip('/')
+        self._username = username
+        self._password = password
+        self._timeout = timeout
+        self._local = threading.local()
+        self._cookie = ''
+        self._login_lock = threading.Lock()
+        self._tls = None
+        if self._https:
+            self._tls = ssl.create_default_context()
+            if not verify_tls:
+                self._tls.check_hostname = False
+                self._tls.verify_mode = ssl.CERT_NONE
+
+    # -- öffentliche Aufrufe -------------------------------------------------
+
+    def version(self):
+        _, body = self._get('/api/version')
+        return body.decode('utf-8', 'replace').strip().strip('"')
+
+    def config(self):
+        _, body = self._get('/api/config')
+        data = self._json(body)
+        if not isinstance(data, dict) or 'cameras' not in data:
+            raise FrigateError(FrigateError.BAD_ANSWER, 'config')
+        return data
+
+    def reviews(self, cameras=(), alerts_only=False, limit=50):
+        """Neueste Ereignisse zuerst. Rückgabe: (Serverzeit oder None, Liste)."""
+        params = {'limit': limit}
+        if cameras:
+            params['cameras'] = ','.join(cameras)
+        if alerts_only:
+            params['severity'] = 'alert'
+        try:
+            headers, body = self._get('/api/review', params)
+        except FrigateError as error:
+            if error.reason == FrigateError.NOT_FOUND:
+                raise FrigateError(FrigateError.TOO_OLD, 'review')
+            raise
+        data = self._json(body)
+        if not isinstance(data, list):
+            raise FrigateError(FrigateError.BAD_ANSWER, 'review')
+        return _server_time(headers), data
+
+    def latest_jpeg(self, camera, height=360, boxes=False):
+        # Frigate 0.14 kennt "h", neuere Versionen "height". Überzählige
+        # Parameter werden von beiden ignoriert.
+        params = {'h': height, 'height': height, 'quality': 75}
+        if boxes:
+            params['bbox'] = 1
+        _, body = self._get('/api/{}/latest.jpg'.format(quote(camera, safe='')), params)
+        if body[:2] != b'\xff\xd8':
+            raise FrigateError(FrigateError.BAD_ANSWER, 'jpeg')
+        return body
+
+    def close(self):
+        """Schließt die Verbindung des aufrufenden Threads."""
+        connection = getattr(self._local, 'connection', None)
+        self._local.connection = None
+        if connection is not None:
+            connection.close()
+
+    # -- Anmeldung -----------------------------------------------------------
+
+    def _login(self, stale_cookie):
+        with self._login_lock:
+            if self._cookie != stale_cookie:
+                return  # ein anderer Thread war schneller
+            if not self._username:
+                raise FrigateError(FrigateError.AUTH, 'no credentials')
+            self._cookie = ''
+            body = json.dumps({'user': self._username, 'password': self._password})
+            status, headers, _ = self._send(
+                'POST', '/api/login', body.encode('utf-8'),
+                {'Content-Type': 'application/json', 'X-CSRF-TOKEN': '1'})
+            if status != 200 or not self._cookie:
+                raise FrigateError(FrigateError.AUTH, 'login {}'.format(status))
+
+    def _remember_cookie(self, headers):
+        # Der Cookie-Name ist in Frigate einstellbar, deshalb zählt nur, dass
+        # ein Wert mitkommt. Frigate schickt vor Ablauf von selbst einen neuen.
+        for value in headers.get_all('Set-Cookie') or []:
+            pair = value.split(';', 1)[0].strip()
+            name, _, content = pair.partition('=')
+            if name and content.strip('"'):
+                self._cookie = pair
+
+    # -- Transport -----------------------------------------------------------
+
+    def _get(self, path, params=None):
+        if params:
+            path = '{}?{}'.format(path, urlencode(params))
+        cookie = self._cookie
+        status, headers, body = self._send('GET', path)
+        if status == 401:
+            self._login(cookie)
+            status, headers, body = self._send('GET', path)
+        if status == 200:
+            return headers, body
+        if status in (401, 403):
+            raise FrigateError(FrigateError.AUTH, 'HTTP {}'.format(status))
+        if status == 404:
+            raise FrigateError(FrigateError.NOT_FOUND, path.split('?')[0])
+        if status == 400 and b'HTTPS port' in body:
+            raise FrigateError(FrigateError.NEEDS_HTTPS)
+        raise FrigateError(FrigateError.BAD_ANSWER, 'HTTP {}'.format(status))
+
+    def _send(self, method, path, body=None, extra_headers=None):
+        headers = {
+            'User-Agent': USER_AGENT,
+            'Accept': '*/*',
+            # Frigates Webserver puffert API-Antworten 5 Sekunden lang. Ohne
+            # diese Zeile käme jede Einblendung entsprechend verspätet.
+            'X-Cache-Bypass': '1',
+        }
+        if self._cookie:
+            headers['Cookie'] = self._cookie
+        headers.update(extra_headers or {})
+        for attempt in (0, 1):
+            connection = getattr(self._local, 'connection', None)
+            reused = connection is not None
+            try:
+                if not reused:
+                    connection = self._connect()
+                    self._local.connection = connection
+                connection.request(method, self._prefix + path, body, headers)
+                response = connection.getresponse()
+                data = response.read(MAX_BODY + 1)
+                if len(data) > MAX_BODY:
+                    raise FrigateError(FrigateError.BAD_ANSWER, 'too large')
+                if response.will_close:
+                    self.close()
+                self._remember_cookie(response.headers)
+                return response.status, response.headers, data
+            except FrigateError:
+                self.close()
+                raise
+            except ssl.SSLCertVerificationError as error:
+                self.close()
+                raise FrigateError(FrigateError.CERTIFICATE, str(error))
+            except ssl.SSLError as error:
+                self.close()
+                if 'WRONG_VERSION_NUMBER' in str(error) or 'HTTP_REQUEST' in str(error):
+                    raise FrigateError(FrigateError.NEEDS_HTTP, str(error))
+                raise FrigateError(FrigateError.UNREACHABLE, str(error))
+            except socket.timeout as error:
+                self.close()
+                raise FrigateError(FrigateError.UNREACHABLE, 'timeout: {}'.format(error))
+            except (OSError, http.client.HTTPException) as error:
+                self.close()
+                # Eine offen gehaltene Verbindung darf der Server jederzeit
+                # schließen. Dann genau einmal frisch versuchen.
+                if reused and attempt == 0:
+                    continue
+                raise FrigateError(FrigateError.UNREACHABLE, str(error))
+
+    def _connect(self):
+        if self._https:
+            return http.client.HTTPSConnection(
+                self._host, self._port, timeout=self._timeout, context=self._tls)
+        return http.client.HTTPConnection(self._host, self._port, timeout=self._timeout)
+
+    @staticmethod
+    def _json(body):
+        try:
+            return json.loads(body.decode('utf-8'))
+        except ValueError:
+            raise FrigateError(FrigateError.BAD_ANSWER, 'json')
+
+
+def _server_time(headers):
+    try:
+        return parsedate_to_datetime(headers['Date']).timestamp()
+    except (TypeError, ValueError, KeyError, IndexError):
+        return None
+
+
+# -- Auswertung der Konfiguration -------------------------------------------
+
+def camera_names(config):
+    """{technischer Name: Anzeigename} in der Reihenfolge der Frigate-Oberfläche."""
+    cameras = []
+    for name, camera in (config.get('cameras') or {}).items():
+        camera = camera or {}
+        if camera.get('enabled') is False:
+            continue
+        order = (camera.get('ui') or {}).get('order') or 0
+        cameras.append((order, name, camera.get('friendly_name') or pretty(name)))
+    return {name: title for _, name, title in sorted(cameras)}
+
+
+def object_labels(config):
+    """Alle Objektarten und Geräusche, die Frigate laut Konfiguration verfolgt."""
+    labels = set()
+    for camera in (config.get('cameras') or {}).values():
+        camera = camera or {}
+        labels.update((camera.get('objects') or {}).get('track') or [])
+        audio = camera.get('audio') or {}
+        if audio.get('enabled'):
+            labels.update(audio.get('listen') or [])
+    return sorted(labels)
+
+
+def zone_names(config):
+    zones = {}
+    for camera in (config.get('cameras') or {}).values():
+        for name, zone in ((camera or {}).get('zones') or {}).items():
+            zones[name] = (zone or {}).get('friendly_name') or pretty(name)
+    return dict(sorted(zones.items(), key=lambda item: item[1].lower()))
+
+
+def pretty(name):
+    text = name.replace('_', ' ').replace('-', ' ').strip()
+    return text[:1].upper() + text[1:]

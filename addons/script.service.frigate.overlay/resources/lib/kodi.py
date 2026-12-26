@@ -1,0 +1,158 @@
+# -*- coding: utf-8 -*-
+"""Gemeinsame Helfer rund um die Kodi-Schnittstelle."""
+import json
+import os
+
+import xbmc
+import xbmcaddon
+import xbmcgui
+import xbmcvfs
+
+from .client import FrigateClient, FrigateError, normalize_url
+from .layout import TOP_RIGHT
+from .tracker import EventFilter
+
+ADDON_ID = 'script.service.frigate.overlay'
+
+# Frigate-Bezeichnung -> Nummer des übersetzten Textes
+LABEL_TEXTS = {
+    'person': 30500, 'car': 30501, 'dog': 30502, 'cat': 30503,
+    'bird': 30504, 'bicycle': 30505, 'motorcycle': 30506, 'truck': 30507,
+    'bus': 30508, 'package': 30509, 'face': 30510, 'license_plate': 30511,
+    'bark': 30512, 'speech': 30513, 'scream': 30514, 'yell': 30515,
+    'fire_alarm': 30516, 'horse': 30517, 'deer': 30518, 'fox': 30519,
+    'raccoon': 30520, 'squirrel': 30521, 'rabbit': 30522, 'waste_bin': 30523,
+    'bbq_grill': 30524, 'robot_lawnmower': 30525, 'umbrella': 30526,
+    'backpack': 30527, 'suitcase': 30528, 'doorbell': 30529,
+}
+
+ERROR_TEXTS = {
+    FrigateError.UNREACHABLE: 30430,
+    FrigateError.AUTH: 30431,
+    FrigateError.CERTIFICATE: 30432,
+    FrigateError.NEEDS_HTTPS: 30433,
+    FrigateError.NEEDS_HTTP: 30434,
+    FrigateError.TOO_OLD: 30435,
+    FrigateError.BAD_ANSWER: 30436,
+    FrigateError.NOT_FOUND: 30436,
+}
+
+
+def addon():
+    # Bewusst jedes Mal neu: ein gemerktes Objekt liefert alte Einstellungen.
+    return xbmcaddon.Addon(ADDON_ID)
+
+
+def log(message, level=xbmc.LOGINFO):
+    xbmc.log('[{}] {}'.format(ADDON_ID, message), level)
+
+
+def text(number):
+    return addon().getLocalizedString(number)
+
+
+def media(name):
+    return os.path.join(
+        xbmcvfs.translatePath(addon().getAddonInfo('path')), 'resources', 'media', name)
+
+
+def notify(heading, message, error=False):
+    icon = xbmcgui.NOTIFICATION_ERROR if error else addon().getAddonInfo('icon')
+    xbmcgui.Dialog().notification(heading, message, icon, 6000, False)
+
+
+def rpc(method, params=None):
+    request = {'jsonrpc': '2.0', 'id': 1, 'method': method}
+    if params is not None:
+        request['params'] = params
+    return json.loads(xbmc.executeJSONRPC(json.dumps(request)))
+
+
+def tell_service(message, data=None):
+    """Schickt dem laufenden Dienst einen Befehl."""
+    params = {'sender': ADDON_ID, 'message': message}
+    if data is not None:
+        params['data'] = data
+    rpc('JSONRPC.NotifyAll', params)
+
+
+def label_text(label):
+    number = LABEL_TEXTS.get(label)
+    if number:
+        return text(number)
+    readable = label.replace('_', ' ')
+    return readable[:1].upper() + readable[1:]
+
+
+def error_text(error):
+    return text(ERROR_TEXTS.get(error.reason, 30436))
+
+
+class Settings:
+    """Momentaufnahme der Einstellungen."""
+
+    def __init__(self):
+        source = addon()
+
+        def string(key):
+            return source.getSetting(key).strip()
+
+        def flag(key):
+            return source.getSetting(key).lower() == 'true'
+
+        def number(key, default):
+            try:
+                return int(float(source.getSetting(key)))
+            except ValueError:
+                return default
+
+        def names(key):
+            return tuple(part.strip() for part in string(key).split(',') if part.strip())
+
+        self.enabled = flag('enabled')
+        try:
+            self.url = normalize_url(string('url'))
+            self.url_valid = True
+        except ValueError:
+            self.url = ''
+            self.url_valid = False
+        self.username = string('username')
+        self.password = source.getSetting('password')
+        self.verify_tls = flag('verify_tls')
+
+        self.alerts_only = number('severity', 0) == 0
+        self.cameras = names('cameras')
+        self.labels = names('labels')
+        self.zones = names('zones')
+        self.poll_seconds = max(1, number('poll_seconds', 2))
+        self.cooldown = number('cooldown', 0)
+
+        self.follow_event = number('end_mode', 0) == 1
+        self.duration = max(3, number('duration', 20))
+        self.max_duration = max(self.duration, number('max_duration', 120))
+
+        self.position = number('position', TOP_RIGHT)
+        self.width_percent = min(80, max(10, number('width_percent', 30)))
+        self.max_tiles = max(1, number('max_tiles', 2))
+        self.frames_per_second = max(1, number('frames_per_second', 2))
+        self.caption = flag('caption')
+        self.boxes = flag('boxes')
+
+        self.only_video = number('when', 0) == 1
+        self.wake_screen = flag('wake_screen')
+        self.pause_video = flag('pause_video')
+        self.sound = flag('sound')
+
+    def connection(self):
+        return (self.url, self.username, self.password, self.verify_tls)
+
+    def look(self):
+        return (self.position, self.width_percent, self.caption)
+
+    def event_filter(self):
+        return EventFilter(self.alerts_only, self.cameras, self.labels, self.zones)
+
+    def client(self, timeout=4):
+        # Kodi beendet Dienste nach 5 Sekunden mit Gewalt, deshalb kürzer
+        return FrigateClient(self.url, self.username, self.password,
+                             self.verify_tls, timeout)

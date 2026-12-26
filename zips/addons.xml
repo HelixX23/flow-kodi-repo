@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addons>
+    <addon id="repository.helixx23" name="HelixX23 Repository" version="1.0.1" provider-name="HelixX23">
+        <requires>
+            <import addon="xbmc.addon" version="19.0.0" />
+        </requires>
+        <extension point="xbmc.addon.repository" name="HelixX23 Repository">
+            <dir>
+                <info compressed="false">https://raw.githubusercontent.com/HelixX23/flow-kodi-repo/main/zips/addons.xml</info>
+                <checksum verify="sha256">https://raw.githubusercontent.com/HelixX23/flow-kodi-repo/main/zips/addons.xml.sha256</checksum>
+                <datadir zip="true">https://raw.githubusercontent.com/HelixX23/flow-kodi-repo/main/zips/</datadir>
+                <hashes>sha256</hashes>
+            </dir>
+        </extension>
+        <extension point="xbmc.addon.metadata">
+            <summary lang="de_DE">Kodi-Addons von HelixX23</summary>
+            <summary lang="en_GB">Kodi add-ons by HelixX23</summary>
+            <description lang="de_DE">Installiert die Addons von HelixX23 und hält sie automatisch aktuell.</description>
+            <description lang="en_GB">Installs the add-ons by HelixX23 and keeps them up to date automatically.</description>
+            <platform>all</platform>
+            <license>MIT</license>
+            <source>https://github.com/HelixX23/flow-kodi-repo</source>
+            <assets>
+                <icon>resources/icon.png</icon>
+            </assets>
+        </extension>
+    </addon>
+    <addon id="script.service.frigate.overlay" name="Frigate Events Overlay" version="1.0.1" provider-name="HelixX23">
+        <requires>
+            <import addon="xbmc.python" version="3.0.0" />
+        </requires>
+        <extension point="xbmc.python.script" library="default.py">
+            <provides>executable</provides>
+        </extension>
+        <extension point="xbmc.service" library="service.py" />
+        <extension point="xbmc.addon.metadata">
+            <summary lang="de_DE">Blendet Überwachungskameras ein, sobald Frigate etwas erkennt</summary>
+            <summary lang="en_GB">Shows your security cameras as soon as Frigate detects something</summary>
+            <description lang="de_DE">Meldet Frigate einen Alarm, erscheint das Bild der betroffenen Kamera als Kachel über dem laufenden Film oder dem Menü und verschwindet danach von selbst. Die Fernbedienung bleibt dabei voll nutzbar. Kameras, Objektarten, Zonen, Größe, Ecke und Anzeigedauer sind einstellbar. Benötigt Frigate 0.14 oder neuer.</description>
+            <description lang="en_GB">When Frigate raises an alert, the camera image appears as a tile on top of the current video or menu and disappears on its own. Your remote keeps working the whole time. Cameras, object types, zones, size, corner and duration are configurable. Requires Frigate 0.14 or newer.</description>
+            <disclaimer lang="de_DE">Inoffizielle Erweiterung, nicht mit dem Frigate-Projekt verbunden.</disclaimer>
+            <disclaimer lang="en_GB">Unofficial add-on, not affiliated with the Frigate project.</disclaimer>
+            <platform>all</platform>
+            <license>MIT</license>
+            <source>https://github.com/HelixX23/flow-kodi-repo</source>
+            <news>v1.0.1
+- Verweis auf das neue Repository
+
+v1.0.0
+- Erste Version</news>
+            <assets>
+                <icon>resources/icon.png</icon>
+                <fanart>resources/fanart.jpg</fanart>
+            </assets>
+        </extension>
+    </addon>
+</addons>

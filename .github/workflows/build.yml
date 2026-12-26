@@ -1,0 +1,36 @@
+name: Repository bauen
+
+on:
+  push:
+    branches: [main]
+    paths: ['addons/**', 'tools/**', 'tests/**', '.github/workflows/build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: build
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Tests
+        run: python3 -m unittest discover -s tests -v
+      - name: ZIPs und Index bauen
+        run: python3 tools/build_repo.py
+      - name: Ergebnis speichern
+        run: |
+          git add -A -- zips index.html 'repository.*.zip'
+          if git diff --cached --quiet; then
+            echo "Nichts zu veröffentlichen."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Repository aktualisiert"
+          git push

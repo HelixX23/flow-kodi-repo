@@ -1,0 +1,520 @@
+# Kodi Media Center language file
+# Addon Name: Frigate Events Overlay
+# Addon id: script.service.frigate.overlay
+# Addon Provider: HelixX23
+msgid ""
+msgstr ""
+"Project-Id-Version: script.service.frigate.overlay\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30100"
+msgid "Connection"
+msgstr ""
+
+msgctxt "#30101"
+msgid "Events"
+msgstr ""
+
+msgctxt "#30102"
+msgid "Display"
+msgstr ""
+
+msgctxt "#30103"
+msgid "Behaviour"
+msgstr ""
+
+msgctxt "#30110"
+msgid "Frigate address"
+msgstr ""
+
+msgctxt "#30111"
+msgid "Username"
+msgstr ""
+
+msgctxt "#30112"
+msgid "Password"
+msgstr ""
+
+msgctxt "#30113"
+msgid "Verify TLS certificate"
+msgstr ""
+
+msgctxt "#30114"
+msgid "Test connection"
+msgstr ""
+
+msgctxt "#30115"
+msgid "Automatic overlay"
+msgstr ""
+
+msgctxt "#30120"
+msgid "Trigger"
+msgstr ""
+
+msgctxt "#30121"
+msgid "Choose cameras …"
+msgstr ""
+
+msgctxt "#30122"
+msgid "Cameras (empty = all)"
+msgstr ""
+
+msgctxt "#30123"
+msgid "Choose object types …"
+msgstr ""
+
+msgctxt "#30124"
+msgid "Object types (empty = all)"
+msgstr ""
+
+msgctxt "#30125"
+msgid "Choose zones …"
+msgstr ""
+
+msgctxt "#30126"
+msgid "Zones (empty = all)"
+msgstr ""
+
+msgctxt "#30127"
+msgid "Check every"
+msgstr ""
+
+msgctxt "#30128"
+msgid "Pause per camera"
+msgstr ""
+
+msgctxt "#30130"
+msgid "Alerts only"
+msgstr ""
+
+msgctxt "#30131"
+msgid "Alerts and detections"
+msgstr ""
+
+msgctxt "#30140"
+msgid "Close"
+msgstr ""
+
+msgctxt "#30141"
+msgid "Display time"
+msgstr ""
+
+msgctxt "#30142"
+msgid "Maximum time"
+msgstr ""
+
+msgctxt "#30143"
+msgid "Position"
+msgstr ""
+
+msgctxt "#30144"
+msgid "Size"
+msgstr ""
+
+msgctxt "#30145"
+msgid "Cameras at once"
+msgstr ""
+
+msgctxt "#30146"
+msgid "Frames per second"
+msgstr ""
+
+msgctxt "#30147"
+msgid "Show caption"
+msgstr ""
+
+msgctxt "#30148"
+msgid "Show bounding boxes"
+msgstr ""
+
+msgctxt "#30150"
+msgid "After a fixed time"
+msgstr ""
+
+msgctxt "#30151"
+msgid "While the event is active"
+msgstr ""
+
+msgctxt "#30152"
+msgid "Top right"
+msgstr ""
+
+msgctxt "#30153"
+msgid "Top left"
+msgstr ""
+
+msgctxt "#30154"
+msgid "Bottom right"
+msgstr ""
+
+msgctxt "#30155"
+msgid "Bottom left"
+msgstr ""
+
+msgctxt "#30160"
+msgid "When to show"
+msgstr ""
+
+msgctxt "#30161"
+msgid "Stop the screensaver"
+msgstr ""
+
+msgctxt "#30162"
+msgid "Pause the video"
+msgstr ""
+
+msgctxt "#30163"
+msgid "Play a sound"
+msgstr ""
+
+msgctxt "#30170"
+msgid "Always"
+msgstr ""
+
+msgctxt "#30171"
+msgid "Only while a video is playing"
+msgstr ""
+
+msgctxt "#30200"
+msgid "Frigate address and login."
+msgstr ""
+
+msgctxt "#30201"
+msgid "Which events trigger the overlay."
+msgstr ""
+
+msgctxt "#30202"
+msgid "Look and duration of the overlay."
+msgstr ""
+
+msgctxt "#30203"
+msgid "What else happens when the overlay appears."
+msgstr ""
+
+msgctxt "#30210"
+msgid "For example 192.168.1.10:5000 (no login) or https://192.168.1.10:8971 (with login). Port 5000 is used if none is given."
+msgstr ""
+
+msgctxt "#30211"
+msgid "Only needed for port 8971. A Frigate user with the \"viewer\" role is sufficient."
+msgstr ""
+
+msgctxt "#30212"
+msgid "Kodi stores the password unencrypted in the add-on data, so it is best to use a separate Frigate user just for Kodi."
+msgstr ""
+
+msgctxt "#30213"
+msgid "Frigate uses a self-signed certificate on port 8971 by default. Turn verification off in that case."
+msgstr ""
+
+msgctxt "#30214"
+msgid "Saves the settings and checks whether Frigate responds."
+msgstr ""
+
+msgctxt "#30215"
+msgid "Turn off for some peace and quiet. Cameras can still be shown manually."
+msgstr ""
+
+msgctxt "#30220"
+msgid "Alerts are the important events in Frigate, usually people and cars. Detections cover everything else."
+msgstr ""
+
+msgctxt "#30221"
+msgid "Loads the camera list from Frigate."
+msgstr ""
+
+msgctxt "#30222"
+msgid "Frigate camera names, separated by commas."
+msgstr ""
+
+msgctxt "#30223"
+msgid "Loads the tracked object types from Frigate."
+msgstr ""
+
+msgctxt "#30224"
+msgid "For example person,car,dog. Separated by commas."
+msgstr ""
+
+msgctxt "#30225"
+msgid "Loads the zones from Frigate."
+msgstr ""
+
+msgctxt "#30226"
+msgid "Only trigger for events in these zones. Separated by commas."
+msgstr ""
+
+msgctxt "#30227"
+msgid "Shorter reacts faster, longer is easier on slow devices."
+msgstr ""
+
+msgctxt "#30228"
+msgid "How long a camera stays quiet after closing. Useful for busy streets."
+msgstr ""
+
+msgctxt "#30240"
+msgid "\"While the event is active\" keeps the camera open until Frigate ends the event, usually about 40 seconds after the last movement."
+msgstr ""
+
+msgctxt "#30241"
+msgid "The tile stays visible for at least this long."
+msgstr ""
+
+msgctxt "#30242"
+msgid "The tile disappears after this time even if the event is still active."
+msgstr ""
+
+msgctxt "#30243"
+msgid "Corner in which the tiles appear."
+msgstr ""
+
+msgctxt "#30244"
+msgid "Tile width relative to the screen."
+msgstr ""
+
+msgctxt "#30245"
+msgid "When another one appears, the oldest is removed."
+msgstr ""
+
+msgctxt "#30246"
+msgid "Kodi can only play one real video at a time, so the overlay shows quickly changing still images. Higher looks smoother but needs more power."
+msgstr ""
+
+msgctxt "#30247"
+msgid "Camera name, detected object and time below the image."
+msgstr ""
+
+msgctxt "#30248"
+msgid "Shows Frigate's boxes around detected objects."
+msgstr ""
+
+msgctxt "#30260"
+msgid "Always, or only while a video is playing."
+msgstr ""
+
+msgctxt "#30261"
+msgid "Wakes Kodi from the screensaver when an event occurs. Off: the tile only appears if you stop it yourself."
+msgstr ""
+
+msgctxt "#30262"
+msgid "Pauses the video and resumes it when the overlay closes."
+msgstr ""
+
+msgctxt "#30263"
+msgid "Short chime when the overlay appears. Kodi cannot play it during audio passthrough."
+msgstr ""
+
+msgctxt "#30400"
+msgid "Show a camera now"
+msgstr ""
+
+msgctxt "#30401"
+msgid "Close the overlay"
+msgstr ""
+
+msgctxt "#30402"
+msgid "Automatic overlay: {}"
+msgstr ""
+
+msgctxt "#30403"
+msgid "Test connection"
+msgstr ""
+
+msgctxt "#30404"
+msgid "Settings"
+msgstr ""
+
+msgctxt "#30405"
+msgid "on"
+msgstr ""
+
+msgctxt "#30406"
+msgid "off"
+msgstr ""
+
+msgctxt "#30420"
+msgid "Please enter the Frigate address in the settings first."
+msgstr ""
+
+msgctxt "#30421"
+msgid "The Frigate address is invalid. Example: 192.168.1.10:5000"
+msgstr ""
+
+msgctxt "#30422"
+msgid "Event detected, but no camera image received"
+msgstr ""
+
+msgctxt "#30423"
+msgid "Connecting to Frigate …"
+msgstr ""
+
+msgctxt "#30424"
+msgid "Frigate reports no active cameras."
+msgstr ""
+
+msgctxt "#30425"
+msgid "Automatic overlay is on"
+msgstr ""
+
+msgctxt "#30426"
+msgid "Automatic overlay is off"
+msgstr ""
+
+msgctxt "#30427"
+msgid "Connected to Frigate {}.[CR]Cameras ({}): {}"
+msgstr ""
+
+msgctxt "#30428"
+msgid "Frigate has no entries for this."
+msgstr ""
+
+msgctxt "#30430"
+msgid "Frigate cannot be reached. Please check the address and network."
+msgstr ""
+
+msgctxt "#30431"
+msgid "Login failed. Please check username and password."
+msgstr ""
+
+msgctxt "#30432"
+msgid "The certificate is not trusted. For Frigate's own certificate, turn off \"Verify TLS certificate\"."
+msgstr ""
+
+msgctxt "#30433"
+msgid "This port expects an address starting with https://."
+msgstr ""
+
+msgctxt "#30434"
+msgid "This port expects an address starting with http://."
+msgstr ""
+
+msgctxt "#30435"
+msgid "This Frigate version is too old. Version 0.14 or newer is required."
+msgstr ""
+
+msgctxt "#30436"
+msgid "Unexpected response. Is this really the Frigate address?"
+msgstr ""
+
+msgctxt "#30500"
+msgid "Person"
+msgstr ""
+
+msgctxt "#30501"
+msgid "Car"
+msgstr ""
+
+msgctxt "#30502"
+msgid "Dog"
+msgstr ""
+
+msgctxt "#30503"
+msgid "Cat"
+msgstr ""
+
+msgctxt "#30504"
+msgid "Bird"
+msgstr ""
+
+msgctxt "#30505"
+msgid "Bicycle"
+msgstr ""
+
+msgctxt "#30506"
+msgid "Motorcycle"
+msgstr ""
+
+msgctxt "#30507"
+msgid "Truck"
+msgstr ""
+
+msgctxt "#30508"
+msgid "Bus"
+msgstr ""
+
+msgctxt "#30509"
+msgid "Package"
+msgstr ""
+
+msgctxt "#30510"
+msgid "Face"
+msgstr ""
+
+msgctxt "#30511"
+msgid "Licence plate"
+msgstr ""
+
+msgctxt "#30512"
+msgid "Barking"
+msgstr ""
+
+msgctxt "#30513"
+msgid "Speech"
+msgstr ""
+
+msgctxt "#30514"
+msgid "Scream"
+msgstr ""
+
+msgctxt "#30515"
+msgid "Yelling"
+msgstr ""
+
+msgctxt "#30516"
+msgid "Fire alarm"
+msgstr ""
+
+msgctxt "#30517"
+msgid "Horse"
+msgstr ""
+
+msgctxt "#30518"
+msgid "Deer"
+msgstr ""
+
+msgctxt "#30519"
+msgid "Fox"
+msgstr ""
+
+msgctxt "#30520"
+msgid "Raccoon"
+msgstr ""
+
+msgctxt "#30521"
+msgid "Squirrel"
+msgstr ""
+
+msgctxt "#30522"
+msgid "Rabbit"
+msgstr ""
+
+msgctxt "#30523"
+msgid "Waste bin"
+msgstr ""
+
+msgctxt "#30524"
+msgid "BBQ grill"
+msgstr ""
+
+msgctxt "#30525"
+msgid "Robot lawnmower"
+msgstr ""
+
+msgctxt "#30526"
+msgid "Umbrella"
+msgstr ""
+
+msgctxt "#30527"
+msgid "Backpack"
+msgstr ""
+
+msgctxt "#30528"
+msgid "Suitcase"
+msgstr ""
+
+msgctxt "#30529"
+msgid "Doorbell"
+msgstr ""

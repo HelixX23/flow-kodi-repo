@@ -1,0 +1,520 @@
+# Kodi Media Center language file
+# Addon Name: Frigate Events Overlay
+# Addon id: script.service.frigate.overlay
+# Addon Provider: HelixX23
+msgid ""
+msgstr ""
+"Project-Id-Version: script.service.frigate.overlay\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30100"
+msgid "Connection"
+msgstr "Verbindung"
+
+msgctxt "#30101"
+msgid "Events"
+msgstr "Ereignisse"
+
+msgctxt "#30102"
+msgid "Display"
+msgstr "Anzeige"
+
+msgctxt "#30103"
+msgid "Behaviour"
+msgstr "Verhalten"
+
+msgctxt "#30110"
+msgid "Frigate address"
+msgstr "Frigate-Adresse"
+
+msgctxt "#30111"
+msgid "Username"
+msgstr "Benutzername"
+
+msgctxt "#30112"
+msgid "Password"
+msgstr "Passwort"
+
+msgctxt "#30113"
+msgid "Verify TLS certificate"
+msgstr "TLS-Zertifikat prüfen"
+
+msgctxt "#30114"
+msgid "Test connection"
+msgstr "Verbindung testen"
+
+msgctxt "#30115"
+msgid "Automatic overlay"
+msgstr "Automatische Einblendung"
+
+msgctxt "#30120"
+msgid "Trigger"
+msgstr "Auslöser"
+
+msgctxt "#30121"
+msgid "Choose cameras …"
+msgstr "Kameras auswählen …"
+
+msgctxt "#30122"
+msgid "Cameras (empty = all)"
+msgstr "Kameras (leer = alle)"
+
+msgctxt "#30123"
+msgid "Choose object types …"
+msgstr "Objektarten auswählen …"
+
+msgctxt "#30124"
+msgid "Object types (empty = all)"
+msgstr "Objektarten (leer = alle)"
+
+msgctxt "#30125"
+msgid "Choose zones …"
+msgstr "Zonen auswählen …"
+
+msgctxt "#30126"
+msgid "Zones (empty = all)"
+msgstr "Zonen (leer = alle)"
+
+msgctxt "#30127"
+msgid "Check every"
+msgstr "Abfrage alle"
+
+msgctxt "#30128"
+msgid "Pause per camera"
+msgstr "Pause je Kamera"
+
+msgctxt "#30130"
+msgid "Alerts only"
+msgstr "Nur Alarme"
+
+msgctxt "#30131"
+msgid "Alerts and detections"
+msgstr "Alarme und Erkennungen"
+
+msgctxt "#30140"
+msgid "Close"
+msgstr "Ausblenden"
+
+msgctxt "#30141"
+msgid "Display time"
+msgstr "Anzeigedauer"
+
+msgctxt "#30142"
+msgid "Maximum time"
+msgstr "Höchstdauer"
+
+msgctxt "#30143"
+msgid "Position"
+msgstr "Position"
+
+msgctxt "#30144"
+msgid "Size"
+msgstr "Größe"
+
+msgctxt "#30145"
+msgid "Cameras at once"
+msgstr "Kameras gleichzeitig"
+
+msgctxt "#30146"
+msgid "Frames per second"
+msgstr "Bilder pro Sekunde"
+
+msgctxt "#30147"
+msgid "Show caption"
+msgstr "Beschriftung anzeigen"
+
+msgctxt "#30148"
+msgid "Show bounding boxes"
+msgstr "Erkennungsrahmen anzeigen"
+
+msgctxt "#30150"
+msgid "After a fixed time"
+msgstr "Nach fester Zeit"
+
+msgctxt "#30151"
+msgid "While the event is active"
+msgstr "Solange das Ereignis läuft"
+
+msgctxt "#30152"
+msgid "Top right"
+msgstr "Oben rechts"
+
+msgctxt "#30153"
+msgid "Top left"
+msgstr "Oben links"
+
+msgctxt "#30154"
+msgid "Bottom right"
+msgstr "Unten rechts"
+
+msgctxt "#30155"
+msgid "Bottom left"
+msgstr "Unten links"
+
+msgctxt "#30160"
+msgid "When to show"
+msgstr "Wann einblenden"
+
+msgctxt "#30161"
+msgid "Stop the screensaver"
+msgstr "Bildschirmschoner beenden"
+
+msgctxt "#30162"
+msgid "Pause the video"
+msgstr "Video anhalten"
+
+msgctxt "#30163"
+msgid "Play a sound"
+msgstr "Ton abspielen"
+
+msgctxt "#30170"
+msgid "Always"
+msgstr "Immer"
+
+msgctxt "#30171"
+msgid "Only while a video is playing"
+msgstr "Nur während ein Video läuft"
+
+msgctxt "#30200"
+msgid "Frigate address and login."
+msgstr "Adresse und Anmeldung bei Frigate."
+
+msgctxt "#30201"
+msgid "Which events trigger the overlay."
+msgstr "Welche Ereignisse eine Einblendung auslösen."
+
+msgctxt "#30202"
+msgid "Look and duration of the overlay."
+msgstr "Aussehen und Dauer der Einblendung."
+
+msgctxt "#30203"
+msgid "What else happens when the overlay appears."
+msgstr "Was beim Einblenden zusätzlich passiert."
+
+msgctxt "#30210"
+msgid "For example 192.168.1.10:5000 (no login) or https://192.168.1.10:8971 (with login). Port 5000 is used if none is given."
+msgstr "Zum Beispiel 192.168.1.10:5000 (ohne Anmeldung) oder https://192.168.1.10:8971 (mit Anmeldung). Ohne Port wird 5000 verwendet."
+
+msgctxt "#30211"
+msgid "Only needed for port 8971. A Frigate user with the \"viewer\" role is sufficient."
+msgstr "Nur für Port 8971 nötig. Ein Frigate-Benutzer mit der Rolle „viewer“ genügt."
+
+msgctxt "#30212"
+msgid "Kodi stores the password unencrypted in the add-on data, so it is best to use a separate Frigate user just for Kodi."
+msgstr "Kodi speichert das Passwort unverschlüsselt in den Addon-Daten. Verwende deshalb am besten einen eigenen Frigate-Benutzer nur für Kodi."
+
+msgctxt "#30213"
+msgid "Frigate uses a self-signed certificate on port 8971 by default. Turn verification off in that case."
+msgstr "Frigate verwendet auf Port 8971 ab Werk ein selbst erstelltes Zertifikat. Damit die Verbindung klappt, muss die Prüfung dann aus sein."
+
+msgctxt "#30214"
+msgid "Saves the settings and checks whether Frigate responds."
+msgstr "Speichert die Einstellungen und prüft, ob Frigate antwortet."
+
+msgctxt "#30215"
+msgid "Turn off for some peace and quiet. Cameras can still be shown manually."
+msgstr "Ausschalten, um vorübergehend Ruhe zu haben. Kameras lassen sich weiterhin von Hand einblenden."
+
+msgctxt "#30220"
+msgid "Alerts are the important events in Frigate, usually people and cars. Detections cover everything else."
+msgstr "Alarme sind in Frigate die wichtigen Ereignisse, meist Personen und Autos. Erkennungen umfassen alles andere."
+
+msgctxt "#30221"
+msgid "Loads the camera list from Frigate."
+msgstr "Lädt die Kameraliste aus Frigate."
+
+msgctxt "#30222"
+msgid "Frigate camera names, separated by commas."
+msgstr "Technische Namen aus Frigate, durch Komma getrennt."
+
+msgctxt "#30223"
+msgid "Loads the tracked object types from Frigate."
+msgstr "Lädt die verfolgten Objektarten aus Frigate."
+
+msgctxt "#30224"
+msgid "For example person,car,dog. Separated by commas."
+msgstr "Zum Beispiel person,car,dog. Durch Komma getrennt."
+
+msgctxt "#30225"
+msgid "Loads the zones from Frigate."
+msgstr "Lädt die Zonen aus Frigate."
+
+msgctxt "#30226"
+msgid "Only trigger for events in these zones. Separated by commas."
+msgstr "Nur Ereignisse in diesen Zonen auslösen. Durch Komma getrennt."
+
+msgctxt "#30227"
+msgid "Shorter reacts faster, longer is easier on slow devices."
+msgstr "Kürzer reagiert schneller, länger schont schwache Geräte."
+
+msgctxt "#30228"
+msgid "How long a camera stays quiet after closing. Useful for busy streets."
+msgstr "So lange bleibt eine Kamera nach dem Ausblenden still. Hilfreich an belebten Straßen."
+
+msgctxt "#30240"
+msgid "\"While the event is active\" keeps the camera open until Frigate ends the event, usually about 40 seconds after the last movement."
+msgstr "„Solange das Ereignis läuft“ zeigt die Kamera, bis Frigate das Ereignis beendet. Das ist meist rund 40 Sekunden nach der letzten Bewegung."
+
+msgctxt "#30241"
+msgid "The tile stays visible for at least this long."
+msgstr "Mindestens so lange bleibt die Kachel sichtbar."
+
+msgctxt "#30242"
+msgid "The tile disappears after this time even if the event is still active."
+msgstr "Danach verschwindet die Kachel, auch wenn das Ereignis noch läuft."
+
+msgctxt "#30243"
+msgid "Corner in which the tiles appear."
+msgstr "Ecke, in der die Kacheln erscheinen."
+
+msgctxt "#30244"
+msgid "Tile width relative to the screen."
+msgstr "Breite der Kachel im Verhältnis zum Bildschirm."
+
+msgctxt "#30245"
+msgid "When another one appears, the oldest is removed."
+msgstr "Kommt eine weitere dazu, verschwindet die älteste."
+
+msgctxt "#30246"
+msgid "Kodi can only play one real video at a time, so the overlay shows quickly changing still images. Higher looks smoother but needs more power."
+msgstr "Kodi kann nur ein echtes Video gleichzeitig abspielen, deshalb zeigt das Overlay schnell wechselnde Einzelbilder. Mehr wirkt flüssiger, kostet aber Leistung."
+
+msgctxt "#30247"
+msgid "Camera name, detected object and time below the image."
+msgstr "Kameraname, erkanntes Objekt und Uhrzeit unter dem Bild."
+
+msgctxt "#30248"
+msgid "Shows Frigate's boxes around detected objects."
+msgstr "Zeigt die Rahmen von Frigate um erkannte Objekte."
+
+msgctxt "#30260"
+msgid "Always, or only while a video is playing."
+msgstr "Immer oder nur, während ein Video läuft."
+
+msgctxt "#30261"
+msgid "Wakes Kodi from the screensaver when an event occurs. Off: the tile only appears if you stop it yourself."
+msgstr "Holt Kodi bei einem Ereignis aus dem Bildschirmschoner. Aus: Die Kachel erscheint nur, wenn du ihn selbst beendest."
+
+msgctxt "#30262"
+msgid "Pauses the video and resumes it when the overlay closes."
+msgstr "Hält das Video an und setzt es nach dem Ausblenden fort."
+
+msgctxt "#30263"
+msgid "Short chime when the overlay appears. Kodi cannot play it during audio passthrough."
+msgstr "Kurzer Gong beim Einblenden. Bei durchgeschleiftem Ton (Passthrough) spielt Kodi ihn nicht ab."
+
+msgctxt "#30400"
+msgid "Show a camera now"
+msgstr "Kamera jetzt einblenden"
+
+msgctxt "#30401"
+msgid "Close the overlay"
+msgstr "Einblendung schließen"
+
+msgctxt "#30402"
+msgid "Automatic overlay: {}"
+msgstr "Automatische Einblendung: {}"
+
+msgctxt "#30403"
+msgid "Test connection"
+msgstr "Verbindung testen"
+
+msgctxt "#30404"
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgctxt "#30405"
+msgid "on"
+msgstr "an"
+
+msgctxt "#30406"
+msgid "off"
+msgstr "aus"
+
+msgctxt "#30420"
+msgid "Please enter the Frigate address in the settings first."
+msgstr "Bitte zuerst die Frigate-Adresse in den Einstellungen eintragen."
+
+msgctxt "#30421"
+msgid "The Frigate address is invalid. Example: 192.168.1.10:5000"
+msgstr "Die Frigate-Adresse ist ungültig. Beispiel: 192.168.1.10:5000"
+
+msgctxt "#30422"
+msgid "Event detected, but no camera image received"
+msgstr "Ereignis erkannt, aber kein Kamerabild erhalten"
+
+msgctxt "#30423"
+msgid "Connecting to Frigate …"
+msgstr "Verbinde mit Frigate …"
+
+msgctxt "#30424"
+msgid "Frigate reports no active cameras."
+msgstr "Frigate meldet keine aktiven Kameras."
+
+msgctxt "#30425"
+msgid "Automatic overlay is on"
+msgstr "Automatische Einblendung ist an"
+
+msgctxt "#30426"
+msgid "Automatic overlay is off"
+msgstr "Automatische Einblendung ist aus"
+
+msgctxt "#30427"
+msgid "Connected to Frigate {}.[CR]Cameras ({}): {}"
+msgstr "Verbunden mit Frigate {}.[CR]Kameras ({}): {}"
+
+msgctxt "#30428"
+msgid "Frigate has no entries for this."
+msgstr "Frigate hat dazu keine Einträge."
+
+msgctxt "#30430"
+msgid "Frigate cannot be reached. Please check the address and network."
+msgstr "Frigate ist nicht erreichbar. Bitte Adresse und Netzwerk prüfen."
+
+msgctxt "#30431"
+msgid "Login failed. Please check username and password."
+msgstr "Anmeldung fehlgeschlagen. Bitte Benutzername und Passwort prüfen."
+
+msgctxt "#30432"
+msgid "The certificate is not trusted. For Frigate's own certificate, turn off \"Verify TLS certificate\"."
+msgstr "Dem Zertifikat wird nicht vertraut. Bei Frigates eigenem Zertifikat „TLS-Zertifikat prüfen“ ausschalten."
+
+msgctxt "#30433"
+msgid "This port expects an address starting with https://."
+msgstr "Dieser Port erwartet eine Adresse mit https:// am Anfang."
+
+msgctxt "#30434"
+msgid "This port expects an address starting with http://."
+msgstr "Dieser Port erwartet eine Adresse mit http:// am Anfang."
+
+msgctxt "#30435"
+msgid "This Frigate version is too old. Version 0.14 or newer is required."
+msgstr "Diese Frigate-Version ist zu alt. Benötigt wird 0.14 oder neuer."
+
+msgctxt "#30436"
+msgid "Unexpected response. Is this really the Frigate address?"
+msgstr "Unerwartete Antwort. Ist das wirklich die Adresse von Frigate?"
+
+msgctxt "#30500"
+msgid "Person"
+msgstr "Person"
+
+msgctxt "#30501"
+msgid "Car"
+msgstr "Auto"
+
+msgctxt "#30502"
+msgid "Dog"
+msgstr "Hund"
+
+msgctxt "#30503"
+msgid "Cat"
+msgstr "Katze"
+
+msgctxt "#30504"
+msgid "Bird"
+msgstr "Vogel"
+
+msgctxt "#30505"
+msgid "Bicycle"
+msgstr "Fahrrad"
+
+msgctxt "#30506"
+msgid "Motorcycle"
+msgstr "Motorrad"
+
+msgctxt "#30507"
+msgid "Truck"
+msgstr "Lkw"
+
+msgctxt "#30508"
+msgid "Bus"
+msgstr "Bus"
+
+msgctxt "#30509"
+msgid "Package"
+msgstr "Paket"
+
+msgctxt "#30510"
+msgid "Face"
+msgstr "Gesicht"
+
+msgctxt "#30511"
+msgid "Licence plate"
+msgstr "Kennzeichen"
+
+msgctxt "#30512"
+msgid "Barking"
+msgstr "Bellen"
+
+msgctxt "#30513"
+msgid "Speech"
+msgstr "Stimmen"
+
+msgctxt "#30514"
+msgid "Scream"
+msgstr "Schrei"
+
+msgctxt "#30515"
+msgid "Yelling"
+msgstr "Rufen"
+
+msgctxt "#30516"
+msgid "Fire alarm"
+msgstr "Feueralarm"
+
+msgctxt "#30517"
+msgid "Horse"
+msgstr "Pferd"
+
+msgctxt "#30518"
+msgid "Deer"
+msgstr "Reh"
+
+msgctxt "#30519"
+msgid "Fox"
+msgstr "Fuchs"
+
+msgctxt "#30520"
+msgid "Raccoon"
+msgstr "Waschbär"
+
+msgctxt "#30521"
+msgid "Squirrel"
+msgstr "Eichhörnchen"
+
+msgctxt "#30522"
+msgid "Rabbit"
+msgstr "Kaninchen"
+
+msgctxt "#30523"
+msgid "Waste bin"
+msgstr "Mülltonne"
+
+msgctxt "#30524"
+msgid "BBQ grill"
+msgstr "Grill"
+
+msgctxt "#30525"
+msgid "Robot lawnmower"
+msgstr "Mähroboter"
+
+msgctxt "#30526"
+msgid "Umbrella"
+msgstr "Regenschirm"
+
+msgctxt "#30527"
+msgid "Backpack"
+msgstr "Rucksack"
+
+msgctxt "#30528"
+msgid "Suitcase"
+msgstr "Koffer"
+
+msgctxt "#30529"
+msgid "Doorbell"
+msgstr "Türklingel"
