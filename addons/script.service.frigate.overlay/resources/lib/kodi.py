@@ -9,11 +9,11 @@ import xbmcgui
 import xbmcvfs
 
 from .client import FrigateClient, FrigateError, normalize_url
+from .keymaps import ADDON_ID
 from .layout import TOP_RIGHT
 from .rules import Look, Rules, read_overrides
 from .tracker import EventFilter
 
-ADDON_ID = 'script.service.frigate.overlay'
 
 # Frigate-Bezeichnung -> Nummer des übersetzten Textes
 LABEL_TEXTS = {
@@ -151,6 +151,8 @@ class Settings:
         self.quiet_end = string('quiet_end')
         self.overrides = read_overrides(source.getSetting('camera_rules'))
 
+        self.interactive = flag('interactive')
+        self.hint = flag('hint')
         self.live_as_picture = number('live_mode', 0) == 1
         self.live_address = string('live_address')
         self.live_username = string('live_username')
@@ -158,6 +160,10 @@ class Settings:
 
     def connection(self):
         return (self.url, self.username, self.password, self.verify_tls)
+
+    def look(self):
+        """Alles, was das Aussehen aller Kacheln bestimmt."""
+        return (self.caption, self.interactive, self.hint)
 
     def rules(self):
         defaults = Look(

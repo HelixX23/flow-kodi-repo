@@ -235,6 +235,14 @@ msgctxt "#30180"
 msgid "Instant notifications"
 msgstr "Sofortmeldungen"
 
+msgctxt "#30182"
+msgid "Interactive tile"
+msgstr "Kachel bedienbar"
+
+msgctxt "#30183"
+msgid "Show button hint"
+msgstr "Bedienhinweis anzeigen"
+
 msgctxt "#30190"
 msgid "Assign button …"
 msgstr "Taste festlegen …"
@@ -427,9 +435,17 @@ msgctxt "#30280"
 msgid "Frigate reports events by itself, so the image appears faster. If the channel fails, the add-on falls back to checking regularly."
 msgstr "Frigate meldet Ereignisse von selbst, das Bild erscheint schneller. Ist der Kanal gestört, fragt das Addon automatisch wieder ab."
 
+msgctxt "#30282"
+msgid "While a tile is visible: during a video, OK opens the live view and Back closes the tile; in menus, the menu button opens the live view. With a mouse, click the tile. Afterwards all buttons work as usual again."
+msgstr "Solange eine Kachel sichtbar ist: Im Film öffnet OK das Livebild und Zurück schließt die Kachel, in den Menüs öffnet die Menütaste das Livebild. Mit der Maus die Kachel anklicken. Danach gelten sofort wieder die normalen Tasten."
+
+msgctxt "#30283"
+msgid "Briefly shows which buttons apply after the tile appears."
+msgstr "Zeigt nach dem Einblenden kurz, welche Tasten gelten."
+
 msgctxt "#30290"
-msgid "The next button you press will open the live view while the overlay is visible. Press it again to return to your video."
-msgstr "Die nächste gedrückte Taste öffnet während der Einblendung das Livebild. Noch einmal drücken führt zurück zum Film."
+msgid "An extra button that always works: it opens the live view while a tile is visible, otherwise a camera selection. Press it again to return to your video."
+msgstr "Zusätzliche Taste, die immer gilt: Während einer Einblendung öffnet sie das Livebild, sonst eine Kameraauswahl. Noch einmal drücken führt zurück zum Film."
 
 msgctxt "#30291"
 msgid "Releases the button. Please do this before uninstalling the add-on."
@@ -594,6 +610,14 @@ msgstr "Die Taste ist wieder frei."
 msgctxt "#30456"
 msgid "No button is set up."
 msgstr "Es ist keine Taste eingerichtet."
+
+msgctxt "#30460"
+msgid "OK: live view  ·  Back: close"
+msgstr "OK: Livebild  ·  Zurück: schließen"
+
+msgctxt "#30461"
+msgid "Menu button (or C): live view"
+msgstr "Menütaste (oder C): Livebild"
 
 msgctxt "#30470"
 msgid "{} s"

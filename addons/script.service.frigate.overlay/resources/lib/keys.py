@@ -7,14 +7,10 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from . import kodi
+from . import keymaps, kodi
 
 WAIT_SECONDS = 12
 KEYMAP = 'special://userdata/keymaps/zz.frigate.overlay.xml'
-
-# In diesen Fenstern haben manche Tasten eine eigene Belegung, die Vorrang vor
-# der allgemeinen hätte.
-SECTIONS = ('global', 'fullscreenvideo', 'fullscreenlivetv', 'visualisation')
 
 # Ohne diese Tasten wäre Kodi kaum noch bedienbar: Pfeile, OK, Zurück,
 # Lautstärke, Stumm, Pause, Stopp und Wiedergabe.
@@ -92,16 +88,8 @@ def forget():
 def _write(code):
     # Der Befehl geht direkt an den laufenden Dienst, das ist schneller als
     # erst ein Skript zu starten.
-    command = 'NotifyAll({},live)'.format(kodi.ADDON_ID)
-    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
-             '<!-- Erstellt von Frigate Events Overlay -->', '<keymap>']
-    for section in SECTIONS:
-        lines += ['  <{}>'.format(section), '    <keyboard>',
-                  '      <key id="{}">{}</key>'.format(code, command),
-                  '    </keyboard>', '  </{}>'.format(section)]
-    lines.append('</keymap>')
     path = xbmcvfs.translatePath(KEYMAP)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8') as handle:
-        handle.write('\n'.join(lines) + '\n')
+        handle.write(keymaps.for_learned(code, 'live'))
     xbmc.executebuiltin('Action(reloadkeymaps)')

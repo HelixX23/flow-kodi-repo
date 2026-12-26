@@ -235,6 +235,14 @@ msgctxt "#30180"
 msgid "Instant notifications"
 msgstr ""
 
+msgctxt "#30182"
+msgid "Interactive tile"
+msgstr ""
+
+msgctxt "#30183"
+msgid "Show button hint"
+msgstr ""
+
 msgctxt "#30190"
 msgid "Assign button …"
 msgstr ""
@@ -427,8 +435,16 @@ msgctxt "#30280"
 msgid "Frigate reports events by itself, so the image appears faster. If the channel fails, the add-on falls back to checking regularly."
 msgstr ""
 
+msgctxt "#30282"
+msgid "While a tile is visible: during a video, OK opens the live view and Back closes the tile; in menus, the menu button opens the live view. With a mouse, click the tile. Afterwards all buttons work as usual again."
+msgstr ""
+
+msgctxt "#30283"
+msgid "Briefly shows which buttons apply after the tile appears."
+msgstr ""
+
 msgctxt "#30290"
-msgid "The next button you press will open the live view while the overlay is visible. Press it again to return to your video."
+msgid "An extra button that always works: it opens the live view while a tile is visible, otherwise a camera selection. Press it again to return to your video."
 msgstr ""
 
 msgctxt "#30291"
@@ -593,6 +609,14 @@ msgstr ""
 
 msgctxt "#30456"
 msgid "No button is set up."
+msgstr ""
+
+msgctxt "#30460"
+msgid "OK: live view  ·  Back: close"
+msgstr ""
+
+msgctxt "#30461"
+msgid "Menu button (or C): live view"
 msgstr ""
 
 msgctxt "#30470"

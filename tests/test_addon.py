@@ -9,6 +9,7 @@ import tempfile
 import threading
 import time
 import unittest
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 from unittest import mock
 
@@ -18,7 +19,7 @@ sys.path.insert(0, str(ROOT / 'tests'))
 
 from fake_frigate import PLAIN_JPEG, FakeFrigate, frame  # noqa: E402
 from resources.lib import client as frigate  # noqa: E402
-from resources.lib import layout, rules  # noqa: E402
+from resources.lib import keymaps, layout, rules  # noqa: E402
 from resources.lib.push import PushChannel  # noqa: E402
 from resources.lib.tracker import EventFilter, EventTracker, parse_segment  # noqa: E402
 from resources.lib.websocket import WebSocket, WebSocketClosed  # noqa: E402
@@ -475,6 +476,44 @@ class RulesTest(unittest.TestCase):
         self.assertEqual(rules.longest_presence([
             {'start_time': 90.0, 'end_time': 91.0}, {'start_time': 95.0, 'end_time': None}],
             100), 5)
+
+
+class KeymapTest(unittest.TestCase):
+    def actions(self, text):
+        root = ElementTree.fromstring(text.encode('utf-8'))
+        self.assertEqual(root.tag, 'keymap')
+        return {(section.tag, device.tag, key.tag): key.text
+                for section in root for device in section for key in device}
+
+    def test_menus_stay_usable(self):
+        actions = self.actions(keymaps.for_tile(keymaps.TILE))
+        everywhere = {key for section, _, key in actions if section == 'global'}
+        self.assertEqual(everywhere, {'menu', 'c', 'title'})
+        self.assertEqual({section for section, _, _ in actions},
+                         {'global'} | set(keymaps.FILM))
+
+    def test_film_keys_for_all_kinds_of_remotes(self):
+        actions = self.actions(keymaps.for_tile(keymaps.TILE))
+        for device, key, command in (
+                ('keyboard', 'return', 'tile_open'), ('keyboard', 'enter', 'tile_open'),
+                ('keyboard', 'backspace', 'tile_close'), ('keyboard', 'browser_back', 'tile_close'),
+                ('remote', 'select', 'tile_open'), ('remote', 'back', 'tile_close')):
+            self.assertEqual(actions['fullscreenvideo', device, key],
+                             'NotifyAll(script.service.frigate.overlay,{})'.format(command))
+        # Die Menütaste öffnet im Film weiterhin die Steuerleiste
+        self.assertNotIn(('fullscreenvideo', 'keyboard', 'menu'), actions)
+
+    def test_large_picture_closes_everywhere(self):
+        actions = self.actions(keymaps.for_tile(keymaps.LARGE))
+        self.assertIn('tile_close', actions['global', 'keyboard', 'backspace'])
+        self.assertIn('tile_close', actions['home', 'remote', 'back'])
+
+    def test_learned_key(self):
+        root = ElementTree.fromstring(keymaps.for_learned(61590, 'live').encode('utf-8'))
+        keys = root.findall('./*/keyboard/key')
+        self.assertEqual({key.get('id') for key in keys}, {'61590'})
+        self.assertEqual({key.text for key in keys},
+                         {'NotifyAll(script.service.frigate.overlay,live)'})
 
 
 class BuildTest(unittest.TestCase):

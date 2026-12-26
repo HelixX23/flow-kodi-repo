@@ -230,6 +230,8 @@ class LiveView:
         self._memory = None
         self._url = ''
         self._title = ''
+        self._wanted = None
+        self._switching = False
         self._lost_at = None
         self._next_step = 0
         self.camera = None
@@ -243,11 +245,14 @@ class LiveView:
         self._since = time.monotonic()
 
     def open(self, camera, title, address, name, username, password):
-        if self._state != IDLE:
+        """Öffnet eine Kamera. Läuft schon ein Livebild, wird umgeschaltet."""
+        if self._state not in (IDLE, PLAYING):
             return
-        self.camera = camera
-        self._title = title
-        self._url = stream_url(address[0], address[1], name, username, password)
+        self._switching = self._state == PLAYING
+        if not self._switching:
+            self.camera = camera
+        self._wanted = (camera, title, stream_url(
+            address[0], address[1], name, username, password))
         self._check = _Check((address[0], address[1], name, username, password))
         self._check.start()
         self._enter(CHECKING)
@@ -255,9 +260,9 @@ class LiveView:
 
     def close(self):
         """Livebild beenden und zurück zum Film."""
-        if self._state == CHECKING:
+        if self._state == CHECKING and not self._switching:
             self._reset()
-        elif self._state in (STARTING, PLAYING):
+        elif self.busy:
             self._go_back()
 
     def tick(self):
@@ -292,13 +297,22 @@ class LiveView:
         error = self._check.error
         if error is not None:
             kodi.log('Livestream nicht verfügbar: {}'.format(error), xbmc.LOGWARNING)
-            camera, title = self.camera, self._title
-            self._reset()
+            camera, title, _ = self._wanted
+            if self._switching:
+                self._check = None
+                self._enter(PLAYING)    # das bisherige Livebild läuft weiter
+            else:
+                self._reset()
             self._on_unavailable(camera, title, error.reason)
             return
-        # Erst jetzt den Film unterbrechen
-        paused_by_us = self._overlay.release_player()
-        self._memory = Memory.take(ignore_pause=paused_by_us)
+        # Erst jetzt den Film unterbrechen. Beim Umschalten ist er bereits
+        # gemerkt, da darf das Livebild ihn nicht überschreiben.
+        if not self._switching:
+            paused_by_us = self._overlay.release_player()
+            self._memory = Memory.take(ignore_pause=paused_by_us)
+        self.camera, self._title, self._url = self._wanted
+        if xbmc.getCondVisibility('Window.IsActive(videoosd)'):
+            xbmc.executebuiltin('Dialog.Close(videoosd)')
         self._overlay.live_running = True
         self._overlay.hide()
         self._player.failed = False
@@ -363,6 +377,7 @@ class LiveView:
     def _reset(self):
         self._overlay.live_running = False
         self._check = None
+        self._switching = False
         self._lost_at = None
         self.camera = None
         self._enter(IDLE)

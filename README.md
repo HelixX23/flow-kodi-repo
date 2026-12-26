@@ -33,14 +33,30 @@ Kodi speichert das Passwort unverschlüsselt. Lege dafür am besten einen eigene
 
 Kodi kann nur ein Video gleichzeitig abspielen. Die Kachel zeigt deshalb Einzelbilder (1 bis 5 pro Sekunde) ohne Ton.
 
-### Livebild auf Tastendruck
+### Bedienung
 
-1. In den Einstellungen unter **Livebild → Taste festlegen …** die gewünschte Taste drücken, am besten eine sonst ungenutzte.
-2. Während einer Einblendung öffnet diese Taste die Kamera als echtes Video im Vollbild. Noch einmal drücken, **Zurück** oder **Stopp** führt zum Film zurück, an dieselbe Stelle. Ohne Einblendung öffnet die Taste eine Kameraauswahl.
+Solange eine Kachel sichtbar ist, reagiert sie auf das, womit du gerade bedienst. Einzurichten ist dafür nichts, und das Gerät spielt keine Rolle.
+
+| Womit | Livebild öffnen | Kachel schließen |
+| --- | --- | --- |
+| Fernbedienung im Film (auch Fire TV und HDMI-CEC) | OK | Zurück |
+| Fernbedienung im Menü | Menütaste ≡ | verschwindet von selbst |
+| Tastatur im Film | Enter | Rücktaste |
+| Tastatur im Menü | C oder Menütaste | verschwindet von selbst |
+| Maus | Kachel anklicken | Kreuz in der Ecke anklicken |
+
+- Die Tasten gelten erst eine Sekunde nach dem Erscheinen der Kachel und danach sofort wieder normal.
+- Im Film öffnet die Menütaste ≡ weiterhin die Steuerleiste von Kodi.
+- Aus dem Livebild führen **Zurück** und **Stopp** zum Film zurück, an dieselbe Stelle.
+- Meldet sich während eines Livebilds eine andere Kamera, schaltet OK auf sie um.
+- Handy-Apps wie Kore senden Befehle statt Tasten, für sie gilt die Umbelegung nicht.
+- Abschalten lässt sich das unter **Livebild → Kachel bedienbar**.
+
+Unter **Livebild → Taste festlegen …** kannst du zusätzlich eine eigene Taste anlernen. Sie gilt immer und öffnet ohne Einblendung eine Kameraauswahl. Vor dem Deinstallieren des Addons bitte **Taste entfernen** wählen, sonst bleibt sie belegt.
+
+### Livebild
 
 Voraussetzung ist ein Livestream in Frigate: Die Kamera muss unter `go2rtc` eingetragen und Port `8554` vom Kodi-Gerät aus erreichbar sein. Fehlt der Stream, zeigt das Addon stattdessen ein großes Bild und hält den Film nur an. Dieses Verhalten lässt sich unter **Art** auch fest einstellen, zum Beispiel, wenn ein Streaming-Addon seine Videos nicht an derselben Stelle fortsetzen kann.
-
-Vor dem Deinstallieren des Addons bitte **Taste entfernen** wählen, sonst bleibt die Taste belegt.
 
 ### Einstellungen je Kamera, Ruhezeit, Mindestdauer
 

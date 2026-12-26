@@ -371,6 +371,18 @@
         </category>
         <category id="live" label="30104" help="30204">
             <group id="1">
+                <setting id="interactive" type="boolean" label="30182" help="30282">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="hint" type="boolean" label="30183" help="30283">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+            </group>
+            <group id="3">
                 <setting id="learn_key" type="action" label="30190" help="30290">
                     <level>0</level>
                     <data>RunScript($ID,learn_key)</data>

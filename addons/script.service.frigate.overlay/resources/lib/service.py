@@ -20,6 +20,7 @@ CONFIG_REFRESH_SECONDS = 1800
 # Mit Sofortmeldungen ist die Abfrage nur noch ein Sicherheitsnetz
 POLL_WITH_PUSH = 20
 WAITING_CHECK_SECONDS = 1.0
+IN_FILM = 'Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation)'
 
 
 class Monitor(xbmc.Monitor):
@@ -86,6 +87,8 @@ class Service:
                     self._reload()
                 while self._monitor.commands:
                     self._execute(*self._monitor.commands.pop(0))
+                while self._overlay.clicks:
+                    self._clicked(*self._overlay.clicks.popleft())
                 if self._client and self._settings.enabled:
                     self._watch()
                 self._live.tick()
@@ -266,6 +269,10 @@ class Service:
     def _execute(self, command, data):
         if command == 'hide':
             self._overlay.hide()
+        elif command == 'tile_open':
+            self._open_tile()
+        elif command == 'tile_close':
+            self._close_tile()
         elif command == 'live' and self._client:
             self._toggle_live(str(data.get('camera') or ''))
         elif command == 'show' and self._client and data.get('camera'):
@@ -280,16 +287,45 @@ class Service:
 
     def _toggle_live(self, camera):
         """Eine Taste für alles: öffnen, und beim zweiten Druck zurück."""
-        if self._live.busy:
-            self._live.close()
-            return
         if self._overlay.is_large():
             self._overlay.hide()
             return
         camera = camera or self._overlay.top_camera()
+        if self._live.busy and camera in (None, self._live.camera):
+            self._live.close()
+            return
         if not camera:
             xbmc.executebuiltin('RunScript({},live)'.format(kodi.ADDON_ID))
             return
+        self._open_camera(camera)
+
+    def _open_tile(self):
+        """OK oder Menütaste, während eine Kachel sichtbar ist."""
+        if self._overlay.top_camera():
+            self._toggle_live('')
+        # Die Kachel verschwand im selben Augenblick: Die Taste soll dann tun,
+        # was sie sonst auch tut.
+        elif xbmc.getCondVisibility(IN_FILM):
+            xbmc.executebuiltin('Action(OSD)')
+        else:
+            xbmc.executebuiltin('Action(ContextMenu)')
+
+    def _close_tile(self):
+        """Zurück, während eine Kachel sichtbar ist."""
+        if self._overlay.top_camera():
+            self._overlay.hide()
+        elif xbmc.getCondVisibility(IN_FILM):
+            xbmc.executebuiltin('Action(FullScreen)')
+        else:
+            xbmc.executebuiltin('Action(Back)')
+
+    def _clicked(self, wish, camera):
+        if wish == 'close' or self._overlay.is_large():
+            self._overlay.close_tile(camera)
+        else:
+            self._open_camera(camera)
+
+    def _open_camera(self, camera):
         title = self._title(camera)
         if self._settings.live_as_picture:
             self._overlay.show_large(camera, title)
