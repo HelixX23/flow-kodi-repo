@@ -25,7 +25,7 @@
             </assets>
         </extension>
     </addon>
-    <addon id="script.service.frigate.overlay" name="Frigate Events Overlay" version="1.3.0" provider-name="HelixX23">
+    <addon id="script.service.frigate.overlay" name="Frigate Events Overlay" version="1.4.0" provider-name="HelixX23">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
         </requires>
@@ -43,7 +43,11 @@
             <platform>all</platform>
             <license>MIT</license>
             <source>https://github.com/HelixX23/flow-kodi-repo</source>
-            <news>v1.3.0
+            <news>v1.4.0
+- Schrittweite beim Schwenken und Zoomen einstellbar, auch direkt im Livebild mit OK
+- Kleine Schritte bleiben auch bei schnellem Tippen klein
+
+v1.3.0
 - Drehbare Kameras im Livebild steuern: Pfeile schwenken, Spultasten oder Mausrad zoomen
 - OK öffnet die in der Kamera gespeicherten Positionen
 - Ohne Spultasten zoomen Hoch und Runter, umschaltbar im selben Menü
