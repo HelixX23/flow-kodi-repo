@@ -10,7 +10,8 @@ import xbmcvfs
 from . import keymaps, kodi
 
 WAIT_SECONDS = 12
-KEYMAP = 'special://userdata/keymaps/zz.frigate.overlay.xml'
+KEYMAPS = 'special://userdata/keymaps/'
+TEXTS = {keymaps.LIVE: 30454, keymaps.EVENTS: 30457}
 
 # Ohne diese Tasten wäre Kodi kaum noch bedienbar: Pfeile, OK, Zurück,
 # Lautstärke, Stumm, Pause, Stopp und Wiedergabe.
@@ -53,8 +54,8 @@ class _KeyDialog(xbmcgui.WindowDialog):
         self.close()
 
 
-def learn():
-    """Rückgabe: ob eine Taste eingetragen wurde."""
+def learn(kind):
+    """kind: keymaps.LIVE oder keymaps.EVENTS. Rückgabe: ob eine Taste eingetragen wurde."""
     dialog = _KeyDialog()
     timer = threading.Timer(WAIT_SECONDS, dialog.close)
     timer.daemon = True
@@ -70,26 +71,33 @@ def learn():
     if essential:
         xbmcgui.Dialog().ok(name, kodi.text(30453))
         return False
-    _write(code)
-    xbmcgui.Dialog().ok(name, kodi.text(30454))
+    _write(code, kind)
+    xbmcgui.Dialog().ok(name, kodi.text(TEXTS[kind]))
     return True
 
 
-def forget():
+def forget(kind):
     name = kodi.addon().getAddonInfo('name')
-    if xbmcvfs.exists(KEYMAP):
-        xbmcvfs.delete(KEYMAP)
+    keymap = KEYMAPS + keymaps.LEARNED[kind][0]
+    if xbmcvfs.exists(keymap):
+        xbmcvfs.delete(keymap)
         xbmc.executebuiltin('Action(reloadkeymaps)')
         kodi.notify(name, kodi.text(30455))
     else:
         kodi.notify(name, kodi.text(30456))
 
 
-def _write(code):
-    # Der Befehl geht direkt an den laufenden Dienst, das ist schneller als
-    # erst ein Skript zu starten.
-    path = xbmcvfs.translatePath(KEYMAP)
+def _write(code, kind):
+    path = xbmcvfs.translatePath(KEYMAPS + keymaps.LEARNED[kind][0])
+    for other, (name, _) in keymaps.LEARNED.items():
+        # Eine Taste kann nur eines: Die neue Belegung ersetzt die bisherige
+        taken = xbmcvfs.translatePath(KEYMAPS + name)
+        if other != kind and os.path.exists(taken):
+            with open(taken, encoding='utf-8') as handle:
+                same = '"{}"'.format(int(code)) in handle.read()
+            if same:
+                os.remove(taken)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8') as handle:
-        handle.write(keymaps.for_learned(code, 'live'))
+        handle.write(keymaps.for_learned(code, kind))
     xbmc.executebuiltin('Action(reloadkeymaps)')

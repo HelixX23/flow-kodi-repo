@@ -15,6 +15,12 @@ MENU_KEYS = {'keyboard': ('menu', 'c'), 'remote': ('menu', 'title')}
 
 TILE, LARGE = 'tile', 'large'
 
+# Fest angelernte Tasten: Datei und Befehl. Der Dienst reagiert schneller als
+# ein Skript, die Ereignisliste ist aber selbst eines.
+LIVE, EVENTS = 'live', 'events'
+LEARNED = {LIVE: ('zz.frigate.overlay.xml', 'NotifyAll({},live)'.format(ADDON_ID)),
+           EVENTS: ('zz.frigate.overlay.events.xml', 'RunScript({},events)'.format(ADDON_ID))}
+
 
 def notify(message):
     return 'NotifyAll({},{})'.format(ADDON_ID, message)
@@ -39,10 +45,10 @@ def for_tile(mode):
     return _document(sections)
 
 
-def for_learned(code, message):
+def for_learned(code, kind):
     """Belegung für eine fest angelernte Taste."""
     key = 'key id="{}"'.format(int(code))
-    return _document({section: {'keyboard': [(key, notify(message))]}
+    return _document({section: {'keyboard': [(key, LEARNED[kind][1])]}
                       for section in ('global',) + FILM})
 
 

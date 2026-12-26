@@ -492,6 +492,55 @@
                 </setting>
             </group>
         </category>
+        <category id="recordings" label="30106" help="30206">
+            <group id="1">
+                <setting id="open_events" type="action" label="30320" help="30330">
+                    <level>0</level>
+                    <data>RunScript($ID,events)</data>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
+                </setting>
+                <setting id="events_severity" type="integer" label="30321" help="30331">
+                    <level>0</level>
+                    <default>0</default>
+                    <constraints>
+                        <options>
+                            <option label="30602">0</option>
+                            <option label="30603">1</option>
+                        </options>
+                    </constraints>
+                    <control type="list" format="string">
+                        <heading>30321</heading>
+                    </control>
+                </setting>
+            </group>
+            <group id="2">
+                <setting id="learn_events_key" type="action" label="30322" help="30332">
+                    <level>0</level>
+                    <data>RunScript($ID,learn_events_key)</data>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
+                </setting>
+                <setting id="forget_events_key" type="action" label="30323" help="30333">
+                    <level>0</level>
+                    <data>RunScript($ID,forget_events_key)</data>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
+                </setting>
+            </group>
+        </category>
         <category id="advanced" label="30105" help="30205">
             <group id="1">
                 <setting id="push" type="boolean" label="30180" help="30280">

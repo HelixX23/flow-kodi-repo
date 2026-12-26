@@ -26,7 +26,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from . import keymaps, kodi, layout, ptz
+from . import keymaps, kodi, layout, screen
 from .client import FrigateError
 from .rules import Look
 from .tilekeys import TileKeys
@@ -352,7 +352,7 @@ class Overlay:
             xbmc.playSFX(kodi.media('chime.wav'))
         if (look.pause and not self._paused_player and not self.live_running
                 and xbmc.getCondVisibility('Player.Playing + Player.HasVideo')):
-            xbmc.Player().pause()
+            kodi.toggle_pause()
             self._paused_player = True
 
     # -- Zeichnen (nur im eigenen Thread) --------------------------------------
@@ -373,7 +373,7 @@ class Overlay:
 
     def _remove_leftovers(self):
         home = xbmcgui.Window(HOME)
-        home.clearProperty(ptz.TILES)
+        home.clearProperty(screen.TILES)
         try:
             window_id, _, numbers = home.getProperty(LEFTOVERS).partition(':')
             home.clearProperty(LEFTOVERS)
@@ -470,11 +470,7 @@ class Overlay:
         """
         if text != self._told:
             self._told = text
-            home = xbmcgui.Window(HOME)
-            if text:
-                home.setProperty(ptz.TILES, text)
-            else:
-                home.clearProperty(ptz.TILES)
+            screen.tell(screen.TILES, text)
 
     def _show_hint(self, visible):
         if visible != self._hint_shown:
@@ -546,7 +542,7 @@ class Overlay:
             cross.setVisibleCondition(
                 '{} + [Control.HasFocus({}) | Control.HasFocus({}) | '
                 '!String.IsEmpty(Window(home).Property({}))]'.format(
-                    WHILE_ENABLED, opener.getId(), closer.getId(), ptz.HOVER))
+                    WHILE_ENABLED, opener.getId(), closer.getId(), screen.HOVER))
             self._lead_back(window, opener, closer)
         self._window = window_id
         self._control_ids = [control.getId() for control in controls]
@@ -659,7 +655,7 @@ class Overlay:
         if self._paused_player:
             self._paused_player = False
             if xbmc.getCondVisibility('Player.Paused'):
-                xbmc.Player().pause()
+                kodi.toggle_pause()
 
 
 def _image(box, filename, color):

@@ -7,6 +7,7 @@ Benutzte Endpunkte (Frigate 0.14 oder neuer):
   /api/events/<id>             wie lange ein Objekt schon verfolgt wird
   /api/config, /api/version    Kameraliste und Verbindungstest
   /api/<kamera>/ptz/info       was eine drehbare Kamera kann
+  /clips/…, /api/…/clip.mp4    Bilder und Aufnahmen (archive.py)
   /ws                          Sofortmeldungen (push.py) und Kamerasteuerung
                                (ptzmotor.py)
 
@@ -127,6 +128,62 @@ class FrigateClient:
         if not isinstance(data, list):
             raise FrigateError(FrigateError.BAD_ANSWER, 'review')
         return _server_time(headers), data
+
+    def history(self, severity, cameras=(), labels=(), before=None, after=None, limit=50):
+        """Vergangene Ereignisse einer Stufe, neueste zuerst."""
+        # Ohne „after“ liefert Frigate nur die letzten 24 Stunden und versteht
+        # 0 als „nicht angegeben“. „reviewed“ steht für alle Ereignisse, nicht
+        # nur für die in Frigate noch ungesehenen.
+        params = {'severity': severity, 'limit': limit, 'reviewed': 2,
+                  'after': '{:.3f}'.format(max(1, after or 1))}
+        if before:
+            params['before'] = '{:.3f}'.format(before)
+        if cameras:
+            params['cameras'] = ','.join(cameras)
+        if labels:
+            params['labels'] = ','.join(labels)
+        _, body = self._get('/api/review', params)
+        data = self._json(body)
+        if not isinstance(data, list):
+            raise FrigateError(FrigateError.BAD_ANSWER, 'review')
+        return data
+
+    def picture(self, path):
+        return self._get(path)[1]
+
+    def stream(self, path, size):
+        """Liefert eine große Datei stückweise, über eine eigene Verbindung."""
+        for attempt in (0, 1):
+            cookie = self._cookie
+            headers = {'User-Agent': USER_AGENT, 'Accept': '*/*'}
+            if cookie:
+                headers['Cookie'] = cookie
+            connection = None
+            try:
+                connection = self._connect()
+                connection.request('GET', self._prefix + path, headers=headers)
+                response = connection.getresponse()
+                if response.status == 401 and not attempt:
+                    self._login(cookie)
+                    continue
+                if response.status in (401, 403):
+                    raise FrigateError(FrigateError.AUTH, 'HTTP {}'.format(response.status))
+                if response.status == 404:
+                    raise FrigateError(FrigateError.NOT_FOUND, path)
+                if response.status != 200:
+                    raise FrigateError(FrigateError.BAD_ANSWER,
+                                       'HTTP {}'.format(response.status))
+                while True:
+                    chunk = response.read(size)
+                    if not chunk:
+                        return
+                    yield chunk
+            except (OSError, http.client.HTTPException) as error:
+                raise FrigateError(FrigateError.UNREACHABLE, str(error))
+            finally:
+                if connection is not None:
+                    connection.close()
+                self.close()
 
     def latest_jpeg(self, camera, height=360, boxes=False):
         # Frigate 0.14 kennt "h", neuere Versionen "height". Überzählige

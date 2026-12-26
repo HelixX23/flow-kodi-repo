@@ -25,6 +25,11 @@ PLAIN_JPEG = base64.b64decode(
     'FFFFFFFFFFFFFFFFFFFFFf/Z')
 
 
+PLAIN_WEBP = b'RIFF\x1a\0\0\0WEBPVP8L' + bytes(14)
+PLAIN_GIF = b'GIF89a' + bytes(200)
+PLAIN_CLIP = b'\0\0\0\x18ftypiso5' + bytes(700000)
+
+
 class FakeFrigate:
     def __init__(self, port=0, credentials=None, cookie_name='frigate_token',
                  has_review=True, tls=None, picture=None, old_style=False):
@@ -45,6 +50,13 @@ class FakeFrigate:
             'presets': ['tor', 'haus_eingang'], 'profiles': []}}
         self.ptz_log = []
         self.ptz_delays = []
+        # Standbild, Vorschau und Aufnahme: (Kamera, Beginn, Ende) -> Daten
+        # oder None, wenn es keine Aufnahme gibt
+        self.thumb = lambda name: PLAIN_WEBP
+        self.preview = lambda camera, start, end: PLAIN_GIF
+        self.clip = lambda camera, start, end: PLAIN_CLIP
+        self.no_clip = 400          # 0 steht für „200 mit leerem Inhalt“ (bis 0.16)
+        self.clip_pace = 0          # Pause zwischen den Stücken in Sekunden
         self.logins = 0
         self.close_after_each = False
         self._cache = {}
@@ -137,6 +149,9 @@ class FakeFrigate:
             except OSError:
                 self.sockets.remove(connection)
 
+    def pace(self, seconds):
+        self.clip_pace = seconds
+
     def set_ptz(self, camera, info):
         self.ptz[camera] = info
 
@@ -207,6 +222,8 @@ class FakeFrigate:
             if not self.push_enabled or request.headers.get('Upgrade') != 'websocket':
                 return self.answer(request, 400, b'no upgrade')
             return self.upgrade(request)
+        if parts.path.endswith('/thumbnail.jpg'):
+            return self.answer(request, 200, PLAIN_JPEG, 'image/jpeg')
         if parts.path.startswith('/api/events/'):
             event = self.events.get(unquote(parts.path.split('/')[3]))
             if event is None:
@@ -233,6 +250,17 @@ class FakeFrigate:
                 time.sleep(self.ptz_delays.pop(0))
             return self.answer(request, 200, json.dumps(
                 self.ptz.get(unquote(pieces[2]), {})).encode())
+        if parts.path.startswith('/clips/review/'):
+            data = self.thumb(unquote(pieces[3]))
+            return self.answer(request, 200 if data else 404, data or b'', 'image/webp')
+        if len(pieces) == 8 and pieces[3] == 'start' and pieces[5] == 'end':
+            span = (unquote(pieces[2]), float(pieces[4]), float(pieces[6]))
+            if pieces[7] == 'preview.gif':
+                data = self.preview(*span)
+                return self.answer(request, 200 if data else 404,
+                                   data or b'{"success": false}', 'image/gif')
+            if pieces[7] == 'clip.mp4':
+                return self.send_clip(request, self.clip(*span))
         if len(pieces) == 4 and pieces[3] == 'latest.jpg':
             camera = unquote(pieces[2])
             if camera in self.config['cameras']:
@@ -247,7 +275,40 @@ class FakeFrigate:
             found = [r for r in found if r['camera'] in query['cameras'].split(',')]
         if query.get('severity'):
             found = [r for r in found if r['severity'] == query['severity']]
+        if query.get('labels'):
+            wanted = set(query['labels'].split(','))
+            found = [r for r in found if wanted & set(r['data']['objects'])]
+        if 'after' in query:
+            after = float(query['after']) or time.time() - 86400
+            found = [r for r in found if r['end_time'] is None or r['end_time'] > after]
+        if 'before' in query:
+            before = float(query['before'])
+            found = [r for r in found if r['end_time' if self.old_style else 'start_time']
+                     is None or r['end_time' if self.old_style else 'start_time'] < before]
+        # Bis 0.16 fehlen ohne Angabe die bereits angesehenen Ereignisse
+        if int(query.get('reviewed', 0 if self.old_style else 2)) == 0:
+            found = [r for r in found if not r.get('has_been_reviewed')]
+        if 'after' in query:
+            found = sorted(found, key=lambda r: -r['start_time'])
         return found[:int(query.get('limit', 1000))]
+
+    def send_clip(self, request, data):
+        """Wie Frigate: ohne Längenangabe, in Stücken."""
+        if data is None and self.no_clip:
+            return self.answer(request, self.no_clip, b'{"success": false}')
+        request.send_response(200)
+        request.send_header('Content-Type', 'video/mp4')
+        request.send_header('Transfer-Encoding', 'chunked')
+        request.end_headers()
+        try:
+            for begin in range(0, len(data or b''), 65536):
+                piece = data[begin:begin + 65536]
+                request.wfile.write(b'%x\r\n' % len(piece) + piece + b'\r\n')
+                if self.clip_pace:
+                    time.sleep(self.clip_pace)
+            request.wfile.write(b'0\r\n\r\n')
+        except OSError:
+            request.close_connection = True
 
     def login(self, request, body):
         self.logins += 1

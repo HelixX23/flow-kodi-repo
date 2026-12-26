@@ -1,5 +1,6 @@
 """Tests der Teile, die ohne Kodi laufen."""
 import json
+import os
 import shutil
 import socket
 import ssl
@@ -19,7 +20,7 @@ sys.path.insert(0, str(ROOT / 'tests'))
 
 from fake_frigate import PLAIN_JPEG, FakeFrigate, frame  # noqa: E402
 from resources.lib import client as frigate  # noqa: E402
-from resources.lib import keymaps, layout, ptzmotor, rules  # noqa: E402
+from resources.lib import archive, keymaps, layout, ptzmotor, rules  # noqa: E402
 from resources.lib.push import PushChannel  # noqa: E402
 from resources.lib.tracker import EventFilter, EventTracker, parse_segment  # noqa: E402
 from resources.lib.websocket import WebSocket, WebSocketClosed  # noqa: E402
@@ -430,6 +431,156 @@ class PtzTest(unittest.TestCase):
         self.assertEqual(pressure.next_command(12.2), ptzmotor.LEFT)
 
 
+class ArchiveTest(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder, True)
+
+    def server(self, **options):
+        server = FakeFrigate(**options)
+        self.addCleanup(server.stop)
+        return server, frigate.FrigateClient(server.url, 'tv', 'geheim')
+
+    @staticmethod
+    def review(number, age, severity='alert', camera='einfahrt', length=20, **more):
+        start = time.time() - age
+        return dict({'id': str(number), 'camera': camera, 'severity': severity,
+                     'start_time': start, 'end_time': start + length if length else None,
+                     'thumb_path': '/media/frigate/clips/review/thumb-{}.webp'.format(number),
+                     'data': {'objects': ['person'], 'detections': ['o{}'.format(number)]}},
+                    **more)
+
+    def test_list_is_mixed_and_complete(self):
+        for old_style in (False, True):
+            server, client = self.server(old_style=old_style)
+            server.reviews = [
+                self.review(number, 3600 * number, 'alert' if number % 3 else 'detection',
+                            ('einfahrt', 'haustuer')[number % 2], has_been_reviewed=number % 2 == 0)
+                for number in range(1, 200)]
+            entries, more = archive.load(client, limit=30)
+            self.assertTrue(more)
+            self.assertEqual({entry.segment.severity for entry in entries}, {'alert'})
+            both, more = archive.load(client, severities=('alert', 'detection'), limit=30)
+            # Genau die 30 neuesten, ohne Lücke zwischen den beiden Stufen
+            self.assertEqual([entry.segment.id for entry in both],
+                             [str(number) for number in range(1, 31)])
+            seen = list(both)
+            while more:
+                page, more = archive.load(
+                    client, severities=('alert', 'detection'), limit=60,
+                    before=seen[-1].segment.start + 300)
+                known = {entry.segment.id for entry in seen}
+                fresh = [entry for entry in page if entry.segment.id not in known]
+                more = more and bool(fresh)
+                seen += fresh
+            self.assertEqual([entry.segment.id for entry in seen],
+                             [str(number) for number in range(1, 200)])
+            only, _ = archive.load(client, cameras=('haustuer',), limit=500)
+            self.assertEqual({entry.segment.camera for entry in only}, {'haustuer'})
+
+    def test_parts_cover_everything(self):
+        now = time.time()
+        for length in (1, 30, 200, 226, 1000):
+            segment = archive.parse_segment(self.review(1, 5000, length=length))
+            parts = archive.parts(segment, now)
+            self.assertAlmostEqual(parts[0][0], segment.start - 5, places=2)
+            self.assertAlmostEqual(parts[-1][1], segment.end + 5, places=2)
+            self.assertTrue(all(a[1] == b[0] for a, b in zip(parts, parts[1:])))
+            self.assertTrue(all(5 < end - start <= 225 for start, end in parts), parts)
+        running = archive.parse_segment(self.review(1, 60, length=None))
+        self.assertEqual(archive.parts(running, now)[-1][1], now)
+
+    def get(self, pictures, entry):
+        until = time.monotonic() + 5
+        pictures.want([entry])
+        while pictures.get(entry) is None and time.monotonic() < until:
+            time.sleep(0.01)
+        return pictures.get(entry)
+
+    def test_pictures(self):
+        server, client = self.server(credentials=('tv', 'geheim'))
+        server.reviews = [self.review(1, 60)]
+        entry = archive.load(client)[0][0]
+        thumbs = archive.Pictures(client, self.folder, archive.fetch_thumb, workers=2)
+        self.addCleanup(thumbs.stop)
+        path = self.get(thumbs, entry)
+        self.assertTrue(path.endswith('.webp') and os.path.getsize(path) > 20)
+        thumbs.forget(entry)
+        time.sleep(0.01)
+        server.thumb = lambda name: None
+        self.assertTrue(self.get(thumbs, entry).endswith('.jpg'))    # Ersatz
+        moving = archive.Pictures(
+            client, self.folder,
+            lambda client, entry: archive.fetch_preview(client, entry, time.time()))
+        self.addCleanup(moving.stop)
+        self.assertTrue(self.get(moving, entry).endswith('.gif'))
+        moving.forget(entry)
+        server.preview = lambda camera, start, end: None
+        self.assertEqual(self.get(moving, entry), '')
+
+    def test_latest_wish_comes_first(self):
+        order, gate = [], threading.Event()
+
+        def fetch(_, entry):
+            gate.wait(5)
+            order.append(entry.segment.id)
+        entries = [archive.Entry(archive.parse_segment(self.review(n, n)), '') for n in range(6)]
+        pictures = archive.Pictures(mock.Mock(), self.folder, fetch)
+        self.addCleanup(pictures.stop)
+        pictures.want(entries[:1])
+        time.sleep(0.05)
+        pictures.want(entries[1:4])
+        pictures.want(entries[4:])
+        gate.set()
+        time.sleep(0.2)
+        self.assertEqual(order, ['0', '4', '5', '1', '2', '3'])
+
+    def download(self, server, client, start=1000):
+        path = os.path.join(self.folder, 'a', 'clip.mp4')
+        download = archive.Download(client, 'einfahrt', start, start + 10, path)
+        download.run()
+        return download, os.path.exists(path)
+
+    def test_download(self):
+        server, client = self.server(credentials=('tv', 'geheim'))
+        download, exists = self.download(server, client)
+        self.assertTrue(download.done and exists)
+        self.assertEqual(download.bytes, os.path.getsize(download.path))
+        server.clip = lambda camera, start, end: None
+        for status in (400, 404, 500, 0):
+            server.no_clip = status
+            download, exists = self.download(server, client)
+            self.assertEqual((download.error, exists), (archive.Download.MISSING, False), status)
+        server.stop()
+        download, exists = self.download(server, client)
+        self.assertEqual(download.error.reason, frigate.FrigateError.UNREACHABLE)
+
+    def test_download_can_be_cancelled(self):
+        server, client = self.server()
+        server.credentials, server.clip_pace = None, 0.1
+        path = os.path.join(self.folder, 'clip.mp4')
+        download = archive.Download(client, 'einfahrt', 1, 2, path)
+        download.start()
+        time.sleep(0.3)
+        download.stop()
+        download.join(2)
+        self.assertFalse(download.is_alive() or download.done or os.path.exists(path))
+
+    def test_no_space(self):
+        server, client = self.server()
+        with mock.patch.object(archive.shutil, 'disk_usage', return_value=mock.Mock(free=1000)):
+            download, exists = self.download(server, client)
+        self.assertEqual((download.error, exists), (archive.Download.SPACE, False))
+
+    def test_sweep(self):
+        for name, age in (('alt.mp4', 7200), ('neu.mp4', 60)):
+            path = os.path.join(self.folder, name)
+            Path(path).write_bytes(b'x')
+            os.utime(path, (time.time() - age,) * 2)
+        archive.sweep(self.folder, 3600)
+        self.assertEqual(os.listdir(self.folder), ['neu.mp4'])
+
+
 class WebSocketTest(unittest.TestCase):
     def setUp(self):
         self.server, client = socket.socketpair()
@@ -689,7 +840,7 @@ class KeymapTest(unittest.TestCase):
         self.assertIn('tile_close', actions['home', 'remote', 'back'])
 
     def test_learned_key(self):
-        root = ElementTree.fromstring(keymaps.for_learned(61590, 'live').encode('utf-8'))
+        root = ElementTree.fromstring(keymaps.for_learned(61590, keymaps.LIVE).encode('utf-8'))
         keys = root.findall('./*/keyboard/key')
         self.assertEqual({key.get('id') for key in keys}, {'61590'})
         self.assertEqual({key.text for key in keys},

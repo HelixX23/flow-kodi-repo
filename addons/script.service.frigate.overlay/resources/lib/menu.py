@@ -2,7 +2,7 @@
 """Menü des Addons und Befehle für RunScript(...)."""
 import xbmcgui
 
-from . import keys, kodi, ptz
+from . import events, keymaps, keys, kodi, ptz
 from .client import FrigateError, camera_names, object_labels, zone_names
 from .rules import read_overrides, write_overrides
 
@@ -29,14 +29,22 @@ def main(arguments):
         _live(arguments[1:])
     elif command == 'ptz':
         ptz.run_remote()
+    elif command == 'events':
+        events.show(arguments[1].strip() if len(arguments) > 1 else '')
     elif command == 'cameras':
         _camera_rules()
         kodi.addon().openSettings()
     elif command == 'learn_key':
-        keys.learn()
+        keys.learn(keymaps.LIVE)
         kodi.addon().openSettings()
     elif command == 'forget_key':
-        keys.forget()
+        keys.forget(keymaps.LIVE)
+        kodi.addon().openSettings()
+    elif command == 'learn_events_key':
+        keys.learn(keymaps.EVENTS)
+        kodi.addon().openSettings()
+    elif command == 'forget_events_key':
+        keys.forget(keymaps.EVENTS)
         kodi.addon().openSettings()
     elif command == 'test':
         _test()
@@ -55,6 +63,7 @@ def _menu():
         return
     state = kodi.text(30405 if settings.enabled else 30406)
     entries = [
+        (kodi.text(30600), events.show),
         (kodi.text(30400), lambda: _show([])),
         (kodi.text(30407), lambda: _live([])),
         (kodi.text(30401), lambda: kodi.tell_service('hide')),

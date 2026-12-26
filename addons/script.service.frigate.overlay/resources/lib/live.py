@@ -23,7 +23,14 @@ START_TIMEOUT = 25
 RETURN_TIMEOUT = 40
 LEFT_FULLSCREEN_AFTER = 0.8
 
-IDLE, CHECKING, STARTING, PLAYING, RETURNING = range(5)
+LIST_GONE_AFTER = 3
+
+# HOLDING: Eine Aufnahme ist zu Ende, die Ereignisliste ist wieder offen. Der
+# Film bleibt gemerkt, bis sie geschlossen wird.
+IDLE, CHECKING, STARTING, PLAYING, RETURNING, HOLDING = range(6)
+
+# Womit eine Aufnahme endete
+ENDED, STOPPED, FAILED, REPLACED = 'ended', 'stopped', 'failed', 'replaced'
 
 LIBRARY_KEYS = {'movie': 'movieid', 'episode': 'episodeid',
                 'musicvideo': 'musicvideoid', 'song': 'songid'}
@@ -163,7 +170,7 @@ class Memory:
             return False
         if (self.paused and not xbmc.getCondVisibility('Player.Paused')
                 and self._may_try('pause')):
-            player.pause()
+            kodi.toggle_pause()
             return False
         if not self.fullscreen:
             # Lief das Video vorher nur im Hintergrund, soll es dorthin zurück
@@ -208,9 +215,14 @@ class _Player(xbmc.Player):
     def __init__(self):
         super().__init__()
         self.failed = False
+        self.ended = False
         self.started_at = None
 
+    def onPlayBackEnded(self):  # pylint: disable=invalid-name
+        self.ended = True
+
     def onAVStarted(self):  # pylint: disable=invalid-name
+        self.ended = False
         self.started_at = time.monotonic()
 
     def onPlayBackError(self):  # pylint: disable=invalid-name
@@ -220,8 +232,10 @@ class _Player(xbmc.Player):
 class LiveView:
     """Zustandsautomat, den der Dienst regelmäßig mit tick() antreibt."""
 
-    def __init__(self, overlay, on_unavailable):
+    def __init__(self, overlay, on_unavailable, event_list):
+        """event_list: liefert, ob die Ereignisliste läuft und den Film anhielt."""
         self._overlay = overlay
+        self._event_list = event_list
         self._on_unavailable = on_unavailable
         self._player = _Player()
         self._state = IDLE
@@ -232,8 +246,13 @@ class LiveView:
         self._title = ''
         self._wanted = None
         self._switching = False
+        self._before = IDLE
         self._lost_at = None
+        self._silent_since = None
         self._next_step = 0
+        self._serial = 0        # zählt Livebilder
+        self._clip = None       # Kennung der Aufnahme, None beim Livebild
+        self._clip_result = ''
         self.camera = None
 
     @property
@@ -243,9 +262,17 @@ class LiveView:
     @property
     def on_screen(self):
         """(Kamera, Titel), deren Livebild gerade zu sehen ist, sonst None."""
-        if self._state == PLAYING or (self._state == CHECKING and self._switching):
+        if self._clip is None and (self._state == PLAYING or (
+                self._state == CHECKING and self._before == PLAYING)):
             return self.camera, self._title
         return None
+
+    def report(self):
+        """Stand für die Ereignisliste, die als eigenes Skript läuft."""
+        live = self.busy and self._clip is None
+        return {'live': self._serial if live else 0,
+                'camera': self.camera if live else '',
+                'clip': self._clip or '', 'result': self._clip_result}
 
     def _enter(self, state):
         self._state = state
@@ -253,9 +280,10 @@ class LiveView:
 
     def open(self, camera, title, address, name, username, password):
         """Öffnet eine Kamera. Läuft schon ein Livebild, wird umgeschaltet."""
-        if self._state not in (IDLE, PLAYING):
+        if self._state not in (IDLE, PLAYING, HOLDING):
             return
-        self._switching = self._state == PLAYING
+        self._before = self._state
+        self._switching = self._state != IDLE
         if not self._switching:
             self.camera = camera
         self._wanted = (camera, title, stream_url(
@@ -265,12 +293,43 @@ class LiveView:
         self._enter(CHECKING)
         kodi.notify(title, kodi.text(30440), seconds=3)
 
+    def play_clip(self, serial, title, path):
+        """Spielt eine geladene Aufnahme, danach wartet die Ereignisliste."""
+        if self._state not in (IDLE, PLAYING, HOLDING):
+            self._clip, self._clip_result = serial, FAILED
+            return
+        if self._state == IDLE:
+            self._remember()
+        self._clip, self._clip_result = serial, ''
+        self.camera, self._title, self._url = None, title, path
+        self._start('')
+
+    def release(self):
+        """Die Ereignisliste ist geschlossen: zurück zum Film."""
+        if self._state == HOLDING:
+            self._go_back()
+
+    def _remember(self):
+        paused_by_us = self._overlay.release_player()
+        self._memory = Memory.take(
+            ignore_pause=paused_by_us or bool(self._event_list().get('paused')))
+
     def close(self):
         """Livebild beenden und zurück zum Film."""
         if self._state == CHECKING and not self._switching:
             self._reset()
+        elif self.busy and self._clip is not None:
+            self._hold(STOPPED)
         elif self.busy:
             self._go_back()
+
+    def _hold(self, result):
+        self._clip_result = result
+        self._overlay.live_running = False
+        if self._player.isPlaying():
+            kodi.stop_player()
+        self._lost_at = None
+        self._enter(HOLDING)
 
     def tick(self):
         if self._state == IDLE:
@@ -285,7 +344,14 @@ class LiveView:
                     self._enter(PLAYING)
                 elif waited > 5:
                     xbmc.executebuiltin('ActivateWindow(fullscreenvideo)')
+            elif (self._clip is not None and self._player.ended
+                  and self._player.started_at is not None):
+                self._hold(ENDED)       # so kurz, dass sie schon vorbei ist
             elif self._player.failed or waited > START_TIMEOUT:
+                if self._clip is not None:
+                    kodi.log('Aufnahme ließ sich nicht abspielen', xbmc.LOGWARNING)
+                    self._hold(FAILED)
+                    return
                 kodi.log('Livebild ließ sich nicht starten', xbmc.LOGWARNING)
                 camera, title = self.camera, self._title
                 self._go_back()
@@ -297,6 +363,12 @@ class LiveView:
             self._tick_playing()
         elif self._state == RETURNING:
             self._tick_returning(waited)
+        elif self._state == HOLDING:
+            if self._player.isPlaying() and not self._is_live_playing():
+                self._memory = None     # inzwischen läuft etwas anderes
+                self._reset()
+            elif waited > LIST_GONE_AFTER and not self._event_list():
+                self._go_back()
 
     def _tick_checking(self):
         if self._check.is_alive():
@@ -307,7 +379,7 @@ class LiveView:
             camera, title, _ = self._wanted
             if self._switching:
                 self._check = None
-                self._enter(PLAYING)    # das bisherige Livebild läuft weiter
+                self._enter(self._before)   # was bisher lief, läuft weiter
             else:
                 self._reset()
             self._on_unavailable(camera, title, error.reason)
@@ -315,30 +387,56 @@ class LiveView:
         # Erst jetzt den Film unterbrechen. Beim Umschalten ist er bereits
         # gemerkt, da darf das Livebild ihn nicht überschreiben.
         if not self._switching:
-            paused_by_us = self._overlay.release_player()
-            self._memory = Memory.take(ignore_pause=paused_by_us)
+            self._remember()
         self.camera, self._title, self._url = self._wanted
+        if self._clip is not None and not self._clip_result:
+            self._clip_result = REPLACED
+        self._clip = None
+        self._serial += 1
+        self._start('video/rtsp')
+
+    def _start(self, mime_type):
         if xbmc.getCondVisibility('Window.IsActive(videoosd)'):
             xbmc.executebuiltin('Dialog.Close(videoosd)')
         self._overlay.live_running = True
         self._overlay.hide()
-        self._player.failed = False
+        self._player.failed = self._player.ended = False
+        self._player.started_at = None
         item = xbmcgui.ListItem(self._title, path=self._url)
-        item.setMimeType('video/rtsp')
+        if mime_type:
+            item.setMimeType(mime_type)
         item.setContentLookup(False)
         if hasattr(item, 'getVideoInfoTag') and hasattr(item.getVideoInfoTag(), 'setTitle'):
             item.getVideoInfoTag().setTitle(self._title)
         else:
             item.setInfo('video', {'title': self._title})
-        self._player.play(self._url, item, False)
+        if self._clip is None:
+            self._player.play(self._url, item, False)
+        else:
+            # Als einziger Eintrag der Wiedergabeliste, sonst spielt Kodi nach
+            # dem Ende von selbst den Film weiter, der noch darin steht.
+            playlist = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
+            playlist.clear()
+            playlist.add(self._url, item)
+            self._player.play(playlist, windowed=False)
+        self._silent_since = None
         self._enter(STARTING)
 
     def _tick_playing(self):
         if not self._player.isPlaying():
-            self._go_back()
+            if self._clip is None:
+                self._go_back()
+            elif self._player.ended:
+                self._hold(ENDED)
+            elif self._silent_since is None:
+                self._silent_since = time.monotonic()
+            elif time.monotonic() - self._silent_since > 0.4:
+                self._hold(STOPPED)     # sonst käme die Meldung „zu Ende“ noch
             return
+        self._silent_since = None
         if not self._is_live_playing():
             # Jemand hat inzwischen etwas anderes gestartet, das hat Vorrang
+            self._clip_result = REPLACED
             self._memory = None
             self._reset()
             return
@@ -348,7 +446,7 @@ class LiveView:
             self._lost_at = time.monotonic()
         elif time.monotonic() - self._lost_at > LEFT_FULLSCREEN_AFTER:
             # „Zurück“ gedrückt: das Livebild soll nicht im Hintergrund laufen
-            self._go_back()
+            self.close()
 
     def _tick_returning(self, waited):
         now = time.monotonic()
@@ -378,7 +476,7 @@ class LiveView:
             kodi.notify(self._title, kodi.text(30442), True)
         self._memory = None
         if self._player.isPlaying():
-            self._player.stop()
+            kodi.stop_player()
         self._reset()
 
     def _reset(self):

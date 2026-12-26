@@ -35,6 +35,10 @@ msgctxt "#30105"
 msgid "Advanced"
 msgstr "Erweitert"
 
+msgctxt "#30106"
+msgid "Recordings"
+msgstr "Aufnahmen"
+
 msgctxt "#30110"
 msgid "Frigate address"
 msgstr "Frigate-Adresse"
@@ -311,6 +315,10 @@ msgctxt "#30205"
 msgid "Connection details. The defaults are usually fine."
 msgstr "Verbindung und Abfrage. Normalerweise passt hier alles."
 
+msgctxt "#30206"
+msgid "Watch past events."
+msgstr "Vergangene Ereignisse ansehen."
+
 msgctxt "#30210"
 msgid "For example 192.168.1.10:5000 (no login) or https://192.168.1.10:8971 (with login). Port 5000 is used if none is given."
 msgstr "Zum Beispiel 192.168.1.10:5000 (ohne Anmeldung) oder https://192.168.1.10:8971 (mit Anmeldung). Ohne Port wird 5000 verwendet."
@@ -491,6 +499,38 @@ msgctxt "#30297"
 msgid "Kodi stores the password unencrypted in the add-on data."
 msgstr "Kodi speichert das Passwort unverschlüsselt in den Addon-Daten."
 
+msgctxt "#30320"
+msgid "Open event list"
+msgstr "Ereignisliste öffnen"
+
+msgctxt "#30321"
+msgid "Show"
+msgstr "Anzeigen"
+
+msgctxt "#30322"
+msgid "Assign button for the list …"
+msgstr "Taste für die Liste festlegen …"
+
+msgctxt "#30323"
+msgid "Remove button"
+msgstr "Taste entfernen"
+
+msgctxt "#30330"
+msgid "Shows past events with a moving preview. OK plays the recording. Recording must be enabled in Frigate."
+msgstr "Zeigt vergangene Ereignisse mit bewegter Vorschau. OK spielt die Aufnahme. Voraussetzung ist, dass in Frigate die Aufnahme eingeschaltet ist."
+
+msgctxt "#30331"
+msgid "Applies to the event list and to the entry under video add-ons. Can also be changed in the list with the menu button."
+msgstr "Gilt für die Ereignisliste und unter Video-Add-ons. In der Liste lässt es sich auch mit der Menütaste umschalten."
+
+msgctxt "#30332"
+msgid "Opens and closes the event list from anywhere, even during a video."
+msgstr "Öffnet und schließt die Ereignisliste von überall aus, auch während eines Films."
+
+msgctxt "#30333"
+msgid "Releases the button. Please do this before uninstalling the add-on."
+msgstr "Gibt die Taste wieder frei. Bitte vor dem Deinstallieren des Addons ausführen."
+
 msgctxt "#30400"
 msgid "Show a camera now"
 msgstr "Kamera jetzt einblenden"
@@ -635,6 +675,10 @@ msgctxt "#30456"
 msgid "No button is set up."
 msgstr "Es ist keine Taste eingerichtet."
 
+msgctxt "#30457"
+msgid "The button is set up. It opens and closes the event list."
+msgstr "Die Taste ist eingerichtet. Sie öffnet und schließt die Ereignisliste."
+
 msgctxt "#30460"
 msgid "OK: live view  ·  Back: close"
 msgstr "OK: Livebild  ·  Zurück: schließen"
@@ -676,8 +720,8 @@ msgid "Rewind/forward: zoom"
 msgstr "Spulen: zoomen"
 
 msgctxt "#30482"
-msgid "OK: positions"
-msgstr "OK: Positionen"
+msgid "OK: menu"
+msgstr "OK: Menü"
 
 msgctxt "#30483"
 msgid "Up/down: zoom"
@@ -706,6 +750,14 @@ msgstr "Schritt beim Schwenken: {} ms"
 msgctxt "#30489"
 msgid "Step when zooming: {} ms"
 msgstr "Schritt beim Zoomen: {} ms"
+
+msgctxt "#30490"
+msgid "Recordings of this camera"
+msgstr "Aufnahmen dieser Kamera"
+
+msgctxt "#30491"
+msgid "OK: menu   ·   Back: close"
+msgstr "OK: Menü   ·   Zurück: beenden"
 
 msgctxt "#30500"
 msgid "Person"
@@ -826,3 +878,111 @@ msgstr "Koffer"
 msgctxt "#30529"
 msgid "Doorbell"
 msgstr "Türklingel"
+
+msgctxt "#30600"
+msgid "Recent events and recordings"
+msgstr "Letzte Ereignisse und Aufnahmen"
+
+msgctxt "#30601"
+msgid "All"
+msgstr "Alle"
+
+msgctxt "#30602"
+msgid "Alerts only"
+msgstr "Nur Alarme"
+
+msgctxt "#30603"
+msgid "All events"
+msgstr "Alle Ereignisse"
+
+msgctxt "#30604"
+msgid "Loading events …"
+msgstr "Ereignisse werden geladen …"
+
+msgctxt "#30605"
+msgid "No events found"
+msgstr "Keine Ereignisse gefunden"
+
+msgctxt "#30606"
+msgid "Events"
+msgstr "Ereignisse"
+
+msgctxt "#30607"
+msgid "Loading recording … {} MB"
+msgstr "Aufnahme wird geladen … {} MB"
+
+msgctxt "#30608"
+msgid "There is no recording of this event."
+msgstr "Zu diesem Ereignis gibt es keine Aufnahme."
+
+msgctxt "#30609"
+msgid "Not enough free space for the recording."
+msgstr "Zu wenig freier Speicherplatz für die Aufnahme."
+
+msgctxt "#30610"
+msgid "The recording could not be played."
+msgstr "Die Aufnahme ließ sich nicht abspielen."
+
+msgctxt "#30611"
+msgid "OK: play  ·  Left/right: camera  ·  Menu button: filter"
+msgstr "OK: abspielen  ·  Links/Rechts: Kamera  ·  Menütaste: Filter"
+
+msgctxt "#30612"
+msgid "Filter"
+msgstr "Filter"
+
+msgctxt "#30613"
+msgid "Show: {}"
+msgstr "Anzeigen: {}"
+
+msgctxt "#30614"
+msgid "Object type: {}"
+msgstr "Objektart: {}"
+
+msgctxt "#30615"
+msgid "all"
+msgstr "alle"
+
+msgctxt "#30616"
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgctxt "#30617"
+msgid "still active"
+msgstr "läuft noch"
+
+msgctxt "#30618"
+msgid "Recording is disabled for this camera in Frigate."
+msgstr "In Frigate ist die Aufnahme für diese Kamera ausgeschaltet."
+
+msgctxt "#30619"
+msgid "Part {} of {}"
+msgstr "Teil {} von {}"
+
+msgctxt "#30620"
+msgid "Today"
+msgstr "Heute"
+
+msgctxt "#30621"
+msgid "Yesterday"
+msgstr "Gestern"
+
+msgctxt "#30622"
+msgid "{} min"
+msgstr "{} min"
+
+msgctxt "#30630"
+msgid "All cameras"
+msgstr "Alle Kameras"
+
+msgctxt "#30631"
+msgid "{} events"
+msgstr "{} Ereignisse"
+
+msgctxt "#30632"
+msgid "1 event"
+msgstr "1 Ereignis"
+
+msgctxt "#30633"
+msgid "Event list with moving preview"
+msgstr "Ereignisliste mit bewegter Vorschau"

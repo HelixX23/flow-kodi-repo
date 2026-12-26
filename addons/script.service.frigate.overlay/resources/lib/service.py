@@ -5,7 +5,7 @@ import time
 
 import xbmc
 
-from . import kodi, live
+from . import archive, kodi, live, screen
 from .client import FrigateError, camera_names, live_stream, pretty
 from .overlay import Overlay
 from .ptz import PtzControl
@@ -53,8 +53,12 @@ class Service:
         self._tracker = EventTracker(self._settings.event_filter())
         self._overlay = Overlay(
             self._client, self._settings, self._monitor.abortRequested)
-        self._live = live.LiveView(self._overlay, self._live_unavailable)
+        self._live = live.LiveView(self._overlay, self._live_unavailable,
+                                   lambda: screen.ask(screen.EVENTS))
         self._ptz = PtzControl()
+        self._told_player = None
+        screen.tell(screen.EVENTS, None)
+        archive.sweep(kodi.recordings_folder(), 3600)
         self._push = None
         self._next_poll = 0
         self._clock = None
@@ -95,6 +99,7 @@ class Service:
                     self._watch()
                 self._live.tick()
                 self._offer_steering()
+                self._tell_player()
                 if self._monitor.waitForAbort(0.1):
                     break
         finally:
@@ -224,6 +229,8 @@ class Service:
         look = self._rules.decide(segment, clock.tm_hour * 60 + clock.tm_min)
         if look is None:
             result = ' (Ruhezeit)'
+        elif screen.ask(screen.EVENTS).get('visible'):
+            result = ' (Ereignisliste ist offen)'
         elif self._live.busy and self._live.camera == segment.camera:
             result = ' (Livebild läuft bereits)'
         elif self._overlay.show_event(segment, self._caption(segment), look):
@@ -269,10 +276,17 @@ class Service:
         return self._names.get(camera) or pretty(camera)
 
     def _offer_steering(self):
-        """Drehbare Kameras lassen sich im Livebild bedienen."""
-        wanted = self._settings.ptz and self._client is not None and self._live.busy
+        """Menü im Livebild, bei drehbaren Kameras auch Schwenken und Zoomen."""
+        wanted = self._client is not None and self._live.busy
         self._ptz.update(self._client, self._live.camera if wanted else None,
-                         self._live.on_screen if wanted else None)
+                         self._live.on_screen if wanted else None, self._settings.ptz)
+
+    def _tell_player(self):
+        """Hält die Ereignisliste auf dem Laufenden."""
+        state = self._live.report()
+        if state != self._told_player:
+            self._told_player = state
+            screen.tell(screen.PLAYER, state)
 
     # -- Befehle aus dem Menü, von Tasten oder aus der Hausautomation ----------
 
@@ -281,6 +295,15 @@ class Service:
             self._overlay.hide()
         elif command == 'leave_live' and data.get('camera') == self._live.camera:
             self._live.close()
+        elif command == 'clip' and data.get('path'):
+            self._live.play_clip(str(data.get('serial')), str(data.get('title') or ''),
+                                 str(data['path']))
+        elif command == 'clip_stop':
+            state = self._live.report()
+            if state['clip'] == data.get('serial') and not state['result']:
+                self._live.close()
+        elif command == 'events_closed':
+            self._live.release()
         elif command == 'tile_open':
             self._open_tile()
         elif command == 'tile_close':

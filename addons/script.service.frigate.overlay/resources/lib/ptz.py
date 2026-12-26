@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bedienung drehbarer Kameras im Livebild.
+"""Bedienung im Livebild: Menü, dazu Schwenken und Zoomen drehbarer Kameras.
 
 Im Livebild gibt es nichts zu spulen und nichts auszuwählen. Deshalb darf hier
 ein durchsichtiges Fenster alle Tasten entgegennehmen. Nur so erfährt das Addon,
@@ -9,28 +9,19 @@ Das Fenster läuft als eigenes Skript und nicht im Dienst: Wird der Dienst
 beendet, etwa bei einem Update, wartet Kodi auf ihn. Müsste er dann noch ein
 Fenster schließen, würden beide aufeinander warten.
 """
-import json
 import time
 
 import xbmc
 import xbmcgui
 
-from . import kodi
+from . import kodi, screen
 from .client import pretty
-from .ptzmotor import (DOWN, LEFT, RIGHT, UP, ZOOM_IN, ZOOM_OUT, Abilities,
+from .ptzmotor import (DOWN, LEFT, NOTHING, RIGHT, UP, ZOOM_IN, ZOOM_OUT, Abilities,
                        Inquiry, PtzMotor)
-
-HOME = 10000
-STATE = 'frigate.overlay.ptz'           # welche Kamera gerade zu bedienen ist
-MENU_OPEN = 'frigate.overlay.ptz.menu'
-TILES = 'frigate.overlay.tiles'         # sichtbare Kacheln, siehe overlay.py
-HOVER = 'frigate.overlay.hover'
-ANSWER = 'frigate.overlay.ptz.answer'
 
 HINT_SECONDS = 7
 STEPS = (50, 100, 150, 200, 300, 400, 500, 700, 1000, 1500)     # Auswahl im Menü, in ms
-ENABLED = 'System.AddonIsEnabled({})'.format(kodi.ADDON_ID)
-STILL_NEEDED = ENABLED + ' + VideoPlayer.IsFullscreen'
+STILL_NEEDED = screen.ENABLED + ' + VideoPlayer.IsFullscreen'
 
 ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN = 1, 2, 3, 4
 ACTION_SELECT = 7
@@ -57,47 +48,49 @@ class PtzControl:
 
     def __init__(self):
         self._inquiry = None
-        self._running = False
+        self._running = None    # Kamera, deren Livebild bedient wird
         self._serial = 0
-        xbmcgui.Window(HOME).clearProperty(STATE)
+        screen.tell(screen.PTZ, None)
 
-    def update(self, client, opening, shown):
+    def update(self, client, opening, shown, steerable):
         """opening: Kamera, die gerade geöffnet wird oder läuft, oder None.
         shown: (Kamera, Titel), deren Livebild zu sehen ist, oder None.
+        steerable: ob drehbare Kameras gesteuert werden sollen
         """
-        if self._running and (shown is None or shown[0] != self._inquiry.camera):
+        if self._running and (shown is None or shown[0] != self._running):
             self._finish()
-        if self._inquiry is not None and self._inquiry.camera != opening:
+        if self._inquiry is not None and (
+                self._inquiry.camera != opening or not steerable):
             self._inquiry.stop()
             self._inquiry = None
-        if opening is not None and self._inquiry is None:
+        if opening is not None and steerable and self._inquiry is None:
             # Schon beim Öffnen fragen, dann ist die Antwort mit dem Bild da
             self._inquiry = Inquiry(client, opening, kodi.log)
             self._inquiry.start()
-        if (shown is not None and not self._running and shown[0] == opening
-                and self._inquiry.abilities and any(self._inquiry.abilities)):
-            self._start(shown[1], self._inquiry.abilities)
+        if shown is not None and not self._running and shown[0] == opening:
+            abilities = self._inquiry.abilities if self._inquiry else NOTHING
+            if abilities is not None:
+                self._start(shown[0], shown[1], abilities)
 
     def halt(self):
         """Dienst endet: nichts mehr anfassen, das Skript bemerkt es selbst."""
         if self._inquiry is not None:
             self._inquiry.stop()
 
-    def _start(self, title, abilities):
-        self._running = True
+    def _start(self, camera, title, abilities):
+        self._running = camera
         self._serial += 1
-        kodi.log('Kamerasteuerung für {}: Schwenken {}, Zoom {}, {} Positionen'.format(
-            self._inquiry.camera, abilities.move, abilities.zoom, len(abilities.presets)))
-        xbmcgui.Window(HOME).setProperty(STATE, json.dumps({
-            'serial': self._serial, 'camera': self._inquiry.camera,
-            'title': title, 'abilities': abilities}))
+        if any(abilities):
+            kodi.log('Kamerasteuerung für {}: Schwenken {}, Zoom {}, {} Positionen'.format(
+                camera, abilities.move, abilities.zoom, len(abilities.presets)))
+        screen.tell(screen.PTZ, {'serial': self._serial, 'camera': camera,
+                                 'title': title, 'abilities': abilities})
         xbmc.executebuiltin('RunScript({},ptz)'.format(kodi.ADDON_ID))
 
     def _finish(self):
-        self._running = False
-        home = xbmcgui.Window(HOME)
-        home.clearProperty(STATE)
-        if home.getProperty(MENU_OPEN):
+        self._running = None
+        screen.tell(screen.PTZ, None)
+        if screen.ask(screen.PTZ_MENU):
             xbmc.executebuiltin('Dialog.Close(selectdialog)')
 
 
@@ -138,7 +131,6 @@ class _Remote:
     """Übersetzt Tasten und Maus in Bewegungen der Kamera."""
 
     def __init__(self, state, settings):
-        self._home = xbmcgui.Window(HOME)
         self._serial = state['serial']
         self._camera = state['camera']
         self._title = state['title']
@@ -154,7 +146,10 @@ class _Remote:
 
     def run(self):
         monitor = xbmc.Monitor()
-        self._motor.start()
+        if not screen.is_free(monitor):
+            return
+        if any(self._abilities):
+            self._motor.start()
         self._window.build()
         self._window.remote = self
         self._window.show()
@@ -177,30 +172,14 @@ class _Remote:
         finally:
             self._motor.stop()
             self._window.remote = None
-            if self._screen_is_free(monitor):
+            if screen.is_free(monitor):
                 self._hover(False)
                 self._window.close()
-            self._motor.join(2)
-
-    def _screen_is_free(self, monitor):
-        """Wartet, bis Kodis Oberfläche antwortet. False, wenn Kodi endet.
-
-        close() hält ganz Python an, bis die Oberfläche es ausgeführt hat.
-        Während Kodi den Dienst beendet, wartet die Oberfläche aber selbst auf
-        Python. Ein Befehl, auf den niemand wartet, zeigt, wann sie frei ist.
-        """
-        if not xbmc.getCondVisibility(ENABLED) and monitor.waitForAbort(1.5):
-            return False
-        sign = str(time.monotonic())
-        xbmc.executebuiltin('SetProperty({},{},home)'.format(ANSWER, sign))
-        while self._home.getProperty(ANSWER) != sign:
-            if monitor.waitForAbort(0.03):
-                return False
-        return not monitor.abortRequested()
+            if self._motor.is_alive():
+                self._motor.join(2)
 
     def _needed(self):
-        state = _state()
-        return (state is not None and state['serial'] == self._serial
+        return (screen.ask(screen.PTZ).get('serial') == self._serial
                 and xbmc.getCondVisibility(STILL_NEEDED))
 
     def _say(self, text):
@@ -208,6 +187,9 @@ class _Remote:
         self._hint_until = time.monotonic() + HINT_SECONDS
 
     def _explain(self):
+        if not any(self._abilities):
+            self._say(kodi.text(30491))
+            return
         parts = []
         if self._zoom_with_arrows:
             parts.append(kodi.text(30483))
@@ -228,12 +210,12 @@ class _Remote:
             if self._motor.broken:
                 self._say(kodi.text(30487))
         elif action in ACTION_BACK:
-            if self._tiles().get('keys'):
+            if screen.ask(screen.TILES).get('keys'):
                 kodi.tell_service('tile_close')
             else:
                 self._leave()
         elif action == ACTION_SELECT:
-            if self._tiles().get('keys'):
+            if screen.ask(screen.TILES).get('keys'):
                 kodi.tell_service('tile_open')
             else:
                 self._menu_wanted = True
@@ -260,14 +242,12 @@ class _Remote:
 
     # -- Kacheln anderer Kameras liegen unter diesem Fenster ---------------------
 
-    def _tiles(self):
-        return _read(self._home, TILES) or {}
-
-    def _tile_at(self, x, y):
+    @staticmethod
+    def _tile_at(x, y):
         """Kachel unter der Maus. Die Maus kommt in echten Bildpunkten an."""
         x /= float(xbmcgui.getScreenWidth())
         y /= float(xbmcgui.getScreenHeight())
-        for camera, tile, cross in self._tiles().get('areas', ()):
+        for camera, tile, cross in screen.ask(screen.TILES).get('areas', ()):
             for wish, (left, top, width, height) in (('close', cross), ('open', tile)):
                 if left <= x <= left + width and top <= y <= top + height:
                     return {'wish': wish, 'camera': camera}
@@ -277,10 +257,7 @@ class _Remote:
         """Blendet das Kreuz der Kacheln ein, solange die Maus darüber ist."""
         if active != self._hovering:
             self._hovering = active
-            if active:
-                self._home.setProperty(HOVER, '1')
-            else:
-                self._home.clearProperty(HOVER)
+            screen.tell(screen.HOVER, '1' if active else '')
 
     # -- Menü --------------------------------------------------------------------
 
@@ -293,17 +270,22 @@ class _Remote:
         kinds = [index for index, able in enumerate(self._abilities[:2]) if able]
         entries += [(kodi.text(STEP_TEXTS[index]).format(round(self._steps[index] * 1000)),
                      lambda index=index: self._choose_step(index)) for index in kinds]
+        entries.append((kodi.text(30490), self._recordings))
         entries.append((kodi.text(30486), self._leave))
         choice = self._ask(self._title, [title for title, _ in entries])
         if choice >= 0:
             entries[choice][1]()
 
-    def _ask(self, heading, titles, preselect=-1):
-        self._home.setProperty(MENU_OPEN, '1')
+    def _recordings(self):
+        xbmc.executebuiltin('RunScript({},events,{})'.format(kodi.ADDON_ID, self._camera))
+
+    @staticmethod
+    def _ask(heading, titles, preselect=-1):
+        screen.tell(screen.PTZ_MENU, {'open': True})
         try:
             return xbmcgui.Dialog().select(heading, titles, preselect=preselect)
         finally:
-            self._home.clearProperty(MENU_OPEN)
+            screen.tell(screen.PTZ_MENU, None)
 
     def _choose_step(self, index):
         """Schrittweite gleich hier ändern, dann lässt sie sich sofort ausprobieren."""
@@ -322,18 +304,7 @@ class _Remote:
         self._explain()
 
 
-def _read(window, name):
-    try:
-        return json.loads(window.getProperty(name))
-    except ValueError:
-        return None
-
-
-def _state():
-    return _read(xbmcgui.Window(HOME), STATE)
-
-
 def run_remote():
-    state = _state()
-    if state is not None:       # sonst ist das Livebild schon wieder vorbei
-        _Remote(state, kodi.Settings()).run()
+    state = screen.ask(screen.PTZ)
+    if state:       # sonst ist das Livebild schon wieder vorbei
+        screen.run(_Remote(state, kodi.Settings()))

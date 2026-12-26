@@ -60,13 +60,13 @@ Voraussetzung ist ein Livestream in Frigate: Die Kamera muss unter `go2rtc` eing
 
 ### Drehbare Kameras
 
-Im Livebild einer drehbaren Kamera steuern die Tasten die Kamera. Bei fest montierten Kameras ändert sich nichts.
+Im Livebild einer drehbaren Kamera steuern die Tasten die Kamera. Bei fest montierten Kameras öffnet OK nur ein kleines Menü mit den Aufnahmen dieser Kamera.
 
 | Was | Fernbedienung | Tastatur und Maus |
 | --- | --- | --- |
 | Schwenken | Pfeile: tippen für einen kleinen Schritt, halten zum Weiterdrehen | Pfeiltasten |
 | Zoomen | Vorspulen und Zurückspulen oder Kanaltasten | F und R, Bild auf und ab oder Mausrad |
-| Gespeicherte Positionen | OK | Enter oder Mausklick |
+| Menü mit gespeicherten Positionen, Schrittweite und Aufnahmen | OK | Enter oder Mausklick |
 | Steuerleiste von Kodi | Menütaste ≡ | M |
 | Zurück zum Film | Zurück | Rücktaste, mit der Maus über **Livebild beenden** im Menü |
 
@@ -78,6 +78,34 @@ Im Livebild einer drehbaren Kamera steuern die Tasten die Kamera. Bei fest monti
 - Folgt Frigate Objekten automatisch (Autotracking), kann es die Kamera nach dem Schwenken wieder selbst bewegen.
 - Ist gerade die Kachel einer anderen Kamera zu sehen, gelten OK und Zurück zuerst für sie.
 - Abschalten lässt sich das unter **Livebild → Drehbare Kameras steuern**.
+
+### Vergangene Ereignisse und Aufnahmen
+
+Die Ereignisliste zeigt links, was Frigate erkannt hat, und rechts eine bewegte Vorschau im Zeitraffer. So siehst du meist schon ohne Abspielen, ob sich eine Aufnahme lohnt.
+
+| Was | Fernbedienung und Tastatur | Maus |
+| --- | --- | --- |
+| Ereignis wählen | Hoch und Runter | darauf zeigen |
+| Kamera wechseln | Links und Rechts | Kameranamen anklicken |
+| Aufnahme abspielen | OK | Ereignis anklicken |
+| Filter: nur Alarme, Objektart | Menütaste ≡, C oder OK lange drücken | Rechtsklick |
+| Schließen | Zurück | – |
+
+So öffnest du sie:
+
+- Im Menü des Addons der erste Eintrag, auch unter **Einstellungen → Aufnahmen**.
+- Mit einer eigenen Taste, anzulernen unter **Einstellungen → Aufnahmen → Taste für die Liste festlegen …**. Dieselbe Taste schließt die Liste wieder.
+- Im Livebild mit OK und **Aufnahmen dieser Kamera**.
+- Unter **Videos → Video-Add-ons → Frigate Events Overlay**. Dort lässt sich auch nach Kamera und Tag stöbern, allerdings nur mit Standbildern.
+
+Gut zu wissen:
+
+- In Frigate muss die Aufnahme eingeschaltet sein (`record`). Wie lange Aufnahmen bleiben, legt Frigate fest. Ab Werk sind es bei Ereignissen 10 Tage.
+- Läuft ein Film, hält er an, solange die Liste offen ist, und geht danach an derselben Stelle weiter.
+- Eine Aufnahme wird erst geladen und dann abgespielt, damit das Spulen funktioniert. Lange Ereignisse kommen in Teilen von 3 Minuten nacheinander.
+- Die Liste zeigt alle Kameras, auch solche, die von der automatischen Einblendung ausgenommen sind.
+- Die Vorschau zeigt bei langen Ereignissen die ersten 100 Sekunden.
+- In Frigate selbst ändert das Addon nichts.
 
 ### Einstellungen je Kamera, Ruhezeit, Mindestdauer
 
@@ -95,6 +123,8 @@ Frigate meldet Ereignisse über einen WebSocket (`/ws`) von selbst. Lässt ein R
 RunScript(script.service.frigate.overlay,show,einfahrt,20)
 RunScript(script.service.frigate.overlay,hide)
 RunScript(script.service.frigate.overlay,live,einfahrt)
+RunScript(script.service.frigate.overlay,events)
+RunScript(script.service.frigate.overlay,events,einfahrt)
 RunScript(script.service.frigate.overlay,toggle)
 ```
 

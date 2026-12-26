@@ -57,9 +57,27 @@ def media(name):
         xbmcvfs.translatePath(addon().getAddonInfo('path')), 'resources', 'media', name)
 
 
+def recordings_folder():
+    """Ablage für geladene Aufnahmen und Vorschaubilder."""
+    return os.path.join(xbmcvfs.translatePath('special://temp/'), 'frigate-overlay')
+
+
 def notify(heading, message, error=False, seconds=6):
     icon = xbmcgui.NOTIFICATION_ERROR if error else addon().getAddonInfo('icon')
     xbmcgui.Dialog().notification(heading, message, icon, seconds * 1000, False)
+
+
+def toggle_pause():
+    """Hält an oder setzt fort, ohne darauf zu warten.
+
+    xbmc.Player().pause() und stop() halten ganz Python an, bis die Oberfläche
+    sie ausgeführt hat. Beendet Kodi gerade das Addon, warten beide aufeinander.
+    """
+    xbmc.executebuiltin('PlayerControl(Play)')
+
+
+def stop_player():
+    xbmc.executebuiltin('PlayerControl(Stop)')
 
 
 def rpc(method, params=None):
@@ -150,6 +168,8 @@ class Settings:
         self.quiet_start = string('quiet_start')
         self.quiet_end = string('quiet_end')
         self.overrides = read_overrides(source.getSetting('camera_rules'))
+
+        self.events_alerts_only = number('events_severity', 0) == 0
 
         self.interactive = flag('interactive')
         self.hint = flag('hint')
