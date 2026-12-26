@@ -28,6 +28,7 @@ HOVER = 'frigate.overlay.hover'
 ANSWER = 'frigate.overlay.ptz.answer'
 
 HINT_SECONDS = 7
+STEPS = (50, 100, 150, 200, 300, 400, 500, 700, 1000, 1500)     # Auswahl im Menü, in ms
 ENABLED = 'System.AddonIsEnabled({})'.format(kodi.ADDON_ID)
 STILL_NEEDED = ENABLED + ' + VideoPlayer.IsFullscreen'
 
@@ -45,6 +46,10 @@ ZOOMS = dict([(action, ZOOM_IN) for action in ACTION_ZOOM_IN]
              + [(action, ZOOM_OUT) for action in ACTION_ZOOM_OUT])
 
 ALIGN_CENTER = 2 | 4
+
+# jeweils Schwenken, Zoomen
+STEP_TEXTS = (30488, 30489)
+STEP_SETTINGS = (('ptz_move_step', 30185), ('ptz_zoom_step', 30186))
 
 
 class PtzControl:
@@ -139,7 +144,8 @@ class _Remote:
         self._title = state['title']
         self._abilities = Abilities(*state['abilities'])
         self._hints = settings.hint
-        self._motor = PtzMotor(settings.client(), self._camera, kodi.log)
+        self._steps = [settings.move_step, settings.zoom_step]
+        self._motor = PtzMotor(settings.client(), self._camera, kodi.log, *self._steps)
         self._zoom_with_arrows = self._abilities.zoom and not self._abilities.move
         self._hint_until = 0
         self._menu_wanted = False
@@ -284,14 +290,32 @@ class _Remote:
         if self._abilities.zoom and self._abilities.move:
             entries.append((kodi.text(30485 if self._zoom_with_arrows else 30484),
                             self._switch_arrows))
+        kinds = [index for index, able in enumerate(self._abilities[:2]) if able]
+        entries += [(kodi.text(STEP_TEXTS[index]).format(round(self._steps[index] * 1000)),
+                     lambda index=index: self._choose_step(index)) for index in kinds]
         entries.append((kodi.text(30486), self._leave))
-        self._home.setProperty(MENU_OPEN, '1')
-        try:
-            choice = xbmcgui.Dialog().select(self._title, [title for title, _ in entries])
-        finally:
-            self._home.clearProperty(MENU_OPEN)
+        choice = self._ask(self._title, [title for title, _ in entries])
         if choice >= 0:
             entries[choice][1]()
+
+    def _ask(self, heading, titles, preselect=-1):
+        self._home.setProperty(MENU_OPEN, '1')
+        try:
+            return xbmcgui.Dialog().select(heading, titles, preselect=preselect)
+        finally:
+            self._home.clearProperty(MENU_OPEN)
+
+    def _choose_step(self, index):
+        """Schrittweite gleich hier ändern, dann lässt sie sich sofort ausprobieren."""
+        current = round(self._steps[index] * 1000)
+        values = sorted(set(STEPS) | {current})
+        choice = self._ask(kodi.text(STEP_SETTINGS[index][1]),
+                           ['{} ms'.format(value) for value in values],
+                           values.index(current))
+        if choice >= 0 and values[choice] != current:
+            self._steps[index] = values[choice] / 1000.0
+            self._motor.set_steps(*self._steps)
+            kodi.addon().setSetting(STEP_SETTINGS[index][0], str(values[choice]))
 
     def _switch_arrows(self):
         self._zoom_with_arrows = not self._zoom_with_arrows

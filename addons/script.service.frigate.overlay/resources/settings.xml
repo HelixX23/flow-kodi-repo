@@ -410,6 +410,42 @@
                     <default>true</default>
                     <control type="toggle"/>
                 </setting>
+                <setting id="ptz_move_step" type="integer" label="30185" help="30285">
+                    <level>0</level>
+                    <default>300</default>
+                    <constraints>
+                        <minimum>50</minimum>
+                        <step>50</step>
+                        <maximum>1500</maximum>
+                    </constraints>
+                    <dependencies>
+                        <dependency type="visible">
+                            <condition operator="is" setting="ptz">true</condition>
+                        </dependency>
+                    </dependencies>
+                    <control type="slider" format="integer">
+                        <popup>false</popup>
+                        <formatlabel>14046</formatlabel>
+                    </control>
+                </setting>
+                <setting id="ptz_zoom_step" type="integer" label="30186" help="30286">
+                    <level>0</level>
+                    <default>300</default>
+                    <constraints>
+                        <minimum>50</minimum>
+                        <step>50</step>
+                        <maximum>1500</maximum>
+                    </constraints>
+                    <dependencies>
+                        <dependency type="visible">
+                            <condition operator="is" setting="ptz">true</condition>
+                        </dependency>
+                    </dependencies>
+                    <control type="slider" format="integer">
+                        <popup>false</popup>
+                        <formatlabel>14046</formatlabel>
+                    </control>
+                </setting>
                 <setting id="live_mode" type="integer" label="30192" help="30292">
                     <level>0</level>
                     <default>0</default>

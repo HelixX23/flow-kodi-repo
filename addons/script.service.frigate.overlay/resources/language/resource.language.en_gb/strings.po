@@ -247,6 +247,14 @@ msgctxt "#30184"
 msgid "Control PTZ cameras"
 msgstr ""
 
+msgctxt "#30185"
+msgid "Step size when moving"
+msgstr ""
+
+msgctxt "#30186"
+msgid "Step size when zooming"
+msgstr ""
+
 msgctxt "#30190"
 msgid "Assign button …"
 msgstr ""
@@ -449,6 +457,14 @@ msgstr ""
 
 msgctxt "#30284"
 msgid "In the live view, the arrows pan and tilt, rewind and fast-forward zoom, and OK opens the saved positions. Only appears for cameras set up with ONVIF in Frigate."
+msgstr ""
+
+msgctxt "#30285"
+msgid "How long the camera moves on a short key press. Smaller means more precise. Holding the key keeps it moving regardless. Can also be changed in the live view with OK."
+msgstr ""
+
+msgctxt "#30286"
+msgid "How long the camera zooms on a short key press or one notch of the mouse wheel. Can also be changed in the live view with OK."
 msgstr ""
 
 msgctxt "#30290"
@@ -681,6 +697,14 @@ msgstr ""
 
 msgctxt "#30487"
 msgid "No connection to the camera control"
+msgstr ""
+
+msgctxt "#30488"
+msgid "Step when moving: {} ms"
+msgstr ""
+
+msgctxt "#30489"
+msgid "Step when zooming: {} ms"
 msgstr ""
 
 msgctxt "#30500"

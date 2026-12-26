@@ -71,6 +71,7 @@ Im Livebild einer drehbaren Kamera steuern die Tasten die Kamera. Bei fest monti
 | Zurück zum Film | Zurück | Rücktaste, mit der Maus über **Livebild beenden** im Menü |
 
 - Hat die Fernbedienung keine Spultasten: OK drücken und **Mit Hoch/Runter zoomen** wählen.
+- Bewegt ein Tipp die Kamera zu weit oder zu wenig, stell die Schrittweite ein, getrennt für Schwenken und Zoomen. Am einfachsten geht das direkt im Livebild: OK drücken, **Schritt beim Schwenken** wählen und gleich ausprobieren. Dieselben Werte stehen in den Einstellungen unter **Livebild**, sie gelten für alle Kameras.
 - Voraussetzung ist, dass die Kamera in Frigate unter `onvif` eingerichtet ist und sich dort schwenken lässt. Die Positionen legst du in der Kamera an.
 - Das Livebild kommt etwas verzögert an. Mit kurzem Tippen triffst du deshalb genauer als mit Halten.
 - Ob beim Halten durchgehend geschwenkt wird, hängt bei HDMI-CEC vom Fernseher ab. Manche melden eine gehaltene Taste nur einmal, dann bewegt sich die Kamera je Druck einen Schritt.

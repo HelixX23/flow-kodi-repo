@@ -154,6 +154,9 @@ class Settings:
         self.interactive = flag('interactive')
         self.hint = flag('hint')
         self.ptz = flag('ptz')
+        # gespeichert in Millisekunden
+        self.move_step = min(2000, max(50, number('ptz_move_step', 300))) / 1000.0
+        self.zoom_step = min(2000, max(50, number('ptz_zoom_step', 300))) / 1000.0
         self.live_as_picture = number('live_mode', 0) == 1
         self.live_address = string('live_address')
         self.live_username = string('live_username')

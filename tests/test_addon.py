@@ -271,7 +271,7 @@ class PtzTest(unittest.TestCase):
         time.sleep(0.8)
         self.assertEqual(self.commands(server), ['MOVE_LEFT', 'STOP'])
         self.assertAlmostEqual(server.ptz_log[1][0] - server.ptz_log[0][0],
-                               ptzmotor.TAP_SECONDS, delta=0.15)
+                               ptzmotor.STEP_SECONDS, delta=0.05)
 
     def test_holding_and_changing_direction(self):
         server = FakeFrigate()
@@ -375,11 +375,59 @@ class PtzTest(unittest.TestCase):
         now = 0.0
         while now < 60:
             pressure.press(ptzmotor.LEFT, now)
-            moving = pressure.wanted(now + 0.01)
+            moving = pressure.next_command(now)
             self.assertEqual(moving is not None, now < ptzmotor.LONGEST_MOVE - 0.01, now)
             now += 0.1
         pressure.press(ptzmotor.LEFT, now + 1)
-        self.assertEqual(pressure.wanted(now + 1.1), ptzmotor.LEFT)
+        self.assertEqual(pressure.next_command(now + 1.1), ptzmotor.LEFT)
+
+    def moves(self, presses, step=0.3, command=ptzmotor.LEFT):
+        """Spielt Tastendrücke (Sekunden) durch, Rückgabe: Dauer je Bewegung."""
+        pressure = ptzmotor.Pressure(step, step)
+        presses, spans, begun = list(presses), [], None
+        for tick in range(6000):
+            now = tick / 1000.0
+            while presses and presses[0] <= now:
+                pressure.press(command, presses.pop(0))
+            moving = pressure.next_command(now) is not None
+            if moving and begun is None:
+                begun = now
+            elif not moving and begun is not None:
+                spans.append(round(now - begun, 2))
+                begun = None
+        return spans
+
+    def test_steps_keep_their_size_when_tapping_fast(self):
+        for step in (0.05, 0.1, 0.2):
+            self.assertEqual(self.moves([0, 0.35, 0.7, 1.1], step), [step] * 4)
+        self.assertEqual(self.moves([0], 1.5), [1.5])
+        # Tippen während der Bewegung verlängert sie, statt sie abzukürzen
+        self.assertEqual(self.moves([0, 0.5], 1.0), [1.5])
+
+    def test_holding_does_not_depend_on_the_step(self):
+        held = [0, 0.5] + [0.5 + 0.05 * count for count in range(1, 31)]   # bis 2,0 s
+        self.assertEqual(self.moves(held, 0.1), [0.1, 1.9])
+        self.assertEqual(self.moves(held, 1.0), [2.4])
+
+    def test_step_sizes_reach_the_camera(self):
+        server = FakeFrigate()
+        motor = self.motor(server)
+        for move, zoom in ((0.1, 0.6), (0.7, 0.05)):
+            motor.set_steps(move, zoom)
+            for command, step in ((ptzmotor.LEFT, move), (ptzmotor.ZOOM_IN, zoom)):
+                del server.ptz_log[:]
+                motor.press(command)
+                time.sleep(step + 0.3)
+                self.assertEqual(self.commands(server), [command, 'STOP'])
+                self.assertAlmostEqual(server.ptz_log[1][0] - server.ptz_log[0][0],
+                                       step, delta=0.04)
+
+    def test_old_key_presses_are_dropped(self):
+        pressure = ptzmotor.Pressure()
+        pressure.press(ptzmotor.LEFT, 10)
+        self.assertIsNone(pressure.next_command(12))
+        pressure.press(ptzmotor.LEFT, 12.1)
+        self.assertEqual(pressure.next_command(12.2), ptzmotor.LEFT)
 
 
 class WebSocketTest(unittest.TestCase):

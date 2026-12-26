@@ -247,6 +247,14 @@ msgctxt "#30184"
 msgid "Control PTZ cameras"
 msgstr "Drehbare Kameras steuern"
 
+msgctxt "#30185"
+msgid "Step size when moving"
+msgstr "Schrittweite beim Schwenken"
+
+msgctxt "#30186"
+msgid "Step size when zooming"
+msgstr "Schrittweite beim Zoomen"
+
 msgctxt "#30190"
 msgid "Assign button …"
 msgstr "Taste festlegen …"
@@ -450,6 +458,14 @@ msgstr "Zeigt nach dem Einblenden kurz, welche Tasten gelten."
 msgctxt "#30284"
 msgid "In the live view, the arrows pan and tilt, rewind and fast-forward zoom, and OK opens the saved positions. Only appears for cameras set up with ONVIF in Frigate."
 msgstr "Im Livebild schwenken die Pfeile, die Spultasten zoomen und OK öffnet die gespeicherten Positionen. Erscheint nur bei Kameras, die in Frigate mit ONVIF eingerichtet sind."
+
+msgctxt "#30285"
+msgid "How long the camera moves on a short key press. Smaller means more precise. Holding the key keeps it moving regardless. Can also be changed in the live view with OK."
+msgstr "So lange dreht sich die Kamera bei einem kurzen Tastendruck. Kleiner heißt genauer. Beim Halten der Taste dreht sie unabhängig davon weiter. Lässt sich auch im Livebild mit OK ändern."
+
+msgctxt "#30286"
+msgid "How long the camera zooms on a short key press or one notch of the mouse wheel. Can also be changed in the live view with OK."
+msgstr "So lange zoomt die Kamera bei einem kurzen Tastendruck oder einer Raste am Mausrad. Lässt sich auch im Livebild mit OK ändern."
 
 msgctxt "#30290"
 msgid "An extra button that always works: it opens the live view while a tile is visible, otherwise a camera selection. Press it again to return to your video."
@@ -682,6 +698,14 @@ msgstr "Livebild beenden"
 msgctxt "#30487"
 msgid "No connection to the camera control"
 msgstr "Keine Verbindung zur Kamerasteuerung"
+
+msgctxt "#30488"
+msgid "Step when moving: {} ms"
+msgstr "Schritt beim Schwenken: {} ms"
+
+msgctxt "#30489"
+msgid "Step when zooming: {} ms"
+msgstr "Schritt beim Zoomen: {} ms"
 
 msgctxt "#30500"
 msgid "Person"
