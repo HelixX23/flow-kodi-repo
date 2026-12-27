@@ -50,7 +50,7 @@
             </assets>
         </extension>
     </addon>
-    <addon id="script.service.frigate.overlay" name="Frigate Events Overlay" version="1.7.0" provider-name="HelixX23">
+    <addon id="script.service.frigate.overlay" name="Frigate Events Overlay" version="1.8.0" provider-name="HelixX23">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
         </requires>
@@ -71,7 +71,12 @@
             <platform>all</platform>
             <license>MIT</license>
             <source>https://github.com/HelixX23/flow-kodi-repo</source>
-            <news>v1.7.0
+            <news>v1.8.0
+- Livebild zeigt in einer Ecke, wie viele Bilder pro Sekunde ankommen, und warnt, wenn das Bild stehen bleibt. Einstellbar unter Livebild
+- Bricht der Livestream ab, sagt das Addon Bescheid
+- Behoben: Nach einem abgebrochenen Livestream begann der Film von vorn, jetzt geht er an derselben Stelle weiter
+
+v1.7.0
 - Neue Startseite unter Video-Add-ons führt zu allen Funktionen, Livebilder zeigt zu jeder Kamera das aktuelle Bild
 - Durchgehende Aufnahmen nach Tag und Uhrzeit ansehen, auch zwischen den Ereignissen
 - Ereignisse als gesehen markieren, auf Wunsch nur neue anzeigen. Abgespielte gelten in Frigate als gesehen, abschaltbar unter Aufnahmen
