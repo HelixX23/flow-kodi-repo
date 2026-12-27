@@ -25,6 +25,31 @@
             </assets>
         </extension>
     </addon>
+    <addon id="script.homeassistant.scene" name="Home Assistant Szenen" version="1.0.0" provider-name="HelixX23">
+        <requires>
+            <import addon="xbmc.python" version="3.0.0" />
+        </requires>
+        <extension point="xbmc.python.script" library="default.py">
+            <provides>executable</provides>
+        </extension>
+        <extension point="xbmc.service" library="service.py" />
+        <extension point="xbmc.addon.metadata">
+            <summary lang="de_DE">Schaltet Lichtszenen aus Home Assistant mit der Fernbedienung</summary>
+            <summary lang="en_GB">Activates your Home Assistant light scenes with the remote</summary>
+            <description lang="de_DE">Ein langer Druck auf eine Taste der Fernbedienung aktiviert deine Kino-Szene in Home Assistant, auch mitten im Film. Auf Wunsch bringt dieselbe Taste danach das normale Licht zurück, oder es kommt nach dem Film von selbst, auch mit sehr langem Übergang. Ab Werk schaltet das Addon nichts von allein. Szenen und Taste wählst du aus einer Liste.</description>
+            <description lang="en_GB">A long press on your remote activates your cinema scene in Home Assistant, even while a movie is playing. If you like, the same key then brings back your normal light, or it returns by itself after the movie, even with a very long transition. By default the add-on never switches anything on its own. Pick the scenes and the key from a list.</description>
+            <disclaimer lang="de_DE">Inoffizielle Erweiterung, nicht mit dem Home-Assistant-Projekt verbunden.</disclaimer>
+            <disclaimer lang="en_GB">Unofficial add-on, not affiliated with the Home Assistant project.</disclaimer>
+            <platform>all</platform>
+            <license>MIT</license>
+            <source>https://github.com/HelixX23/flow-kodi-repo</source>
+            <news>v1.0.0
+- Erste Version</news>
+            <assets>
+                <icon>resources/icon.png</icon>
+            </assets>
+        </extension>
+    </addon>
     <addon id="script.service.frigate.overlay" name="Frigate Events Overlay" version="1.6.0" provider-name="HelixX23">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
