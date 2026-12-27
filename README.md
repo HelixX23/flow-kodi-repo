@@ -5,6 +5,7 @@ Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix).
 | Addon | Zweck |
 | --- | --- |
 | **Frigate Events Overlay** | Blendet Überwachungskameras ein, sobald [Frigate](https://frigate.video) etwas erkennt |
+| **Home Assistant Szenen** | Aktiviert eine Kino-Szene in [Home Assistant](https://www.home-assistant.io) mit einem langen Tastendruck |
 
 ## In Kodi installieren
 
@@ -160,6 +161,55 @@ data:
 
 `message: hide` schließt die Einblendung, `message: live` mit `camera` öffnet das Livebild und schließt es beim zweiten Aufruf wieder.
 
+## Home Assistant Szenen
+
+Ein langer Druck auf **Play/Pause** aktiviert deine Kino-Szene, auch mitten im Film. Ein kurzer Druck hält den Film wie gewohnt an. Von allein schaltet das Addon ab Werk nichts, und in Home Assistant brauchst du keine Automation.
+
+### Einrichten
+
+1. Das Addon im Repository unter **Programm-Addons** installieren und seine Einstellungen öffnen.
+2. **Verbindung → Adresse** eintragen, zum Beispiel `192.168.1.10`. Ohne Port gilt `8123`.
+3. **Anmelden …** wählen und Benutzername und Passwort aus Home Assistant eingeben. Das Addon legt damit einen Zugangstoken an und speichert nur ihn, nicht das Passwort. Ein von Hand erstellter Token lässt sich ebenso eintragen.
+4. **Kino → Kino-Szene wählen …** zeigt alle Szenen zur Auswahl.
+
+Kodi speichert den Token unverschlüsselt. Lege dafür am besten in Home Assistant einen eigenen Benutzer ohne Administratorrechte an. Ein Token lässt sich dort im Profil dieses Benutzers unter **Sicherheit** jederzeit widerrufen.
+
+### Taste ändern
+
+Unter **Fernbedienung → Taste wählen …**:
+
+| Taste | Gilt | Bisherige Aufgabe des langen Drucks |
+| --- | --- | --- |
+| Play/Pause lang (Vorgabe) | überall | Informationen zum gewählten Eintrag |
+| Menütaste lang | überall | Wiedergabemenü |
+| OK lang | nur im Film | Pause |
+| Andere Taste | überall | wird angelernt |
+
+- Reagiert Play/Pause auf deinem Gerät im Film nicht auf langes Drücken, nimm die Menütaste oder OK. Android leitet Play/Pause während der Wiedergabe auf einem Umweg an Kodi weiter, die beiden anderen Tasten kommen direkt an.
+- Mit den Tasten der Kamerakachel von Frigate Events Overlay gibt es keine Überschneidung, denn die reagiert nur auf kurzes Drücken.
+- Ist die Taste schon in einer anderen Belegungsdatei vergeben, fragt das Addon nach.
+- Vor dem Deinstallieren bitte **Keine Taste** wählen, sonst bleibt sie belegt.
+- Auch das Addon selbst schaltet die Szene, wenn du es öffnest. Es lässt sich daher als Favorit ablegen.
+
+### Normales Licht danach
+
+Ab Werk ausgeschaltet. Wähle unter **Normales Licht** eine zweite Szene und dann, wann sie kommen soll:
+
+- **Mit derselben Taste:** Der nächste lange Druck bringt das normale Licht zurück.
+- **Mit derselben Taste und nach dem Film:** Es kommt zusätzlich etwa 15 Sekunden nach dem Ende von selbst. Das gilt nur, wenn die Kino-Szene in den letzten 6 Stunden aktiviert wurde und danach nicht schon das normale Licht.
+
+Der **Übergang** ist bis 30 Minuten einstellbar, vorgegeben sind 2 Minuten. Er wirkt nur bei Lampen, die Übergänge beherrschen, zum Beispiel von Philips Hue. Hue-Szenen vom Typ „Tageslichtszene“ übernehmen ihn nicht.
+
+### Befehle für Tasten und Skins
+
+```
+RunScript(script.homeassistant.scene)
+RunScript(script.homeassistant.scene,cinema)
+RunScript(script.homeassistant.scene,normal)
+```
+
+Ohne Zusatz entscheidet das Addon wie bei der Taste.
+
 ## Eine neue Version veröffentlichen
 
 1. Dateien unter `addons/<addon-id>/` ändern.
@@ -181,4 +231,4 @@ python3 tools/build_repo.py
 
 ## Lizenz
 
-MIT. Inoffizielle Erweiterung, nicht mit dem Frigate-Projekt verbunden.
+MIT. Inoffizielle Erweiterungen, weder mit dem Frigate- noch mit dem Home-Assistant-Projekt verbunden.
