@@ -295,6 +295,14 @@ msgctxt "#30197"
 msgid "Password"
 msgstr ""
 
+msgctxt "#30198"
+msgid "Show stream state"
+msgstr ""
+
+msgctxt "#30199"
+msgid "Corner of the stream state"
+msgstr ""
+
 msgctxt "#30200"
 msgid "Frigate address and login."
 msgstr ""
@@ -505,6 +513,14 @@ msgstr ""
 
 msgctxt "#30297"
 msgid "Kodi stores the password unencrypted in the add-on data."
+msgstr ""
+
+msgctxt "#30298"
+msgid "Shows in the live view how many frames per second arrive. If the picture freezes, it says for how long."
+msgstr ""
+
+msgctxt "#30299"
+msgid "If tiles of other cameras appear in this corner, the display moves to the other side."
 msgstr ""
 
 msgctxt "#30320"
@@ -745,6 +761,10 @@ msgstr ""
 
 msgctxt "#30444"
 msgid "The live stream requires different credentials."
+msgstr ""
+
+msgctxt "#30445"
+msgid "The live stream was interrupted."
 msgstr ""
 
 msgctxt "#30450"
@@ -1457,4 +1477,36 @@ msgstr ""
 
 msgctxt "#30781"
 msgid "{} hours"
+msgstr ""
+
+msgctxt "#30790"
+msgid "{} FPS"
+msgstr ""
+
+msgctxt "#30791"
+msgid "Live"
+msgstr ""
+
+msgctxt "#30792"
+msgid "No new picture for {} s"
+msgstr ""
+
+msgctxt "#30793"
+msgid "Paused"
+msgstr ""
+
+msgctxt "#30794"
+msgid "Stuttering"
+msgstr ""
+
+msgctxt "#30795"
+msgid "Frame rate and warning"
+msgstr ""
+
+msgctxt "#30796"
+msgid "Only warn when the picture freezes"
+msgstr ""
+
+msgctxt "#30797"
+msgid "Off"
 msgstr ""

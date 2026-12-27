@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / 'tests'))
 from fake_frigate import PLAIN_JPEG, FakeFrigate, frame  # noqa: E402
 from resources.lib import client as frigate  # noqa: E402
 from resources.lib import (archive, keymaps, layout, ptzmotor, rules,  # noqa: E402
-                           status, switches, timeline)
+                           status, streamwatch, switches, timeline)
 from resources.lib.push import PushChannel  # noqa: E402
 from resources.lib.tracker import EventFilter, EventTracker, parse_segment  # noqa: E402
 from resources.lib.websocket import WebSocket, WebSocketClosed  # noqa: E402
@@ -658,6 +658,90 @@ class ExportTest(unittest.TestCase):
         client = frigate.FrigateClient('http://nvr:5000')
         self.assertEqual(client.media_address('/exports/a.mp4'),
                          'http://nvr:5000/exports/a.mp4')
+
+
+class StreamWatchTest(unittest.TestCase):
+    """Kommen im Livebild noch Bilder an?"""
+
+    def play(self, seconds, fps=15.0, step=0.23, watch=None, start=0.0, position=0.0,
+             look=0.1):
+        """Kodi rückt die Abspielzeit alle step Sekunden vor, gefragt wird alle look."""
+        watch = watch or streamwatch.StreamWatch()
+        for number in range(int(seconds / look) + 1):
+            now = number * look
+            watch.note(start + now, position + int(now / step + 1e-6) * step, fps)
+        return watch
+
+    def test_running_stream_shows_its_frame_rate(self):
+        for fps in (5.0, 15.0, 25.0, 30.0):
+            watch = self.play(8, fps)
+            self.assertEqual((streamwatch.RUNNING, fps), watch.state(8.0, fps))
+
+    def test_nothing_is_claimed_before_the_first_picture(self):
+        watch = self.play(1, step=100)
+        self.assertEqual((streamwatch.WAITING, 0), watch.state(1.0, 15.0))
+
+    def test_frozen_stream_is_noticed_although_kodi_keeps_the_rate(self):
+        watch = self.play(8)
+        for number in range(1, 60):
+            watch.note(8 + number / 10, 7.82, 15.0)
+        state, rate = watch.state(9.8, 15.0)
+        self.assertLess(rate, 11)
+        self.assertEqual((streamwatch.SILENT, 0), watch.state(13.9, 15.0))
+        self.assertAlmostEqual(5.9, watch.silence(13.9), delta=0.3)
+
+    def test_stream_that_never_starts_is_noticed(self):
+        watch = self.play(4, step=100)
+        self.assertEqual(streamwatch.SILENT, watch.state(4.0, 0)[0])
+
+    def test_recovers_after_a_freeze_even_if_time_jumps(self):
+        watch = self.play(8)
+        watch.note(20.0, 19.9, 15.0)
+        watch.note(20.1, 20.0, 15.0)
+        self.assertEqual(streamwatch.STUTTERING, watch.state(20.1, 15.0)[0])
+        self.play(4, watch=watch, start=20.1, position=20.0)
+        self.assertEqual((streamwatch.RUNNING, 15), watch.state(24.1, 15.0))
+
+    def test_clock_correction_without_a_picture_does_not_count(self):
+        # So gemessen: 20 Sekunden nach dem Stillstand springt die Uhr einmal
+        watch = self.play(8)
+        watch.note(28.0, 27.9, 15.0)
+        self.assertEqual((streamwatch.SILENT, 0), watch.state(28.0, 15.0))
+        watch.note(35.0, 27.9, 15.0)
+        self.assertAlmostEqual(27.0, watch.silence(35.0), delta=0.3)
+
+    def test_stutter_lowers_the_rate(self):
+        # je 1,5 Sekunden Stillstand, dann zwei kurze Schübe
+        watch, now, position = streamwatch.StreamWatch(), 0.0, 0.0
+        for _ in range(6):
+            for gap in (1.5, 0.2, 0.2):
+                now, position = now + gap, position + 0.6
+                watch.note(now, position, 15.0)
+        state, rate = watch.state(now, 15.0)
+        self.assertEqual(streamwatch.STUTTERING, state)
+        self.assertTrue(4 <= rate <= 9, rate)
+
+    def test_very_slow_stream_is_not_frozen(self):
+        # Birdseye schickt ohne Bewegung zum Beispiel nur ein Bild pro Sekunde
+        watch = self.play(12, fps=1.0, step=1.0)
+        self.assertEqual((streamwatch.RUNNING, 1), watch.state(12.0, 1.0))
+        self.assertEqual(streamwatch.RUNNING, watch.state(12.9, 1.0)[0])
+
+    def test_unknown_rate_still_tells_running_from_frozen(self):
+        watch = self.play(8, fps=0.0)
+        self.assertEqual((streamwatch.RUNNING, 0), watch.state(8.0, 0.0))
+        self.assertEqual((streamwatch.SILENT, 0), watch.state(12.0, 0.0))
+
+    def test_pause_starts_over(self):
+        watch = self.play(8)
+        watch.reset()
+        watch.note(60.0, 7.8, 15.0)
+        self.assertEqual(streamwatch.WAITING, watch.state(60.0, 15.0)[0])
+
+    def test_kodis_frame_rate_text(self):
+        for text, fps in (('15.000', 15), ('12,500', 12.5), ('', 0), ('0.000', 0),
+                          ('90000.000', 0), ('-1', 0), ('nan', 0)):
+            self.assertEqual(fps, streamwatch.read_fps(text), text)
 
 
 class TimelineTest(unittest.TestCase):

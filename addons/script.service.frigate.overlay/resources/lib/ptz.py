@@ -16,8 +16,11 @@ import xbmcgui
 
 from . import kodi, screen
 from .client import BIRDSEYE, pretty
+from .layout import BOTTOM_SIDE, RIGHT_SIDE
 from .ptzmotor import (DOWN, LEFT, NOTHING, RIGHT, UP, ZOOM_IN, ZOOM_OUT, Abilities,
                        Inquiry, PtzMotor)
+from .streamwatch import (RUNNING, SILENT, STUTTERING, WAITING, StreamWatch,
+                          read_fps)
 
 HINT_SECONDS = 7
 STEPS = (50, 100, 150, 200, 300, 400, 500, 700, 1000, 1500)     # Auswahl im Menü, in ms
@@ -37,6 +40,8 @@ ZOOMS = dict([(action, ZOOM_IN) for action in ACTION_ZOOM_IN]
              + [(action, ZOOM_OUT) for action in ACTION_ZOOM_OUT])
 
 ALIGN_CENTER = 2 | 4
+COLOR_BAR = '0xD9141A20'
+STATE_COLORS = {RUNNING: 'FF43A047', STUTTERING: 'FFFFA000', SILENT: 'FFE53935'}
 
 # jeweils Schwenken, Zoomen
 STEP_TEXTS = (30488, 30489)
@@ -101,20 +106,45 @@ class _Window(xbmcgui.WindowDialog):
 
     remote = None
 
-    def build(self):
+    def build(self, corner):
+        """corner: Ecke, in der steht, ob noch Bilder ankommen."""
         width, height = self.getWidth(), self.getHeight()
         bar = (round(width * 0.18), round(height * 0.90),
                round(width * 0.64), round(height * 0.054))
         self._bar = xbmcgui.ControlImage(
-            *bar, filename=kodi.media('white.png'), colorDiffuse='0xD9141A20')
+            *bar, filename=kodi.media('white.png'), colorDiffuse=COLOR_BAR)
         self._label = xbmcgui.ControlLabel(
             *bar, label='', font='font13', textColor='0xFFFFFFFF', alignment=ALIGN_CENTER)
         # Ohne fokussiertes Element verschweigt Kodi dem Fenster die Maus
         surface = xbmcgui.ControlButton(
             0, 0, width, height, label='', font='', focusTexture='', noFocusTexture='')
-        self.addControls([surface, self._bar, self._label])
+        # Zwei Breiten, weil Kodi die Länge eines Textes nicht verrät
+        self._states = [self._state_box(corner, width, height, share)
+                        for share in (0.10, 0.30)]
+        self.addControls([surface, self._bar, self._label]
+                         + [control for box in self._states for control in box])
         self.setFocus(surface)
         self.show_hint('')
+        self.show_state('')
+
+    @staticmethod
+    def _state_box(corner, width, height, share):
+        wide, high = round(width * share), round(height * 0.054)
+        margin = round(height * 0.03)
+        box = (width - margin - wide if corner in RIGHT_SIDE else margin,
+               height - margin - high if corner in BOTTOM_SIDE else margin, wide, high)
+        return (xbmcgui.ControlImage(
+                    *box, filename=kodi.media('white.png'), colorDiffuse=COLOR_BAR),
+                xbmcgui.ControlLabel(*box, label='', font='font13',
+                                     textColor='0xFFFFFFFF', alignment=ALIGN_CENTER))
+
+    def show_state(self, text, wide=False):
+        for number, (back, label) in enumerate(self._states):
+            active = bool(text) and number == int(wide)
+            back.setVisible(active)
+            label.setVisible(active)
+            if active:
+                label.setLabel(text)
 
     def show_hint(self, text):
         self._bar.setVisible(bool(text))
@@ -140,13 +170,18 @@ class _Remote:
         self._motor = PtzMotor(settings.client(), self._camera, kodi.log, *self._steps)
         self._zoom_with_arrows = self._abilities.zoom and not self._abilities.move
         self._hint_until = 0
+        self._state_wanted = settings.stream_state
+        self._state_corner = settings.stream_state_corner
+        self._watch = StreamWatch()
+        self._player = xbmc.Player()
+        self._state_shown = ('', False)
         self._menu_wanted = False
         self._hovering = False
         self._window = _Window()
 
     def run(self):
         monitor = xbmc.Monitor()
-        self._window.build()
+        self._window.build(self._state_corner)
         self._window.remote = self
         if not screen.open_window(self._window, monitor):
             return
@@ -154,7 +189,7 @@ class _Remote:
             self._motor.start()
         if self._hints:
             self._explain()
-        next_check, gone = 0, False
+        next_check, next_look, gone = 0, 0, False
         try:
             while not monitor.waitForAbort(0.04):
                 if not screen.is_open(self._window):
@@ -165,6 +200,9 @@ class _Remote:
                     next_check = now + 0.2
                     if not self._needed():
                         break
+                if now >= next_look:
+                    next_look = now + 0.1
+                    self._show_state(now)
                 if self._hint_until and now > self._hint_until:
                     self._hint_until = 0
                     self._window.show_hint('')
@@ -183,6 +221,38 @@ class _Remote:
     def _needed(self):
         return (screen.ask(screen.PTZ).get('serial') == self._serial
                 and xbmc.getCondVisibility(STILL_NEEDED))
+
+    # -- Kommen noch Bilder an? --------------------------------------------------
+
+    def _show_state(self, now):
+        if self._state_wanted == kodi.STREAM_OFF:
+            return
+        try:
+            position = self._player.getTime()
+        except RuntimeError:
+            return      # gerade beendet
+        shown = self._describe(now, position)
+        if shown != self._state_shown:
+            self._state_shown = shown
+            self._window.show_state(*shown)
+
+    def _describe(self, now, position):
+        """(Text, ob er die breite Fläche braucht)"""
+        if xbmc.getCondVisibility('Player.Paused'):
+            self._watch.reset()
+            return kodi.text(30793), False
+        fps = read_fps(xbmc.getInfoLabel('Player.Process(videofps)'))
+        self._watch.note(now, position, fps)
+        state, rate = self._watch.state(now, fps)
+        if state == WAITING or (state != SILENT and self._state_wanted == kodi.STREAM_WARN):
+            return '', False
+        if state == SILENT:
+            text = kodi.text(30792).format(int(self._watch.silence(now)))
+        elif fps:
+            text = kodi.text(30790).format(rate)
+        else:
+            text = kodi.text(30791 if state == RUNNING else 30794)
+        return '[COLOR {}]●[/COLOR]  {}'.format(STATE_COLORS[state], text), state == SILENT
 
     def _say(self, text):
         self._window.show_hint(text)
