@@ -1,0 +1,316 @@
+# Kodi Media Center language file
+# Addon Name: Home Assistant Szenen
+# Addon id: script.homeassistant.scene
+# Addon Provider: HelixX23
+msgid ""
+msgstr ""
+"Project-Id-Version: script.homeassistant.scene\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30100"
+msgid "Connection"
+msgstr ""
+
+msgctxt "#30101"
+msgid "Cinema"
+msgstr ""
+
+msgctxt "#30102"
+msgid "Normal light"
+msgstr ""
+
+msgctxt "#30103"
+msgid "Remote"
+msgstr ""
+
+msgctxt "#30110"
+msgid "Home Assistant address"
+msgstr ""
+
+msgctxt "#30111"
+msgid "Sign in …"
+msgstr ""
+
+msgctxt "#30112"
+msgid "Access token"
+msgstr ""
+
+msgctxt "#30113"
+msgid "Verify TLS certificate"
+msgstr ""
+
+msgctxt "#30114"
+msgid "Test connection"
+msgstr ""
+
+msgctxt "#30120"
+msgid "Choose cinema scene …"
+msgstr ""
+
+msgctxt "#30121"
+msgid "Selected scene"
+msgstr ""
+
+msgctxt "#30122"
+msgid "Transition"
+msgstr ""
+
+msgctxt "#30123"
+msgid "Choose scene for normal light …"
+msgstr ""
+
+msgctxt "#30124"
+msgid "Activate normal light"
+msgstr ""
+
+msgctxt "#30130"
+msgid "Choose key …"
+msgstr ""
+
+msgctxt "#30131"
+msgid "Selected key"
+msgstr ""
+
+msgctxt "#30132"
+msgid "Show confirmation"
+msgstr ""
+
+msgctxt "#30210"
+msgid "For example 192.168.1.10. Without a port, 8123 is used."
+msgstr ""
+
+msgctxt "#30211"
+msgid "Signs in once with user name and password and creates an access token. The password is not stored."
+msgstr ""
+
+msgctxt "#30212"
+msgid "Filled in by signing in. You can also paste a long-lived access token from your Home Assistant profile. Kodi stores it unencrypted."
+msgstr ""
+
+msgctxt "#30213"
+msgid "Turn off only for an https address with a self-signed certificate."
+msgstr ""
+
+msgctxt "#30214"
+msgid "Checks address and token and counts your scenes."
+msgstr ""
+
+msgctxt "#30220"
+msgid "Shows all scenes from Home Assistant."
+msgstr ""
+
+msgctxt "#30221"
+msgid "Name of the scene in Home Assistant."
+msgstr ""
+
+msgctxt "#30222"
+msgid "How slowly the lights change. Only works with lights that support transitions."
+msgstr ""
+
+msgctxt "#30224"
+msgid "Never: the key always activates the cinema scene. With the same key: the next press brings the normal light back. After the movie: it also returns by itself about 15 seconds after the end, but only if the cinema scene was activated in the last 6 hours."
+msgstr ""
+
+msgctxt "#30230"
+msgid "Applies immediately, also while a movie is playing."
+msgstr ""
+
+msgctxt "#30231"
+msgid "Choose “No key” before uninstalling the add-on, otherwise the key stays assigned."
+msgstr ""
+
+msgctxt "#30232"
+msgid "Briefly shows which scene was activated. Errors are always shown."
+msgstr ""
+
+msgctxt "#30310"
+msgid "Never"
+msgstr ""
+
+msgctxt "#30311"
+msgid "With the same key"
+msgstr ""
+
+msgctxt "#30312"
+msgid "With the same key and after the movie"
+msgstr ""
+
+msgctxt "#30320"
+msgid "As set in the scene"
+msgstr ""
+
+msgctxt "#30321"
+msgid "5 seconds"
+msgstr ""
+
+msgctxt "#30322"
+msgid "10 seconds"
+msgstr ""
+
+msgctxt "#30323"
+msgid "30 seconds"
+msgstr ""
+
+msgctxt "#30324"
+msgid "1 minute"
+msgstr ""
+
+msgctxt "#30325"
+msgid "2 minutes"
+msgstr ""
+
+msgctxt "#30326"
+msgid "5 minutes"
+msgstr ""
+
+msgctxt "#30327"
+msgid "10 minutes"
+msgstr ""
+
+msgctxt "#30328"
+msgid "20 minutes"
+msgstr ""
+
+msgctxt "#30329"
+msgid "30 minutes"
+msgstr ""
+
+msgctxt "#30330"
+msgid "Hold Play/Pause"
+msgstr ""
+
+msgctxt "#30331"
+msgid "Hold menu key"
+msgstr ""
+
+msgctxt "#30332"
+msgid "Hold OK (only while a movie is playing)"
+msgstr ""
+
+msgctxt "#30333"
+msgid "Other key …"
+msgstr ""
+
+msgctxt "#30334"
+msgid "No key"
+msgstr ""
+
+msgctxt "#30410"
+msgid "“{}” activated"
+msgstr ""
+
+msgctxt "#30414"
+msgid "over {} s"
+msgstr ""
+
+msgctxt "#30415"
+msgid "over {} min"
+msgstr ""
+
+msgctxt "#30420"
+msgid "Please enter the address, sign in and choose your cinema scene first."
+msgstr ""
+
+msgctxt "#30421"
+msgid "Please enter the address of Home Assistant first."
+msgstr ""
+
+msgctxt "#30422"
+msgid "No scene chosen for normal light"
+msgstr ""
+
+msgctxt "#30423"
+msgid "This scene no longer exists in Home Assistant"
+msgstr ""
+
+msgctxt "#30424"
+msgid "The address is not valid. Example: 192.168.1.10"
+msgstr ""
+
+msgctxt "#30425"
+msgid "Please sign in first."
+msgstr ""
+
+msgctxt "#30426"
+msgid "Connecting to Home Assistant …"
+msgstr ""
+
+msgctxt "#30427"
+msgid "Signed in. Now choose your cinema scene."
+msgstr ""
+
+msgctxt "#30428"
+msgid "Connected to Home Assistant {}. Scenes found: {}"
+msgstr ""
+
+msgctxt "#30429"
+msgid "Done. Hold Play/Pause to activate the scene. You can choose another key under “Remote”."
+msgstr ""
+
+msgctxt "#30430"
+msgid "Home Assistant cannot be reached"
+msgstr ""
+
+msgctxt "#30431"
+msgid "Home Assistant rejects the token. Please sign in again."
+msgstr ""
+
+msgctxt "#30432"
+msgid "User name or password is wrong"
+msgstr ""
+
+msgctxt "#30433"
+msgid "Home Assistant refuses access for this user or device"
+msgstr ""
+
+msgctxt "#30434"
+msgid "The certificate is not trusted. Turn off “Verify TLS certificate” if it is your own."
+msgstr ""
+
+msgctxt "#30435"
+msgid "Unexpected answer. Is this the address of Home Assistant?"
+msgstr ""
+
+msgctxt "#30436"
+msgid "Home Assistant has no scenes this user can see."
+msgstr ""
+
+msgctxt "#30440"
+msgid "Home Assistant user name"
+msgstr ""
+
+msgctxt "#30441"
+msgid "Password"
+msgstr ""
+
+msgctxt "#30442"
+msgid "Two-factor code"
+msgstr ""
+
+msgctxt "#30450"
+msgid "Press the key now, short or long"
+msgstr ""
+
+msgctxt "#30451"
+msgid "Back cancels"
+msgstr ""
+
+msgctxt "#30452"
+msgid "No key detected"
+msgstr ""
+
+msgctxt "#30453"
+msgid "This key is already used in “{}”. Use it for the scene instead?"
+msgstr ""
+
+msgctxt "#30454"
+msgid "The key could not be saved."
+msgstr ""
+
+msgctxt "#30455"
+msgid "Kodi needs this key itself. Please choose another one."
+msgstr ""
