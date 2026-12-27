@@ -332,8 +332,8 @@ msgid "For example 192.168.1.10:5000 (no login) or https://192.168.1.10:8971 (wi
 msgstr "Zum Beispiel 192.168.1.10:5000 (ohne Anmeldung) oder https://192.168.1.10:8971 (mit Anmeldung). Ohne Port wird 5000 verwendet."
 
 msgctxt "#30211"
-msgid "Only needed for port 8971. A Frigate user with the \"viewer\" role is sufficient."
-msgstr "Nur für Port 8971 nötig. Ein Frigate-Benutzer mit der Rolle „viewer“ genügt."
+msgid "Only needed for port 8971. A Frigate user with the \"viewer\" role is sufficient, only switching cameras needs \"admin\"."
+msgstr "Nur für Port 8971 nötig. Ein Frigate-Benutzer mit der Rolle „viewer“ genügt, nur zum Schalten der Kameras ist „admin“ nötig."
 
 msgctxt "#30212"
 msgid "Kodi stores the password unencrypted in the add-on data, so it is best to use a separate Frigate user just for Kodi."
@@ -1170,6 +1170,14 @@ msgstr "Der Platz des Knopfs ist gespeichert."
 msgctxt "#30672"
 msgid "The button is back to its defaults."
 msgstr "Der Knopf ist wieder wie am Anfang."
+
+msgctxt "#30659"
+msgid "Mark as reviewed in Frigate"
+msgstr "In Frigate als gesehen markieren"
+
+msgctxt "#30660"
+msgid "Mark as new in Frigate"
+msgstr "In Frigate wieder als neu markieren"
 
 msgctxt "#30681"
 msgid "Recording is not switched on for any camera in Frigate."

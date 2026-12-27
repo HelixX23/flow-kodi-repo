@@ -325,7 +325,7 @@ class _View:
         parts = archive.parts(entry.segment, now)
         return [(kodi.text(number), 'RunPlugin({})'.format(self._address(**query)))
                 for number, query in (
-                    (30712 if entry.seen else 30711,
+                    (30660 if entry.seen else 30659,
                      {'seen': entry.segment.id, 'to': '0' if entry.seen else '1'}),
                     (30720, {'secure': entry.segment.camera, 'start': parts[0][0],
                              'end': parts[-1][1], 'title': title}))]

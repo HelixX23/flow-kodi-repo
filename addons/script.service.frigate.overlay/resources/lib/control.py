@@ -14,7 +14,7 @@ FEATURE_TEXTS = {
 # Was das Ausschalten bedeutet, steht in der Rückfrage
 WARNINGS = {'enabled': 30750, 'detect': 30751, 'recordings': 30752}
 
-COLOR_GOOD, COLOR_BAD, COLOR_SOFT = 'FF43A047', 'FFE53935', 'FFB0BEC5'
+COLOR_GOOD, COLOR_BAD = 'FF43A047', 'FFE53935'
 ALMOST_FULL = 95        # Prozent
 
 
@@ -93,7 +93,7 @@ class _Switches:
         self._profile = profile
 
     def run(self):
-        chosen = 0
+        chosen = -1     # erst nach einer Änderung etwas vormarkieren
         while True:
             entries, tasks = [], []
             if self._profiles:
@@ -123,12 +123,11 @@ class _Switches:
         return kodi.text(30765).format(', '.join(off)) if off else kodi.text(30764)
 
     def _one_camera(self, camera):
-        chosen = 0
+        chosen = -1
         states, title = self._states[camera], self._cameras[camera]
         while states:
             topics = list(states)
-            entries = ['{}: {}'.format(kodi.text(FEATURE_TEXTS[topic]), _on_off(states[topic]))
-                       for topic in topics]
+            entries = [_state_line(topic, states[topic]) for topic in topics]
             chosen = xbmcgui.Dialog().select(title, entries, preselect=chosen)
             if chosen < 0:
                 return
@@ -140,8 +139,7 @@ class _Switches:
                     self._client, camera, topic, wanted)):
                 states[topic] = wanted
                 # Frigate schaltet die Bewegungserkennung bei Bedarf selbst mit
-                kodi.notify(title, '{}: {}'.format(
-                    kodi.text(FEATURE_TEXTS[topic]), _on_off(wanted)), seconds=3)
+                kodi.notify(title, _state_line(topic, wanted), seconds=3)
 
     @staticmethod
     def _sure(title, topic):
@@ -181,9 +179,11 @@ class _Switches:
         return None
 
 
-def _on_off(active):
-    return '[COLOR {}]{}[/COLOR]'.format(
-        COLOR_GOOD if active else COLOR_BAD, kodi.text(30405 if active else 30406))
+def _state_line(topic, active):
+    # Farbig ist nur der Punkt, farbige Schrift wäre auf der Markierung unlesbar
+    return '{}  {}: {}'.format(
+        _colored(COLOR_GOOD if active else COLOR_BAD, '●'),
+        kodi.text(FEATURE_TEXTS[topic]), kodi.text(30405 if active else 30406))
 
 
 # -- Systemstatus --------------------------------------------------------------
