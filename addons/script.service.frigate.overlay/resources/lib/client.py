@@ -33,7 +33,7 @@ from .websocket import HandshakeRefused, WebSocket
 DEFAULT_PORT = 5000
 AUTH_PORT = 8971
 MAX_BODY = 16 * 1024 * 1024
-USER_AGENT = 'Kodi-Frigate-Events-Overlay'
+USER_AGENT = 'Kodi-Frigate-Overlay'
 
 # So heißt die Gesamtansicht bei Frigate, als Bild und als Livestream
 BIRDSEYE = 'birdseye'

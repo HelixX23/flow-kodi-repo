@@ -1,5 +1,5 @@
 # Kodi Media Center language file
-# Addon Name: Frigate Events Overlay
+# Addon Name: Frigate Overlay
 # Addon id: script.service.frigate.overlay
 # Addon Provider: HelixX23
 msgid ""

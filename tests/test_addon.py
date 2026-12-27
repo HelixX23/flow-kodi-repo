@@ -1346,7 +1346,7 @@ class BuildTest(unittest.TestCase):
         self.assertIn('Versionsnummer erhöhen', refused.stderr)
         manifest = self.addon / 'addon.xml'
         text = manifest.read_text(encoding='utf-8')
-        version = text.split('name="Frigate Events Overlay" version="')[1].split('"')[0]
+        version = text.split('name="Frigate Overlay" version="')[1].split('"')[0]
         manifest.write_text(text.replace(
             'version="{}"'.format(version), 'version="99.0.0"', 1), encoding='utf-8')
         self.assertEqual(self.build().returncode, 0)

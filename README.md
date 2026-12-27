@@ -4,7 +4,7 @@ Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix).
 
 | Addon | Zweck |
 | --- | --- |
-| **Frigate Events Overlay** | Blendet Überwachungskameras ein, sobald [Frigate](https://frigate.video) etwas erkennt |
+| **Frigate Overlay** | Blendet Überwachungskameras ein, sobald [Frigate](https://frigate.video) etwas erkennt |
 | **Home Assistant Szenen** | Aktiviert eine Kino-Szene in [Home Assistant](https://www.home-assistant.io) mit einem langen Tastendruck |
 
 ## In Kodi installieren
@@ -12,7 +12,7 @@ Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix).
 1. Die Datei [`repository.helixx23-1.0.1.zip`](https://github.com/HelixX23/flow-kodi-repo/raw/main/repository.helixx23-1.0.1.zip) herunterladen und auf das Kodi-Gerät kopieren.
 2. In Kodi unter **Einstellungen → System → Addons** die Option **Unbekannte Quellen** einschalten.
 3. **Addons → Aus ZIP-Datei installieren** wählen und die ZIP öffnen.
-4. **Addons → Aus Repository installieren → HelixX23 Repository → Programm-Addons → Frigate Events Overlay** installieren.
+4. **Addons → Aus Repository installieren → HelixX23 Repository → Programm-Addons → Frigate Overlay** installieren.
 5. In den Einstellungen des Addons die Frigate-Adresse eintragen und **Verbindung testen** wählen.
 
 Ab dann holt Kodi neue Versionen von selbst.
@@ -21,7 +21,9 @@ Ab dann holt Kodi neue Versionen von selbst.
 
 **Ohne Dateikopieren:** Ist unter *Settings → Pages* die Veröffentlichung aus `main` / `(root)` eingeschaltet, kannst du in Kodis Dateimanager `https://helixx23.github.io/flow-kodi-repo/` als Quelle hinzufügen und die ZIP von dort installieren.
 
-## Frigate Events Overlay
+## Frigate Overlay
+
+![Ein Film läuft auf dem Fernseher, oben rechts meldet das Addon eine Person an der Haustür](addons/script.service.frigate.overlay/resources/screenshot-01.jpg)
 
 Benötigt Frigate 0.14 oder neuer.
 
@@ -38,8 +40,8 @@ Kodi kann nur ein Video gleichzeitig abspielen. Die Kachel zeigt deshalb Einzelb
 
 Kodi führt das Addon an zwei Stellen, und beide führen zu den Kameras:
 
-- **Videos → Video-Add-ons → Frigate Events Overlay** öffnet die Startseite.
-- **Addons → Programm-Addons → Frigate Events Overlay** öffnet ein kleines Menü. Dort lässt sich zusätzlich eine Kamera als Kachel einblenden, die automatische Einblendung ausschalten und die Verbindung testen. **Aufnahmen, Exporte und mehr …** führt von dort zur Startseite.
+- **Videos → Video-Add-ons → Frigate Overlay** öffnet die Startseite.
+- **Addons → Programm-Addons → Frigate Overlay** öffnet ein kleines Menü. Dort lässt sich zusätzlich eine Kamera als Kachel einblenden, die automatische Einblendung ausschalten und die Verbindung testen. **Aufnahmen, Exporte und mehr …** führt von dort zur Startseite.
 
 | Auf der Startseite | Was es zeigt |
 | --- | --- |
@@ -154,7 +156,7 @@ So öffnest du sie:
 - Mit einer eigenen Taste, anzulernen unter **Einstellungen → Aufnahmen → Taste für die Liste festlegen …**. Dieselbe Taste schließt die Liste wieder.
 - Im Livebild mit OK und **Aufnahmen dieser Kamera**.
 - Mit dem Kamera-Knopf, wenn unter **Knopf öffnet** die Ereignisliste gewählt ist.
-- Unter **Videos → Video-Add-ons → Frigate Events Overlay**. Dort lässt sich unter **Ereignisse nach Kamera und Tag** auch stöbern, allerdings nur mit Standbildern.
+- Unter **Videos → Video-Add-ons → Frigate Overlay**. Dort lässt sich unter **Ereignisse nach Kamera und Tag** auch stöbern, allerdings nur mit Standbildern.
 
 Gut zu wissen:
 
@@ -276,7 +278,7 @@ Unter **Fernbedienung → Taste wählen …**:
 | Andere Taste | überall | wird angelernt |
 
 - Reagiert Play/Pause auf deinem Gerät im Film nicht auf langes Drücken, nimm die Menütaste oder OK. Android leitet Play/Pause während der Wiedergabe auf einem Umweg an Kodi weiter, die beiden anderen Tasten kommen direkt an.
-- Mit den Tasten der Kamerakachel von Frigate Events Overlay gibt es keine Überschneidung, denn die reagiert nur auf kurzes Drücken.
+- Mit den Tasten der Kamerakachel von Frigate Overlay gibt es keine Überschneidung, denn die reagiert nur auf kurzes Drücken.
 - Ist die Taste schon in einer anderen Belegungsdatei vergeben, fragt das Addon nach.
 - Vor dem Deinstallieren bitte **Keine Taste** wählen, sonst bleibt sie belegt.
 - Auch das Addon selbst schaltet die Szene, wenn du es öffnest. Es lässt sich daher als Favorit ablegen.

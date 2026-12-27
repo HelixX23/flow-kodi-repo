@@ -92,7 +92,7 @@ def _merge(*groups):
 
 def _document(sections):
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
-             '<!-- Erstellt von Frigate Events Overlay -->', '<keymap>']
+             '<!-- Erstellt von Frigate Overlay -->', '<keymap>']
     for section, devices in sections.items():
         lines.append('  <{}>'.format(section))
         for device, keys in devices.items():
