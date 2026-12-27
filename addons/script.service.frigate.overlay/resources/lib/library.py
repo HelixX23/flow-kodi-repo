@@ -1,33 +1,47 @@
 # -*- coding: utf-8 -*-
-"""Stöbern unter „Video-Add-ons“: Kamera, Tag, Ereignisse."""
+"""Startseite unter „Video-Add-ons“: Livebilder, Ereignisse und Aufnahmen."""
 import os
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from urllib.parse import parse_qsl, urlencode
 
 import xbmc
 import xbmcgui
 import xbmcplugin
+import xbmcvfs
 
-from . import archive, dates, events, kodi
-from .client import FrigateError, camera_names, pretty
+from . import archive, dates, events, kodi, overview
+from .client import BIRDSEYE, FrigateError, birdseye_shared, camera_names, pretty
 from .tracker import ALERT
 
 MANY = 3000
 # In einem Stück geladen, deshalb höchstens so viel
 LONGEST = 900
 THUMB_SECONDS = 12
+# Bilder aus diesem Ordner zeigt Kodi unmittelbar an. Andere merkt es sich einen
+# Tag lang, die Livebilder wären dann veraltet.
+LIVE_FOLDER = 'special://temp/frigate-overlay/livebilder/'
 
 
 def main(arguments):
     base, handle = arguments[0], int(arguments[1])
     query = dict(parse_qsl(arguments[2][1:], keep_blank_values=True))
     settings = kodi.Settings()
+    view = _View(base, handle, settings)
+    # Die Startseite braucht keine Verbindung, damit die Einstellungen immer
+    # erreichbar sind.
+    if not query:
+        view.start()
+        return
+    if 'settings' in query:
+        view.leave()
+        kodi.open_settings()
+        return
     if not settings.url:
         _fail(handle, kodi.text(30421 if not settings.url_valid else 30420))
         return
-    view = _View(base, handle, settings)
     try:
         if 'play' in query:
             view.play(query)
@@ -36,8 +50,16 @@ def main(arguments):
         elif 'camera' in query:
             view.days(query['camera'])
         elif 'list' in query:
-            xbmcplugin.endOfDirectory(handle, succeeded=False)
+            view.leave()
             events.show()
+        elif 'overview' in query:
+            view.leave()
+            overview.show()
+        elif 'open' in query:
+            view.leave()
+            kodi.tell_service('open', {'camera': query['open']})
+        elif 'live' in query:
+            view.live()
         else:
             view.cameras()
     except FrigateError as error:
@@ -58,7 +80,7 @@ class _View:
         self._base = base
         self._handle = handle
         self._settings = settings
-        self._client = settings.client(timeout=10)
+        self._client = settings.client(timeout=10) if settings.url else None
 
     def _address(self, **query):
         return '{}?{}'.format(self._base, urlencode(query))
@@ -75,17 +97,67 @@ class _View:
         # Nichts zwischenspeichern, es kommen laufend Ereignisse dazu
         xbmcplugin.endOfDirectory(self._handle, cacheToDisc=False)
 
-    def _folder(self, title, note='', folder=True, **query):
+    def _folder(self, title, note='', folder=True, icon='', **query):
         item = xbmcgui.ListItem(title, note)
-        icon = kodi.addon().getAddonInfo('icon')
+        icon = icon or kodi.addon().getAddonInfo('icon')
         item.setArt({'icon': icon, 'thumb': icon})
         xbmcplugin.addDirectoryItem(self._handle, self._address(**query), item, folder)
 
+    def leave(self):
+        """Der Eintrag öffnet etwas anderes als einen Ordner."""
+        xbmcplugin.endOfDirectory(self._handle, succeeded=False)
+
     # -- Ebenen ------------------------------------------------------------------
+
+    def start(self):
+        self._folder(kodi.text(30640), folder=False, overview='1')
+        self._folder(kodi.text(30650), live='1')
+        self._folder(kodi.text(30633), folder=False, list='1')
+        self._folder(kodi.text(30651), browse='1')
+        self._folder(kodi.text(30404), folder=False, icon='DefaultAddonProgram.png',
+                     settings='1')
+        self._finish()
+
+    def live(self):
+        config = self._client.config()
+        names = camera_names(config)
+        if birdseye_shared(config):
+            names[BIRDSEYE] = kodi.text(30643)
+        if not names:
+            kodi.notify(kodi.addon().getAddonInfo('name'), kodi.text(30424))
+        pictures = self._live_pictures(names)
+        for name, title in names.items():
+            self._folder(title, folder=False, icon=pictures[name], open=name)
+        self._finish()
+
+    def _live_pictures(self, cameras):
+        """Lädt von jeder Kamera das aktuelle Bild. Rückgabe: {Kamera: Pfad oder ''}"""
+        folder = xbmcvfs.translatePath(LIVE_FOLDER)
+        os.makedirs(folder, exist_ok=True)
+        archive.sweep(folder, 60)
+        stamp = int(time.time() * 1000)
+        client = self._settings.client()
+
+        def fetch(job):
+            number, camera = job
+            # Kameranamen taugen nicht immer als Dateiname
+            name = '{}-{}.jpg'.format(stamp, number)
+            try:
+                data = client.latest_jpeg(camera)
+                with open(os.path.join(folder, name), 'wb') as handle:
+                    handle.write(data)
+            except (FrigateError, OSError) as error:
+                kodi.log('Bild von {}: {}'.format(camera, error))
+                return ''
+            finally:
+                client.close()
+            return LIVE_FOLDER + name
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            return dict(zip(cameras, pool.map(fetch, enumerate(cameras))))
 
     def cameras(self):
         names = camera_names(self._client.config())
-        self._folder(kodi.text(30633), folder=False, list='1')
         self._folder(kodi.text(30630), camera='')
         for name, title in names.items():
             self._folder(title, camera=name)

@@ -34,6 +34,13 @@ Kodi speichert das Passwort unverschlüsselt. Lege dafür am besten einen eigene
 
 Kodi kann nur ein Video gleichzeitig abspielen. Die Kachel zeigt deshalb Einzelbilder (1 bis 5 pro Sekunde) ohne Ton.
 
+### Das Addon öffnen
+
+Kodi führt das Addon an zwei Stellen, und beide führen zu den Kameras:
+
+- **Videos → Video-Add-ons → Frigate Events Overlay** öffnet die Startseite mit **Kameraübersicht**, **Livebilder**, **Ereignisliste mit bewegter Vorschau**, **Aufnahmen nach Kamera und Tag** und **Einstellungen**. Unter **Livebilder** steht jede Kamera mit ihrem aktuellen Bild, OK öffnet das Livebild.
+- **Addons → Programm-Addons → Frigate Events Overlay** öffnet ein kleines Menü. Dort lässt sich zusätzlich eine Kamera als Kachel einblenden, die automatische Einblendung ausschalten und die Verbindung testen.
+
 ### Bedienung
 
 Solange eine Kachel sichtbar ist, reagiert sie auf das, womit du gerade bedienst. Einzurichten ist dafür nichts, und das Gerät spielt keine Rolle.
@@ -69,7 +76,7 @@ Unter **Einstellungen → Kamera-Knopf** legst du fest:
 | Erreichbar mit | Pfeil nach unten, Pfeil nach oben oder nur mit der Maus |
 | Knopf zurücksetzen | Platz, Größe und Pfeiltaste wie am Anfang |
 
-Die **Kameraübersicht** zeigt alle Kameras mit laufend aktualisierten Bildern, bis zu 12 je Seite. OK öffnet das Livebild. Gibt es keines, erscheint die Kamera als großes Bild, Links und Rechts blättern dann weiter. Du findest die Übersicht auch im Menü des Addons und im Menü des Livebilds.
+Die **Kameraübersicht** zeigt alle Kameras mit laufend aktualisierten Bildern, bis zu 12 je Seite. OK öffnet das Livebild. Gibt es keines, erscheint die Kamera als großes Bild, Links und Rechts blättern dann weiter. Du findest die Übersicht auch im Menü des Addons, unter **Video-Add-ons** und im Menü des Livebilds.
 
 - Andere Oberflächen: In Estuary MOD V2 und Embuary sitzt der Knopf ebenfalls fertig in der Leiste. Bei allen übrigen steht er zunächst darüber, dann bitte einmal platzieren. Kodi merkt sich den Platz je Oberfläche.
 - Belegt eine Oberfläche die Taste Runter in der Leiste selbst, wähle **Pfeil nach oben**.
@@ -119,7 +126,7 @@ So öffnest du sie:
 - Mit einer eigenen Taste, anzulernen unter **Einstellungen → Aufnahmen → Taste für die Liste festlegen …**. Dieselbe Taste schließt die Liste wieder.
 - Im Livebild mit OK und **Aufnahmen dieser Kamera**.
 - Mit dem Kamera-Knopf, wenn unter **Knopf öffnet** die Ereignisliste gewählt ist.
-- Unter **Videos → Video-Add-ons → Frigate Events Overlay**. Dort lässt sich auch nach Kamera und Tag stöbern, allerdings nur mit Standbildern.
+- Unter **Videos → Video-Add-ons → Frigate Events Overlay**. Dort lässt sich unter **Aufnahmen nach Kamera und Tag** auch stöbern, allerdings nur mit Standbildern.
 
 Gut zu wissen:
 

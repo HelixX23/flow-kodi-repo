@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.service.frigate.overlay" name="Frigate Events Overlay" version="1.6.0" provider-name="HelixX23">
+<addon id="script.service.frigate.overlay" name="Frigate Events Overlay" version="1.7.0" provider-name="HelixX23">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
     </requires>
@@ -20,7 +20,11 @@
         <platform>all</platform>
         <license>MIT</license>
         <source>https://github.com/HelixX23/flow-kodi-repo</source>
-        <news>v1.6.0
+        <news>v1.7.0
+- Neue Startseite unter Video-Add-ons: Kameraübersicht, Livebilder, Ereignisliste, Aufnahmen nach Kamera und Tag und Einstellungen
+- Livebilder zeigt zu jeder Kamera das aktuelle Bild, OK öffnet das Livebild
+
+v1.6.0
 - Kamera-Knopf in der Playerleiste: im Film OK, Runter, OK. Verschiebbar, Größe einstellbar, eigener Platz je Oberfläche
 - Neue Kameraübersicht mit laufend aktualisierten Bildern
 - Wählbar, was der Knopf öffnet: Übersicht, eine Kamera, Birdseye oder die Ereignisliste

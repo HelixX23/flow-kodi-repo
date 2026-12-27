@@ -1123,6 +1123,14 @@ msgctxt "#30649"
 msgid "Loading cameras …"
 msgstr "Kameras werden geladen …"
 
+msgctxt "#30650"
+msgid "Live views"
+msgstr "Livebilder"
+
+msgctxt "#30651"
+msgid "Recordings by camera and day"
+msgstr "Aufnahmen nach Kamera und Tag"
+
 msgctxt "#30670"
 msgid "Arrows: move  ·  OK: save  ·  Back: cancel"
 msgstr "Pfeile: verschieben  ·  OK: speichern  ·  Zurück: abbrechen"
