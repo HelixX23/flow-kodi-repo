@@ -100,6 +100,20 @@ Die **Kameraübersicht** zeigt alle Kameras mit laufend aktualisierten Bildern, 
 
 Voraussetzung ist ein Livestream in Frigate: Die Kamera muss unter `go2rtc` eingetragen und Port `8554` vom Kodi-Gerät aus erreichbar sein. Fehlt der Stream, zeigt das Addon stattdessen ein großes Bild und hält den Film nur an. Dieses Verhalten lässt sich unter **Art** auch fest einstellen, zum Beispiel, wenn ein Streaming-Addon seine Videos nicht an derselben Stelle fortsetzen kann.
 
+In einer Ecke steht, ob der Stream wirklich läuft:
+
+| Anzeige | Bedeutung |
+| --- | --- |
+| grün, `15 FPS` | So viele Bilder pro Sekunde kommen an. |
+| gelb, `6 FPS` | Der Stream stockt, meist wegen des Netzes. |
+| rot, `Kein neues Bild seit 8 s` | Das Bild steht. Kommt nichts mehr, bricht Kodi nach etwa 40 Sekunden ab. Das Addon sagt dann Bescheid, und der Film geht weiter. |
+
+- Kodi verrät nur, mit welcher Bildrate der Stream begonnen hat. Das Addon rechnet deshalb aus, wie viel davon gerade wirklich ankommt. Ändert die Kamera ihre Bildrate mittendrin, zum Beispiel nachts, stimmt die Zahl erst nach erneutem Öffnen.
+- Birdseye schickt ohne Bewegung je nach Einstellung in Frigate keine neuen Bilder. Die rote Meldung ist dort also nicht unbedingt ein Fehler.
+- Unter **Livebild → Streamanzeige** lässt sie sich auf Warnungen beschränken oder ausschalten, unter **Ecke der Streamanzeige** verschieben.
+
+**Kein Ton?** Hörst du dieselbe Kamera in der Frigate-Oberfläche, liegt es wahrscheinlich an der Abtastrate. Nicht jedes Gerät gibt 8 oder 16 kHz wieder. Stell den Ton in der Kamera auf 48 oder 32 kHz.
+
 ### Drehbare Kameras
 
 Im Livebild einer drehbaren Kamera steuern die Tasten die Kamera. Bei fest montierten Kameras öffnet OK nur ein kleines Menü mit den Ereignissen und durchgehenden Aufnahmen dieser Kamera.

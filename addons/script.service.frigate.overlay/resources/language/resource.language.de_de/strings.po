@@ -295,6 +295,14 @@ msgctxt "#30197"
 msgid "Password"
 msgstr "Passwort"
 
+msgctxt "#30198"
+msgid "Show stream state"
+msgstr "Streamanzeige"
+
+msgctxt "#30199"
+msgid "Corner of the stream state"
+msgstr "Ecke der Streamanzeige"
+
 msgctxt "#30200"
 msgid "Frigate address and login."
 msgstr "Adresse und Anmeldung bei Frigate."
@@ -506,6 +514,14 @@ msgstr "Nur nötig, wenn der Livestream in go2rtc eigene Zugangsdaten hat."
 msgctxt "#30297"
 msgid "Kodi stores the password unencrypted in the add-on data."
 msgstr "Kodi speichert das Passwort unverschlüsselt in den Addon-Daten."
+
+msgctxt "#30298"
+msgid "Shows in the live view how many frames per second arrive. If the picture freezes, it says for how long."
+msgstr "Zeigt im Livebild, wie viele Bilder pro Sekunde ankommen. Bleibt das Bild stehen, steht dort, seit wann."
+
+msgctxt "#30299"
+msgid "If tiles of other cameras appear in this corner, the display moves to the other side."
+msgstr "Erscheinen in dieser Ecke die Kacheln anderer Kameras, weicht die Anzeige auf die andere Seite aus."
 
 msgctxt "#30320"
 msgid "Open event list"
@@ -746,6 +762,10 @@ msgstr "In Frigate ist für diese Kamera kein Livestream (go2rtc) eingerichtet."
 msgctxt "#30444"
 msgid "The live stream requires different credentials."
 msgstr "Der Livestream verlangt andere Zugangsdaten."
+
+msgctxt "#30445"
+msgid "The live stream was interrupted."
+msgstr "Der Livestream ist abgebrochen."
 
 msgctxt "#30450"
 msgid "Press the button you want to use"
@@ -1458,3 +1478,35 @@ msgstr "{} Tagen"
 msgctxt "#30781"
 msgid "{} hours"
 msgstr "{} Stunden"
+
+msgctxt "#30790"
+msgid "{} FPS"
+msgstr "{} FPS"
+
+msgctxt "#30791"
+msgid "Live"
+msgstr "Live"
+
+msgctxt "#30792"
+msgid "No new picture for {} s"
+msgstr "Kein neues Bild seit {} s"
+
+msgctxt "#30793"
+msgid "Paused"
+msgstr "Pause"
+
+msgctxt "#30794"
+msgid "Stuttering"
+msgstr "Stockt"
+
+msgctxt "#30795"
+msgid "Frame rate and warning"
+msgstr "Bildrate und Warnung"
+
+msgctxt "#30796"
+msgid "Only warn when the picture freezes"
+msgstr "Nur warnen, wenn das Bild stehen bleibt"
+
+msgctxt "#30797"
+msgid "Off"
+msgstr "Aus"

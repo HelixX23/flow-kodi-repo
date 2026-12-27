@@ -10,7 +10,7 @@ import xbmcvfs
 
 from .client import FrigateClient, FrigateError, normalize_url
 from .keymaps import ADDON_ID
-from .layout import TOP_RIGHT
+from .layout import BESIDE, TOP_LEFT, TOP_RIGHT
 from .rules import Look, Rules, read_overrides
 from .tracker import EventFilter
 
@@ -125,6 +125,10 @@ def error_text(error):
     return text(ERROR_TEXTS.get(error.reason, 30436))
 
 
+# Anzeige im Livebild, ob noch Bilder ankommen
+STREAM_ALWAYS, STREAM_WARN, STREAM_OFF = range(3)
+
+
 class Settings:
     """Momentaufnahme der Einstellungen."""
 
@@ -208,6 +212,10 @@ class Settings:
             places = {}
         self.bar_places = places if isinstance(places, dict) else {}
         self.live_as_picture = number('live_mode', 0) == 1
+        self.stream_state = number('stream_state', STREAM_ALWAYS)
+        corner = number('stream_state_corner', TOP_LEFT)
+        # Wo die Kacheln anderer Kameras erscheinen, wäre die Anzeige im Weg
+        self.stream_state_corner = BESIDE[corner] if corner == self.position else corner
         self.live_address = string('live_address')
         self.live_username = string('live_username')
         self.live_password = source.getSetting('live_password')

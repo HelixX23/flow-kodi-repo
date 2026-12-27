@@ -216,13 +216,17 @@ class _Player(xbmc.Player):
         super().__init__()
         self.failed = False
         self.ended = False
+        self.stopped = False
         self.started_at = None
 
     def onPlayBackEnded(self):  # pylint: disable=invalid-name
         self.ended = True
 
+    def onPlayBackStopped(self):  # pylint: disable=invalid-name
+        self.stopped = True
+
     def onAVStarted(self):  # pylint: disable=invalid-name
-        self.ended = False
+        self.ended = self.stopped = False
         self.started_at = time.monotonic()
 
     def onPlayBackError(self):  # pylint: disable=invalid-name
@@ -406,7 +410,7 @@ class LiveView:
             xbmc.executebuiltin('Dialog.Close(videoosd)')
         self._overlay.live_running = True
         self._overlay.hide()
-        self._player.failed = self._player.ended = False
+        self._player.failed = self._player.ended = self._player.stopped = False
         self._player.started_at = None
         item = xbmcgui.ListItem(self._title, path=self._url)
         if mime_type:
@@ -416,28 +420,32 @@ class LiveView:
             item.getVideoInfoTag().setTitle(self._title)
         else:
             item.setInfo('video', {'title': self._title})
-        if self._clip is None:
-            self._player.play(self._url, item, False)
-        else:
-            # Als einziger Eintrag der Wiedergabeliste, sonst spielt Kodi nach
-            # dem Ende von selbst den Film weiter, der noch darin steht.
-            playlist = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
-            playlist.clear()
-            playlist.add(self._url, item)
-            self._player.play(playlist, windowed=False)
+        # Als einziger Eintrag der Wiedergabeliste, sonst startet Kodi nach dem
+        # Ende oder einem Abbruch von selbst den Film, der noch darin steht, und
+        # zwar von vorn.
+        playlist = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
+        playlist.clear()
+        playlist.add(self._url, item)
+        self._player.play(playlist, windowed=False)
         self._silent_since = None
         self._enter(STARTING)
 
     def _tick_playing(self):
         if not self._player.isPlaying():
+            # Ob beendet oder abgebrochen, meldet Kodi manchmal etwas später
+            if self._silent_since is None:
+                self._silent_since = time.monotonic()
+            late = time.monotonic() - self._silent_since > 0.4
             if self._clip is None:
-                self._go_back()
+                if self._player.ended:
+                    kodi.log('Livestream abgebrochen', xbmc.LOGWARNING)
+                    kodi.notify(self._title, kodi.text(30445), True)
+                if self._player.ended or self._player.stopped or late:
+                    self._go_back()
             elif self._player.ended:
                 self._hold(ENDED)
-            elif self._silent_since is None:
-                self._silent_since = time.monotonic()
-            elif time.monotonic() - self._silent_since > 0.4:
-                self._hold(STOPPED)     # sonst käme die Meldung „zu Ende“ noch
+            elif late:
+                self._hold(STOPPED)
             return
         self._silent_since = None
         if not self._is_live_playing():
