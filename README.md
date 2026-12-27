@@ -108,11 +108,12 @@ In einer Ecke steht, ob der Stream wirklich läuft:
 | gelb, `6 FPS` | Der Stream stockt, meist wegen des Netzes. |
 | rot, `Kein neues Bild seit 8 s` | Das Bild steht. Kommt nichts mehr, bricht Kodi nach etwa 40 Sekunden ab. Das Addon sagt dann Bescheid, und der Film geht weiter. |
 
-- Kodi verrät nur, mit welcher Bildrate der Stream begonnen hat. Das Addon rechnet deshalb aus, wie viel davon gerade wirklich ankommt. Ändert die Kamera ihre Bildrate mittendrin, zum Beispiel nachts, stimmt die Zahl erst nach erneutem Öffnen.
+- Das Addon beobachtet dafür das Bild selbst. Gibt dein Gerät es nicht heraus, richtet es sich nach Kodis Abspielzeit. Weil die auch bei laufendem Bild kurz stehen bleiben kann, kommt die rote Meldung dann erst nach 10 statt nach 3 Sekunden.
+- Die Bildrate stammt von Kodi. Ändert die Kamera sie mittendrin, zum Beispiel nachts, stimmt die Zahl erst nach erneutem Öffnen.
 - Birdseye schickt ohne Bewegung je nach Einstellung in Frigate keine neuen Bilder. Die rote Meldung ist dort also nicht unbedingt ein Fehler.
 - Unter **Livebild → Streamanzeige** lässt sie sich auf Warnungen beschränken oder ausschalten, unter **Ecke der Streamanzeige** verschieben.
 
-**Kein Ton?** Hörst du dieselbe Kamera in der Frigate-Oberfläche, liegt es wahrscheinlich an der Abtastrate. Nicht jedes Gerät gibt 8 oder 16 kHz wieder. Stell den Ton in der Kamera auf 48 oder 32 kHz.
+**Kein Ton?** Starte zuerst Kodi neu. Bleibt es still, obwohl du dieselbe Kamera in der Frigate-Oberfläche hörst, kann es an der Abtastrate liegen: Nicht jedes Gerät gibt 8 oder 16 kHz wieder. Stell den Ton in der Kamera dann auf 48 oder 32 kHz.
 
 ### Drehbare Kameras
 

@@ -23,6 +23,8 @@ from .streamwatch import (RUNNING, SILENT, STUTTERING, WAITING, StreamWatch,
                           read_fps)
 
 HINT_SECONDS = 7
+SIGHT_SIZE = (320, 180)     # klein genug für jedes Gerät, groß genug für eine Uhr im Bild
+SIGHT_RENEW = 2             # so viele Sekunden ohne Antwort, dann neu anfordern
 STEPS = (50, 100, 150, 200, 300, 400, 500, 700, 1000, 1500)     # Auswahl im Menü, in ms
 STILL_NEEDED = screen.ENABLED + ' + VideoPlayer.IsFullscreen'
 
@@ -157,6 +159,29 @@ class _Window(xbmcgui.WindowDialog):
             self.remote.act(action.getId(), action.getAmount1(), action.getAmount2())
 
 
+class _Sight:
+    """Sieht nach, ob sich das Bild ändert. Einblendungen zählen dabei nicht mit.
+
+    Manche Geräte geben das Bild nicht heraus. Dann meldet sich hier nie etwas.
+    """
+
+    def __init__(self):
+        self._capture = xbmc.RenderCapture()
+        self._last = None
+        self._answered = None
+
+    def changed(self, now):
+        if self._answered is None or now - self._answered > SIGHT_RENEW:
+            self._capture.capture(*SIGHT_SIZE)
+            self._answered = now
+        image = self._capture.getImage(1)   # ohne Angabe wartet Kodi bis zu 1 Sekunde
+        picture = image[1::4]       # nur Grün, die Deckkraft schwankt auch im Standbild
+        if not picture:
+            return False
+        before, self._last, self._answered = self._last, picture, now
+        return before is not None and picture != before
+
+
 class _Remote:
     """Übersetzt Tasten und Maus in Bewegungen der Kamera."""
 
@@ -173,6 +198,7 @@ class _Remote:
         self._state_wanted = settings.stream_state
         self._state_corner = settings.stream_state_corner
         self._watch = StreamWatch()
+        self._sight = _Sight() if self._state_wanted != kodi.STREAM_OFF else None
         self._player = xbmc.Player()
         self._state_shown = ('', False)
         self._menu_wanted = False
@@ -242,7 +268,8 @@ class _Remote:
             self._watch.reset()
             return kodi.text(30793), False
         fps = read_fps(xbmc.getInfoLabel('Player.Process(videofps)'))
-        self._watch.note(now, position, fps)
+        self._watch.note(now, position, fps, self._sight.changed(now),
+                         xbmc.getCondVisibility('Player.Caching'))
         state, rate = self._watch.state(now, fps)
         if state == WAITING or (state != SILENT and self._state_wanted == kodi.STREAM_WARN):
             return '', False
