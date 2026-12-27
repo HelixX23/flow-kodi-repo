@@ -50,7 +50,7 @@
             </assets>
         </extension>
     </addon>
-    <addon id="script.service.frigate.overlay" name="Frigate Events Overlay" version="1.6.0" provider-name="HelixX23">
+    <addon id="script.service.frigate.overlay" name="Frigate Events Overlay" version="1.7.0" provider-name="HelixX23">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
         </requires>
@@ -64,14 +64,23 @@
         <extension point="xbmc.addon.metadata">
             <summary lang="de_DE">Blendet Überwachungskameras ein, sobald Frigate etwas erkennt</summary>
             <summary lang="en_GB">Shows your security cameras as soon as Frigate detects something</summary>
-            <description lang="de_DE">Meldet Frigate einen Alarm, erscheint das Bild der betroffenen Kamera als Kachel über dem laufenden Film oder dem Menü und verschwindet danach von selbst. Die Fernbedienung bleibt dabei voll nutzbar. Mit OK oder einem Mausklick öffnet sich das Livebild im Vollbild, danach geht der Film weiter. Drehbare Kameras lassen sich im Livebild schwenken und zoomen. Ein Knopf in der Playerleiste führt während eines Films zur Übersicht aller Kameras. Vergangene Ereignisse zeigt eine Liste mit bewegter Vorschau, aus der sich die Aufnahmen abspielen lassen. Kameras, Objektarten, Zonen, Ruhezeiten, Größe, Ecke und Dauer sind einstellbar, auch je Kamera. Benötigt Frigate 0.14 oder neuer.</description>
-            <description lang="en_GB">When Frigate raises an alert, the camera image appears as a tile on top of the current video or menu and disappears on its own. Your remote keeps working the whole time. Press OK or click the tile to open the live view in full screen, then your video continues. PTZ cameras can be moved and zoomed in the live view. A button in the player bar opens an overview of all cameras during a video. A list with moving previews shows past events and plays their recordings. Cameras, object types, zones, quiet hours, size, corner and duration are configurable, even per camera. Requires Frigate 0.14 or newer.</description>
+            <description lang="de_DE">Meldet Frigate einen Alarm, erscheint das Bild der betroffenen Kamera als Kachel über dem laufenden Film oder dem Menü und verschwindet danach von selbst. Die Fernbedienung bleibt dabei voll nutzbar. Mit OK oder einem Mausklick öffnet sich das Livebild im Vollbild, danach geht der Film weiter. Drehbare Kameras lassen sich im Livebild schwenken und zoomen. Ein Knopf in der Playerleiste führt während eines Films zur Übersicht aller Kameras. Vergangene Ereignisse zeigt eine Liste mit bewegter Vorschau, aus der sich die Aufnahmen abspielen lassen. Dazu kommen durchgehende Aufnahmen, Exporte, Suche, Schalter für die Kameras und der Systemstatus. Kameras, Objektarten, Zonen, Ruhezeiten, Größe, Ecke und Dauer sind einstellbar, auch je Kamera. Benötigt Frigate 0.14 oder neuer.</description>
+            <description lang="en_GB">When Frigate raises an alert, the camera image appears as a tile on top of the current video or menu and disappears on its own. Your remote keeps working the whole time. Press OK or click the tile to open the live view in full screen, then your video continues. PTZ cameras can be moved and zoomed in the live view. A button in the player bar opens an overview of all cameras during a video. A list with moving previews shows past events and plays their recordings. Continuous recordings, exports, search, camera switches and system status are available as well. Cameras, object types, zones, quiet hours, size, corner and duration are configurable, even per camera. Requires Frigate 0.14 or newer.</description>
             <disclaimer lang="de_DE">Inoffizielle Erweiterung, nicht mit dem Frigate-Projekt verbunden.</disclaimer>
             <disclaimer lang="en_GB">Unofficial add-on, not affiliated with the Frigate project.</disclaimer>
             <platform>all</platform>
             <license>MIT</license>
             <source>https://github.com/HelixX23/flow-kodi-repo</source>
-            <news>v1.6.0
+            <news>v1.7.0
+- Neue Startseite unter Video-Add-ons führt zu allen Funktionen, Livebilder zeigt zu jeder Kamera das aktuelle Bild
+- Durchgehende Aufnahmen nach Tag und Uhrzeit ansehen, auch zwischen den Ereignissen
+- Ereignisse als gesehen markieren, auf Wunsch nur neue anzeigen. Abgespielte gelten in Frigate als gesehen, abschaltbar unter Aufnahmen
+- Aufnahmen dauerhaft sichern und gesicherte Aufnahmen (Exporte) abspielen
+- KI-Beschreibungen von Frigate lesen
+- Suche nach Beschreibung, zum Beispiel „rotes Auto“
+- Kameras und Profile schalten (Rolle admin nötig) und Systemstatus ansehen
+
+v1.6.0
 - Kamera-Knopf in der Playerleiste: im Film OK, Runter, OK. Verschiebbar, Größe einstellbar, eigener Platz je Oberfläche
 - Neue Kameraübersicht mit laufend aktualisierten Bildern
 - Wählbar, was der Knopf öffnet: Übersicht, eine Kamera, Birdseye oder die Ereignisliste
