@@ -664,21 +664,61 @@ class StreamWatchTest(unittest.TestCase):
     """Kommen im Livebild noch Bilder an?"""
 
     def play(self, seconds, fps=15.0, step=0.23, watch=None, start=0.0, position=0.0,
-             look=0.1):
-        """Kodi rückt die Abspielzeit alle step Sekunden vor, gefragt wird alle look."""
+             look=0.1, sight=True):
+        """Kodi rückt die Abspielzeit alle step Sekunden vor, gefragt wird alle look.
+        sight: ob das Addon sieht, dass sich das Bild ändert"""
         watch = watch or streamwatch.StreamWatch()
         for number in range(int(seconds / look) + 1):
             now = number * look
-            watch.note(start + now, position + int(now / step + 1e-6) * step, fps)
+            rate = fps or 15.0
+            picture = sight and int(now * rate + 1e-6) > int((now - look) * rate + 1e-6)
+            watch.note(start + now, position + int(now / step + 1e-6) * step, fps, picture)
         return watch
 
     def test_running_stream_shows_its_frame_rate(self):
         for fps in (5.0, 15.0, 25.0, 30.0):
-            watch = self.play(8, fps)
-            self.assertEqual((streamwatch.RUNNING, fps), watch.state(8.0, fps))
+            for sight in (True, False):
+                watch = self.play(8, fps, sight=sight)
+                self.assertEqual((streamwatch.RUNNING, fps), watch.state(8.0, fps))
+
+    def test_picture_counts_more_than_a_clock_that_waits_for_data(self):
+        # So gemessen: 8 Bilder pro Sekunde, deren Daten alle 3 Sekunden ankommen. Das
+        # Bild läuft aus dem Vorrat weiter, Kodis Uhr springt nur alle 3 Sekunden.
+        for sight in (True, False):
+            watch, shown = streamwatch.StreamWatch(), set()
+            for number in range(300):
+                now = number / 10
+                watch.note(now, now // 3 * 3, 8.0,
+                           sight and int(now * 8) > int((now - 0.1) * 8))
+                if now > 4:
+                    shown.add(watch.state(now, 8.0))
+            self.assertEqual({(streamwatch.RUNNING, 8)}, shown, sight)
+
+    def test_blind_freeze_takes_longer_to_notice(self):
+        watch = self.play(8, sight=False)
+        self.assertEqual((streamwatch.RUNNING, 15), watch.state(16.0, 15.0))
+        self.assertEqual((streamwatch.SILENT, 0), watch.state(18.1, 15.0))
+
+    def test_motionless_scene_is_not_frozen(self):
+        watch = self.play(8)
+        self.play(20, watch=watch, start=8.1, position=8.1, sight=False)
+        self.assertEqual((streamwatch.RUNNING, 15), watch.state(28.1, 15.0))
+        self.assertEqual((streamwatch.RUNNING, 15), watch.state(33.0, 15.0))
+
+    def test_kodi_reports_missing_data(self):
+        watch = self.play(8, sight=False)
+        watch.note(8.1, 7.9, 15.0, starved=True)
+        watch.note(11.2, 7.9, 15.0, starved=True)
+        self.assertEqual((streamwatch.SILENT, 0), watch.state(11.2, 15.0))
+        watch.note(11.3, 7.9, 15.0)     # Daten sind da, ein Bild noch nicht
+        self.assertEqual((streamwatch.SILENT, 0), watch.state(11.3, 15.0))
+        watch.note(11.4, 11.2, 15.0)    # die Uhr holt auf, gezeigt wurde nichts
+        self.assertEqual((streamwatch.SILENT, 0), watch.state(11.4, 15.0))
+        watch.note(11.6, 11.4, 15.0)
+        self.assertEqual(streamwatch.STUTTERING, watch.state(11.6, 15.0)[0])
 
     def test_nothing_is_claimed_before_the_first_picture(self):
-        watch = self.play(1, step=100)
+        watch = self.play(1, step=100, sight=False)
         self.assertEqual((streamwatch.WAITING, 0), watch.state(1.0, 15.0))
 
     def test_frozen_stream_is_noticed_although_kodi_keeps_the_rate(self):
@@ -691,8 +731,8 @@ class StreamWatchTest(unittest.TestCase):
         self.assertAlmostEqual(5.9, watch.silence(13.9), delta=0.3)
 
     def test_stream_that_never_starts_is_noticed(self):
-        watch = self.play(4, step=100)
-        self.assertEqual(streamwatch.SILENT, watch.state(4.0, 0)[0])
+        watch = self.play(11, step=100, sight=False)
+        self.assertEqual(streamwatch.SILENT, watch.state(11.0, 0)[0])
 
     def test_recovers_after_a_freeze_even_if_time_jumps(self):
         watch = self.play(8)
@@ -704,11 +744,12 @@ class StreamWatchTest(unittest.TestCase):
 
     def test_clock_correction_without_a_picture_does_not_count(self):
         # So gemessen: 20 Sekunden nach dem Stillstand springt die Uhr einmal
-        watch = self.play(8)
-        watch.note(28.0, 27.9, 15.0)
-        self.assertEqual((streamwatch.SILENT, 0), watch.state(28.0, 15.0))
-        watch.note(35.0, 27.9, 15.0)
-        self.assertAlmostEqual(27.0, watch.silence(35.0), delta=0.3)
+        for sight in (True, False):
+            watch = self.play(8, sight=sight)
+            watch.note(28.0, 27.9, 15.0)
+            self.assertEqual((streamwatch.SILENT, 0), watch.state(28.0, 15.0))
+            watch.note(35.0, 27.9, 15.0)
+            self.assertAlmostEqual(27.0, watch.silence(35.0), delta=0.3)
 
     def test_stutter_lowers_the_rate(self):
         # je 1,5 Sekunden Stillstand, dann zwei kurze Schübe
