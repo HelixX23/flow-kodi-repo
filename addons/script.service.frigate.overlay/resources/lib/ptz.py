@@ -15,7 +15,7 @@ import xbmc
 import xbmcgui
 
 from . import kodi, screen
-from .client import pretty
+from .client import BIRDSEYE, pretty
 from .ptzmotor import (DOWN, LEFT, NOTHING, RIGHT, UP, ZOOM_IN, ZOOM_OUT, Abilities,
                        Inquiry, PtzMotor)
 
@@ -111,7 +111,7 @@ class _Window(xbmcgui.WindowDialog):
             *bar, label='', font='font13', textColor='0xFFFFFFFF', alignment=ALIGN_CENTER)
         # Ohne fokussiertes Element verschweigt Kodi dem Fenster die Maus
         surface = xbmcgui.ControlButton(
-            0, 0, width, height, label='', focusTexture='', noFocusTexture='')
+            0, 0, width, height, label='', font='', focusTexture='', noFocusTexture='')
         self.addControls([surface, self._bar, self._label])
         self.setFocus(surface)
         self.show_hint('')
@@ -146,18 +146,20 @@ class _Remote:
 
     def run(self):
         monitor = xbmc.Monitor()
-        if not screen.is_free(monitor):
+        self._window.build()
+        self._window.remote = self
+        if not screen.open_window(self._window, monitor):
             return
         if any(self._abilities):
             self._motor.start()
-        self._window.build()
-        self._window.remote = self
-        self._window.show()
         if self._hints:
             self._explain()
-        next_check = 0
+        next_check, gone = 0, False
         try:
             while not monitor.waitForAbort(0.04):
+                if not screen.is_open(self._window):
+                    gone = True
+                    break
                 now = time.monotonic()
                 if now >= next_check:
                     next_check = now + 0.2
@@ -172,8 +174,8 @@ class _Remote:
         finally:
             self._motor.stop()
             self._window.remote = None
-            if screen.is_free(monitor):
-                self._hover(False)
+            self._hover(False)
+            if not gone and screen.is_free(monitor):
                 self._window.close()
             if self._motor.is_alive():
                 self._motor.join(2)
@@ -270,7 +272,9 @@ class _Remote:
         kinds = [index for index, able in enumerate(self._abilities[:2]) if able]
         entries += [(kodi.text(STEP_TEXTS[index]).format(round(self._steps[index] * 1000)),
                      lambda index=index: self._choose_step(index)) for index in kinds]
-        entries.append((kodi.text(30490), self._recordings))
+        entries.append((kodi.text(30642 if self._camera == BIRDSEYE else 30490),
+                        self._recordings))
+        entries.append((kodi.text(30640), self._all_cameras))
         entries.append((kodi.text(30486), self._leave))
         choice = self._ask(self._title, [title for title, _ in entries])
         if choice >= 0:
@@ -278,6 +282,10 @@ class _Remote:
 
     def _recordings(self):
         xbmc.executebuiltin('RunScript({},events,{})'.format(kodi.ADDON_ID, self._camera))
+
+    @staticmethod
+    def _all_cameras():
+        xbmc.executebuiltin('RunScript({},overview)'.format(kodi.ADDON_ID))
 
     @staticmethod
     def _ask(heading, titles, preselect=-1):
@@ -307,4 +315,4 @@ class _Remote:
 def run_remote():
     state = screen.ask(screen.PTZ)
     if state:       # sonst ist das Livebild schon wieder vorbei
-        screen.run(_Remote(state, kodi.Settings()))
+        _Remote(state, kodi.Settings()).run()

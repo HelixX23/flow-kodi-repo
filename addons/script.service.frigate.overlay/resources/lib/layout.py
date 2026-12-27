@@ -122,3 +122,93 @@ def _stack(screen_width, screen_height, wishes, position, caption, share, widest
             label = Box(x + border + pad, top, text_width, caption_height)
         tiles.append(TileLayout(frame, image, label, clock))
     return tiles
+
+
+# -- Kameraübersicht -----------------------------------------------------------
+
+GridCell = namedtuple('GridCell', 'frame image caption')
+GRID = Box(90, 128, 1740, 800)      # Fläche bei 1920 x 1080
+GRID_GAP, GRID_CAPTION, GRID_BORDER = 22, 46, 5
+PER_PAGE = 12
+
+
+def grid_shape(count):
+    """Spalten und Zeilen, bei denen die Bilder möglichst groß werden."""
+    for limit, shape in ((1, (1, 1)), (2, (2, 1)), (4, (2, 2)), (6, (3, 2)), (9, (3, 3))):
+        if count <= limit:
+            return shape
+    return 4, 3
+
+
+def grid(count):
+    """Felder einer Seite, in der Mitte der Fläche ausgerichtet."""
+    columns, rows = grid_shape(count)
+    width = (GRID.width - GRID_GAP * (columns - 1)) // columns
+    height = (GRID.height - GRID_GAP * (rows - 1)) // rows
+    border = 2 * GRID_BORDER
+    picture = min(height - GRID_CAPTION - border, int((width - border) * 9 / 16.0))
+    width = int(picture * 16 / 9.0) + border
+    height = picture + GRID_CAPTION + border
+    left = GRID.x + (GRID.width - columns * width - (columns - 1) * GRID_GAP) // 2
+    top = GRID.y + (GRID.height - rows * height - (rows - 1) * GRID_GAP) // 2
+    cells = []
+    for number in range(min(count, columns * rows)):
+        x = left + number % columns * (width + GRID_GAP)
+        y = top + number // columns * (height + GRID_GAP)
+        cells.append(GridCell(
+            Box(x, y, width, height),
+            Box(x + GRID_BORDER, y + GRID_BORDER, width - border, picture),
+            Box(x + GRID_BORDER + 14, y + GRID_BORDER + picture,
+                width - border - 28, GRID_CAPTION)))
+    return cells
+
+
+def grid_step(index, direction, count, columns, extras):
+    """Nächstes Feld. Ab „count“ folgen die Knöpfe unter dem Raster."""
+    if index >= count:
+        if direction == 'up' and count:
+            return min(count - 1, (count - 1) // columns * columns + index - count)
+        step = {'left': -1, 'right': 1}.get(direction, 0)
+        return max(count, min(count + extras - 1, index + step))
+    if direction in ('left', 'right'):
+        return max(0, min(count - 1, index + (1 if direction == 'right' else -1)))
+    if direction == 'up':
+        return index - columns if index >= columns else index
+    if index + columns < count:
+        return index + columns
+    if index // columns < (count - 1) // columns:
+        return count - 1        # darunter ist die Zeile kürzer
+    return count + min(extras - 1, index % columns) if extras else index
+
+
+# -- Kamera-Knopf in der Playerleiste ---------------------------------------------
+
+BUTTON_SIZE = 76    # Kantenlänge bei 1080 Zeilen, so groß wie die Nachbarn in Estuary
+
+# Mittelpunkt als Anteil der Fläche, längster passender Name zählt
+BUTTON_PLACES = {
+    'skin.estuary': (0.353, 0.952),
+    'skin.estuary.modv2': (0.611, 0.966),
+    'skin.embuary': (0.375, 0.958),
+}
+BUTTON_ANYWHERE = (0.5, 0.78)   # über der Leiste, da ist meistens Platz
+
+
+def button_place(skin, saved):
+    """Mittelpunkt des Knopfs: selbst gewählt, bekannt oder irgendwo."""
+    own = saved.get(skin)
+    if isinstance(own, (list, tuple)) and len(own) == 2:
+        try:
+            return tuple(max(0.0, min(1.0, float(value))) for value in own)
+        except (TypeError, ValueError):
+            pass
+    known = [name for name in BUTTON_PLACES
+             if skin == name or skin.startswith((name + '.', name + '-'))]
+    return BUTTON_PLACES[max(known, key=len)] if known else BUTTON_ANYWHERE
+
+
+def button_box(place, percent, width, height):
+    """(x, y, Kantenlänge) in den Einheiten eines Fensters."""
+    size = int(round(BUTTON_SIZE * percent / 100.0 * height / 1080.0))
+    return (int(round(place[0] * width - size / 2.0)),
+            int(round(place[1] * height - size / 2.0)), size)

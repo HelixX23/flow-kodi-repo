@@ -29,6 +29,9 @@ AUTH_PORT = 8971
 MAX_BODY = 16 * 1024 * 1024
 USER_AGENT = 'Kodi-Frigate-Events-Overlay'
 
+# So heißt die Gesamtansicht bei Frigate, als Bild und als Livestream
+BIRDSEYE = 'birdseye'
+
 
 class FrigateError(Exception):
     """Fehler mit maschinenlesbarem Grund, damit die Oberfläche übersetzen kann."""
@@ -416,6 +419,12 @@ def zone_names(config):
         for name, zone in ((camera or {}).get('zones') or {}).items():
             zones[name] = (zone or {}).get('friendly_name') or pretty(name)
     return dict(sorted(zones.items(), key=lambda item: item[1].lower()))
+
+
+def birdseye_shared(config):
+    """Ob Frigate seine Gesamtansicht „Birdseye“ nach außen gibt."""
+    birdseye = config.get('birdseye') or {}
+    return birdseye.get('enabled') is not False and birdseye.get('restream') is True
 
 
 def live_stream(config, camera):

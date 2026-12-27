@@ -757,6 +757,81 @@ class LayoutTest(unittest.TestCase):
         self.assertAlmostEqual(frame_.y + frame_.height / 2, 540, delta=1)
 
 
+class OverviewTest(unittest.TestCase):
+    def test_cells_stay_inside_and_apart(self):
+        for count in range(1, layout.PER_PAGE + 1):
+            cells = layout.grid(count)
+            self.assertEqual(len(cells), count)
+            for cell in cells:
+                frame = cell.frame
+                self.assertGreaterEqual(frame.x, layout.GRID.x)
+                self.assertGreaterEqual(frame.y, layout.GRID.y)
+                self.assertLessEqual(frame.x + frame.width, layout.GRID.x + layout.GRID.width)
+                self.assertLessEqual(frame.y + frame.height, layout.GRID.y + layout.GRID.height)
+                self.assertAlmostEqual(cell.image.width / cell.image.height, 16 / 9, delta=.02)
+            for first in cells:
+                for second in cells:
+                    if first is not second:
+                        self.assertTrue(
+                            first.frame.x + first.frame.width <= second.frame.x
+                            or second.frame.x + second.frame.width <= first.frame.x
+                            or first.frame.y + first.frame.height <= second.frame.y
+                            or second.frame.y + second.frame.height <= first.frame.y)
+
+    def test_every_field_can_be_reached(self):
+        for count in range(0, layout.PER_PAGE + 1):
+            for extras in (1, 2):
+                columns = layout.grid_shape(count)[0]
+                reached, waiting = {0}, [0]
+                while waiting:
+                    index = waiting.pop()
+                    for direction in ('left', 'right', 'up', 'down'):
+                        step = layout.grid_step(index, direction, count, columns, extras)
+                        self.assertTrue(0 <= step < count + extras, (count, index, direction))
+                        if step not in reached:
+                            reached.add(step)
+                            waiting.append(step)
+                self.assertEqual(len(reached), count + extras, count)
+
+    def test_way_down_and_back(self):
+        # 5 Kameras in 3 Spalten: unter dem dritten Bild ist keines mehr
+        self.assertEqual(layout.grid_step(2, 'down', 5, 3, 1), 4)
+        self.assertEqual(layout.grid_step(4, 'down', 5, 3, 1), 5)
+        self.assertEqual(layout.grid_step(5, 'up', 5, 3, 1), 3)
+        self.assertEqual(layout.grid_step(0, 'up', 5, 3, 1), 0)
+
+    def test_birdseye(self):
+        self.assertTrue(frigate.birdseye_shared({'birdseye': {'enabled': True, 'restream': True}}))
+        for config in ({}, {'birdseye': None}, {'birdseye': {'enabled': True}},
+                       {'birdseye': {'enabled': False, 'restream': True}},
+                       {'birdseye': {'enabled': True, 'restream': False}}):
+            self.assertFalse(frigate.birdseye_shared(config))
+
+
+class ButtonTest(unittest.TestCase):
+    def test_known_and_unknown_skins(self):
+        place = layout.button_place
+        self.assertEqual(place('skin.estuary', {}), layout.BUTTON_PLACES['skin.estuary'])
+        self.assertEqual(place('skin.estuary.modv2', {}),
+                         layout.BUTTON_PLACES['skin.estuary.modv2'])
+        self.assertEqual(place('skin.embuary-matrix', {}), layout.BUTTON_PLACES['skin.embuary'])
+        self.assertEqual(place('skin.estuarial', {}), layout.BUTTON_ANYWHERE)
+
+    def test_own_place_counts_for_one_skin_only(self):
+        saved = {'skin.estuary': [0.25, 1.7], 'skin.kaputt': ['a', None], 'skin.kurz': [1]}
+        self.assertEqual(layout.button_place('skin.estuary', saved), (0.25, 1.0))
+        self.assertEqual(layout.button_place('skin.anders', saved), layout.BUTTON_ANYWHERE)
+        self.assertEqual(layout.button_place('skin.kaputt', saved), layout.BUTTON_ANYWHERE)
+        self.assertEqual(layout.button_place('skin.kurz', saved), layout.BUTTON_ANYWHERE)
+
+    def test_same_spot_in_every_resolution(self):
+        for width, height in ((1920, 1080), (1280, 720), (3840, 2160)):
+            x, y, size = layout.button_box((0.5, 0.5), 150, width, height)
+            self.assertAlmostEqual((x + size / 2) / width, 0.5, delta=.001)
+            self.assertAlmostEqual((y + size / 2) / height, 0.5, delta=.001)
+            self.assertAlmostEqual(size / height, 114 / 1080, delta=.001)
+
+
 class RulesTest(unittest.TestCase):
     defaults = rules.Look(position=0, width=30, duration=20, sound=False, pause=False,
                           min_seconds=0, ignores_quiet=False)
@@ -828,6 +903,7 @@ class KeymapTest(unittest.TestCase):
         for device, key, command in (
                 ('keyboard', 'return', 'tile_open'), ('keyboard', 'enter', 'tile_open'),
                 ('keyboard', 'backspace', 'tile_close'), ('keyboard', 'browser_back', 'tile_close'),
+                ('keyboard', 'escape', 'tile_close'),
                 ('remote', 'select', 'tile_open'), ('remote', 'back', 'tile_close')):
             self.assertEqual(actions['fullscreenvideo', device, key],
                              'NotifyAll(script.service.frigate.overlay,{})'.format(command))
@@ -845,6 +921,24 @@ class KeymapTest(unittest.TestCase):
         self.assertEqual({key.get('id') for key in keys}, {'61590'})
         self.assertEqual({key.text for key in keys},
                          {'NotifyAll(script.service.frigate.overlay,live)'})
+        self.assertEqual({key.get('mod') for key in keys}, {None})
+
+    def test_long_press_is_an_extra_not_a_number(self):
+        # Kodi verwirft Nummern über 0x00FFFFFF
+        text = keymaps.for_learned(0x0100F0D8, keymaps.LIVE)
+        keys = ElementTree.fromstring(text.encode('utf-8')).findall('./*/keyboard/key')
+        self.assertEqual({(key.get('id'), key.get('mod')) for key in keys},
+                         {(str(0xF0D8), 'longpress')})
+        self.assertIsNone(keymaps.broken_code(text))
+        old = '<keymap><global><keyboard><key id="{}">x</key></keyboard></global></keymap>'
+        self.assertEqual(keymaps.broken_code(old.format(0x0100F0D8)), 0x0100F0D8)
+        self.assertIsNone(keymaps.broken_code(old.format(61590)))
+
+    def test_bar_button(self):
+        for reach, key in ((0, 'down'), (1, 'up')):
+            self.assertEqual(self.actions(keymaps.for_bar(3002, reach)), {
+                ('videoosd', device, key): 'SetFocus(3002)'
+                for device in ('keyboard', 'remote')})
 
 
 class BuildTest(unittest.TestCase):

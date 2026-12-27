@@ -76,6 +76,14 @@ def toggle_pause():
     xbmc.executebuiltin('PlayerControl(Play)')
 
 
+def open_settings():
+    """Öffnet die Einstellungen, ohne dass ein Skript darauf wartet.
+
+    Sonst liefe es so lange wie der Dialog und hielte Kodi beim Beenden auf.
+    """
+    xbmc.executebuiltin('Addon.OpenSettings({})'.format(ADDON_ID))
+
+
 def stop_player():
     xbmc.executebuiltin('PlayerControl(Stop)')
 
@@ -177,6 +185,16 @@ class Settings:
         # gespeichert in Millisekunden
         self.move_step = min(2000, max(50, number('ptz_move_step', 300))) / 1000.0
         self.zoom_step = min(2000, max(50, number('ptz_zoom_step', 300))) / 1000.0
+        self.bar_button = flag('bar_button')
+        self.bar_view = number('bar_view', 0)
+        self.bar_camera = string('bar_camera')
+        self.bar_size = min(200, max(50, number('bar_size', 100)))
+        self.bar_reach = number('bar_reach', 0)
+        try:
+            places = json.loads(string('bar_places') or '{}')
+        except ValueError:
+            places = {}
+        self.bar_places = places if isinstance(places, dict) else {}
         self.live_as_picture = number('live_mode', 0) == 1
         self.live_address = string('live_address')
         self.live_username = string('live_username')

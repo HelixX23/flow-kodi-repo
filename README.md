@@ -41,7 +41,7 @@ Solange eine Kachel sichtbar ist, reagiert sie auf das, womit du gerade bedienst
 | --- | --- | --- |
 | Fernbedienung im Film (auch Fire TV und HDMI-CEC) | OK | Zurück |
 | Fernbedienung im Menü | Menütaste ≡ | verschwindet von selbst |
-| Tastatur im Film | Enter | Rücktaste |
+| Tastatur im Film | Enter | Rücktaste oder Esc |
 | Tastatur im Menü | C oder Menütaste | verschwindet von selbst |
 | Maus | Kachel anklicken | Kreuz in der Ecke anklicken |
 
@@ -52,7 +52,28 @@ Solange eine Kachel sichtbar ist, reagiert sie auf das, womit du gerade bedienst
 - Handy-Apps wie Kore senden Befehle statt Tasten, für sie gilt die Umbelegung nicht.
 - Abschalten lässt sich das unter **Livebild → Kachel bedienbar**.
 
-Unter **Livebild → Taste festlegen …** kannst du zusätzlich eine eigene Taste anlernen. Sie gilt immer und öffnet ohne Einblendung eine Kameraauswahl. Vor dem Deinstallieren des Addons bitte **Taste entfernen** wählen, sonst bleibt sie belegt.
+Unter **Livebild → Taste festlegen …** kannst du zusätzlich eine eigene Taste anlernen. Sie gilt immer und öffnet ohne Einblendung die Kameraübersicht. Vor dem Deinstallieren des Addons bitte **Taste entfernen** wählen, sonst bleibt sie belegt.
+
+### Kamera-Knopf und Kameraübersicht
+
+In der Playerleiste sitzt neben Wiedergabe und Stopp ein Kamera-Knopf. Im Film drückst du **OK, Runter, OK**, mit der Maus klickst du ihn an. **Zurück** führt aus jeder Ansicht wieder in den Film, an dieselbe Stelle. In der Standard-Oberfläche ist dafür nichts einzurichten.
+
+Unter **Einstellungen → Kamera-Knopf** legst du fest:
+
+| Einstellung | Bedeutung |
+| --- | --- |
+| Knopf öffnet | Übersicht aller Kameras, Livebild einer bestimmten Kamera, Birdseye oder die Liste der letzten Ereignisse |
+| Knopf platzieren … | verschiebt den Knopf mit den Pfeiltasten oder per Mausklick auf der echten Playerleiste, OK speichert |
+| Größe | 50 bis 200 % |
+| Erreichbar mit | Pfeil nach unten, Pfeil nach oben oder nur mit der Maus |
+| Knopf zurücksetzen | Platz, Größe und Pfeiltaste wie am Anfang |
+
+Die **Kameraübersicht** zeigt alle Kameras mit laufend aktualisierten Bildern, bis zu 12 je Seite. OK öffnet das Livebild. Gibt es keines, erscheint die Kamera als großes Bild, Links und Rechts blättern dann weiter. Du findest die Übersicht auch im Menü des Addons und im Menü des Livebilds.
+
+- Andere Oberflächen: In Estuary MOD V2 und Embuary sitzt der Knopf ebenfalls fertig in der Leiste. Bei allen übrigen steht er zunächst darüber, dann bitte einmal platzieren. Kodi merkt sich den Platz je Oberfläche.
+- Belegt eine Oberfläche die Taste Runter in der Leiste selbst, wähle **Pfeil nach oben**.
+- **Birdseye** ist die Gesamtansicht von Frigate. Dafür muss dort unter `birdseye` die Zeile `restream: true` stehen. Ab Werk zeigt Birdseye nur Kameras, auf denen gerade etwas passiert, mit `mode: continuous` immer alle.
+- Fehlt für die gewählte Kamera oder Birdseye das Livebild, sagt das Addon Bescheid und öffnet die Übersicht.
 
 ### Livebild
 
@@ -93,9 +114,10 @@ Die Ereignisliste zeigt links, was Frigate erkannt hat, und rechts eine bewegte 
 
 So öffnest du sie:
 
-- Im Menü des Addons der erste Eintrag, auch unter **Einstellungen → Aufnahmen**.
+- Im Menü des Addons und in der Kameraübersicht, auch unter **Einstellungen → Aufnahmen**.
 - Mit einer eigenen Taste, anzulernen unter **Einstellungen → Aufnahmen → Taste für die Liste festlegen …**. Dieselbe Taste schließt die Liste wieder.
 - Im Livebild mit OK und **Aufnahmen dieser Kamera**.
+- Mit dem Kamera-Knopf, wenn unter **Knopf öffnet** die Ereignisliste gewählt ist.
 - Unter **Videos → Video-Add-ons → Frigate Events Overlay**. Dort lässt sich auch nach Kamera und Tag stöbern, allerdings nur mit Standbildern.
 
 Gut zu wissen:
@@ -123,6 +145,7 @@ Frigate meldet Ereignisse über einen WebSocket (`/ws`) von selbst. Lässt ein R
 RunScript(script.service.frigate.overlay,show,einfahrt,20)
 RunScript(script.service.frigate.overlay,hide)
 RunScript(script.service.frigate.overlay,live,einfahrt)
+RunScript(script.service.frigate.overlay,overview)
 RunScript(script.service.frigate.overlay,events)
 RunScript(script.service.frigate.overlay,events,einfahrt)
 RunScript(script.service.frigate.overlay,toggle)

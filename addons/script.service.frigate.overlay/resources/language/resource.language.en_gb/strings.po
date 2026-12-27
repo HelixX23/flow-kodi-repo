@@ -39,6 +39,10 @@ msgctxt "#30106"
 msgid "Recordings"
 msgstr ""
 
+msgctxt "#30107"
+msgid "Camera button"
+msgstr ""
+
 msgctxt "#30110"
 msgid "Frigate address"
 msgstr ""
@@ -319,6 +323,10 @@ msgctxt "#30206"
 msgid "Watch past events."
 msgstr ""
 
+msgctxt "#30207"
+msgid "Button in the player bar that opens your cameras during a video."
+msgstr ""
+
 msgctxt "#30210"
 msgid "For example 192.168.1.10:5000 (no login) or https://192.168.1.10:8971 (with login). Port 5000 is used if none is given."
 msgstr ""
@@ -476,7 +484,7 @@ msgid "How long the camera zooms on a short key press or one notch of the mouse 
 msgstr ""
 
 msgctxt "#30290"
-msgid "An extra button that always works: it opens the live view while a tile is visible, otherwise a camera selection. Press it again to return to your video."
+msgid "An extra button that always works: it opens the live view while a tile is visible, otherwise the camera overview. Press it again to return to your video."
 msgstr ""
 
 msgctxt "#30291"
@@ -531,6 +539,98 @@ msgctxt "#30333"
 msgid "Releases the button. Please do this before uninstalling the add-on."
 msgstr ""
 
+msgctxt "#30340"
+msgid "Show button in the player bar"
+msgstr ""
+
+msgctxt "#30341"
+msgid "Button opens"
+msgstr ""
+
+msgctxt "#30342"
+msgid "Overview of all cameras"
+msgstr ""
+
+msgctxt "#30343"
+msgid "Live view of one camera"
+msgstr ""
+
+msgctxt "#30344"
+msgid "Birdseye (Frigate's combined view)"
+msgstr ""
+
+msgctxt "#30345"
+msgid "List of recent events"
+msgstr ""
+
+msgctxt "#30346"
+msgid "Choose camera …"
+msgstr ""
+
+msgctxt "#30347"
+msgid "Camera"
+msgstr ""
+
+msgctxt "#30348"
+msgid "Place button …"
+msgstr ""
+
+msgctxt "#30349"
+msgid "Size"
+msgstr ""
+
+msgctxt "#30350"
+msgid "Appears next to play and stop when you press OK or move the mouse during a video. Back always returns to the same position in your video."
+msgstr ""
+
+msgctxt "#30351"
+msgid "Which view appears. If there is no live stream for the camera or Birdseye, the overview opens instead."
+msgstr ""
+
+msgctxt "#30356"
+msgid "Loads the camera list from Frigate."
+msgstr ""
+
+msgctxt "#30357"
+msgid "Frigate camera name."
+msgstr ""
+
+msgctxt "#30358"
+msgid "Shows the player bar. Move the button with the arrows or click with the mouse, OK saves. The place is remembered separately for each skin."
+msgstr ""
+
+msgctxt "#30359"
+msgid "100% is the same size as the neighbouring buttons."
+msgstr ""
+
+msgctxt "#30360"
+msgid "Reached with"
+msgstr ""
+
+msgctxt "#30361"
+msgid "Down arrow"
+msgstr ""
+
+msgctxt "#30362"
+msgid "Up arrow"
+msgstr ""
+
+msgctxt "#30363"
+msgid "Mouse only"
+msgstr ""
+
+msgctxt "#30364"
+msgid "Reset button"
+msgstr ""
+
+msgctxt "#30370"
+msgid "This arrow key jumps to the camera button in the player bar. In the default skin it also sits between the left and right buttons."
+msgstr ""
+
+msgctxt "#30374"
+msgid "Restores place, size and arrow key for the current skin."
+msgstr ""
+
 msgctxt "#30400"
 msgid "Show a camera now"
 msgstr ""
@@ -557,10 +657,6 @@ msgstr ""
 
 msgctxt "#30406"
 msgid "off"
-msgstr ""
-
-msgctxt "#30407"
-msgid "Open live view of a camera"
 msgstr ""
 
 msgctxt "#30420"
@@ -664,7 +760,7 @@ msgid "Kodi needs this button itself. Please choose another one."
 msgstr ""
 
 msgctxt "#30454"
-msgid "The button is set up. It opens the live view while an overlay is visible, otherwise a camera selection."
+msgid "The button is set up. It opens the live view while an overlay is visible, otherwise the camera overview."
 msgstr ""
 
 msgctxt "#30455"
@@ -985,4 +1081,56 @@ msgstr ""
 
 msgctxt "#30633"
 msgid "Event list with moving preview"
+msgstr ""
+
+msgctxt "#30640"
+msgid "Camera overview"
+msgstr ""
+
+msgctxt "#30641"
+msgid "OK: open  ·  Back: close"
+msgstr ""
+
+msgctxt "#30642"
+msgid "Past events"
+msgstr ""
+
+msgctxt "#30643"
+msgid "Birdseye"
+msgstr ""
+
+msgctxt "#30644"
+msgid "Left/right: next camera  ·  Back: overview"
+msgstr ""
+
+msgctxt "#30645"
+msgid "no picture"
+msgstr ""
+
+msgctxt "#30646"
+msgid "Birdseye is not shared by Frigate. It needs \"restream: true\" there."
+msgstr ""
+
+msgctxt "#30647"
+msgid "Page {} of {}"
+msgstr ""
+
+msgctxt "#30648"
+msgid "No camera has been chosen for the button yet."
+msgstr ""
+
+msgctxt "#30649"
+msgid "Loading cameras …"
+msgstr ""
+
+msgctxt "#30670"
+msgid "Arrows: move  ·  OK: save  ·  Back: cancel"
+msgstr ""
+
+msgctxt "#30671"
+msgid "The place of the button has been saved."
+msgstr ""
+
+msgctxt "#30672"
+msgid "The button is back to its defaults."
 msgstr ""

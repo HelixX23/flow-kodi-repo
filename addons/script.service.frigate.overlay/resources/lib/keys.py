@@ -3,11 +3,10 @@
 import os
 import threading
 
-import xbmc
 import xbmcgui
 import xbmcvfs
 
-from . import keymaps, kodi
+from . import keymaps, keyreload, kodi
 
 WAIT_SECONDS = 12
 KEYMAPS = 'special://userdata/keymaps/'
@@ -81,10 +80,24 @@ def forget(kind):
     keymap = KEYMAPS + keymaps.LEARNED[kind][0]
     if xbmcvfs.exists(keymap):
         xbmcvfs.delete(keymap)
-        xbmc.executebuiltin('Action(reloadkeymaps)')
+        keyreload.request()
+        keyreload.finish()
         kodi.notify(name, kodi.text(30455))
     else:
         kodi.notify(name, kodi.text(30456))
+
+
+def repair():
+    """Lange Tastendrücke, die bis Version 1.5.0 angelernt wurden, taten nichts."""
+    for kind, (name, _) in keymaps.LEARNED.items():
+        path = xbmcvfs.translatePath(KEYMAPS + name)
+        try:
+            with open(path, encoding='utf-8') as handle:
+                code = keymaps.broken_code(handle.read())
+            if code is not None:
+                _write(code, kind)
+        except (OSError, UnicodeError):
+            pass    # keine Taste angelernt
 
 
 def _write(code, kind):
@@ -94,10 +107,11 @@ def _write(code, kind):
         taken = xbmcvfs.translatePath(KEYMAPS + name)
         if other != kind and os.path.exists(taken):
             with open(taken, encoding='utf-8') as handle:
-                same = '"{}"'.format(int(code)) in handle.read()
+                same = '<{}>'.format(keymaps.learned_key(code)) in handle.read()
             if same:
                 os.remove(taken)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8') as handle:
         handle.write(keymaps.for_learned(code, kind))
-    xbmc.executebuiltin('Action(reloadkeymaps)')
+    keyreload.request()
+    keyreload.finish()

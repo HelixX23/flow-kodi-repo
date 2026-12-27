@@ -232,10 +232,10 @@ class _Player(xbmc.Player):
 class LiveView:
     """Zustandsautomat, den der Dienst regelmäßig mit tick() antreibt."""
 
-    def __init__(self, overlay, on_unavailable, event_list):
-        """event_list: liefert, ob die Ereignisliste läuft und den Film anhielt."""
+    def __init__(self, overlay, on_unavailable, cover):
+        """cover: liefert, ob Ereignisliste oder Übersicht offen ist und den Film anhielt."""
         self._overlay = overlay
-        self._event_list = event_list
+        self._cover = cover
         self._on_unavailable = on_unavailable
         self._player = _Player()
         self._state = IDLE
@@ -268,11 +268,17 @@ class LiveView:
         return None
 
     def report(self):
-        """Stand für die Ereignisliste, die als eigenes Skript läuft."""
-        live = self.busy and self._clip is None
+        """Stand für Ereignisliste und Übersicht, die als eigene Skripte laufen."""
+        # Solange nur geprüft wird, läuft noch das, was vorher lief
+        live = self._clip is None and (self._state in (STARTING, PLAYING) or (
+            self._state == CHECKING and self._before == PLAYING))
         return {'live': self._serial if live else 0,
                 'camera': self.camera if live else '',
                 'clip': self._clip or '', 'result': self._clip_result}
+
+    @property
+    def clip_running(self):
+        return self._clip is not None and self._state in (STARTING, PLAYING)
 
     def _enter(self, state):
         self._state = state
@@ -312,7 +318,7 @@ class LiveView:
     def _remember(self):
         paused_by_us = self._overlay.release_player()
         self._memory = Memory.take(
-            ignore_pause=paused_by_us or bool(self._event_list().get('paused')))
+            ignore_pause=paused_by_us or bool(self._cover().get('paused')))
 
     def close(self):
         """Livebild beenden und zurück zum Film."""
@@ -367,7 +373,7 @@ class LiveView:
             if self._player.isPlaying() and not self._is_live_playing():
                 self._memory = None     # inzwischen läuft etwas anderes
                 self._reset()
-            elif waited > LIST_GONE_AFTER and not self._event_list():
+            elif waited > LIST_GONE_AFTER and not self._cover():
                 self._go_back()
 
     def _tick_checking(self):

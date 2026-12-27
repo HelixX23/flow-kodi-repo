@@ -9,7 +9,7 @@ import os
 import xbmc
 import xbmcvfs
 
-from . import keymaps, kodi
+from . import keymaps, keyreload, kodi
 
 KEYMAP = 'special://userdata/keymaps/zz.frigate.overlay.active.xml'
 
@@ -39,5 +39,4 @@ class TileKeys:
         except OSError as error:
             kodi.log('Tastenbelegung: {}'.format(error), xbmc.LOGWARNING)
         self._mode = mode
-        # Wartet nicht auf die Oberfläche, darf also auch beim Beenden laufen
-        xbmc.executebuiltin('Action(reloadkeymaps)')
+        keyreload.request()

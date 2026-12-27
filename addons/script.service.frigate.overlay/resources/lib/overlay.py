@@ -17,23 +17,21 @@ Bedingung selbst aus, und der nächste Start räumt Übriggebliebenes weg.
 import json
 import os
 import shutil
-import tempfile
 import threading
 import time
 from collections import deque
 
 import xbmc
 import xbmcgui
-import xbmcvfs
 
 from . import keymaps, kodi, layout, screen
-from .client import FrigateError
+from .feed import Feed, scratch_folder
 from .rules import Look
 from .tilekeys import TileKeys
 from .tracker import ALERT
 
 TICK = 0.1
-KEEP_FILES = 6
+ANSWER_SECONDS = 0.3
 NO_IMAGE_AFTER = 5.0
 LARGE_SECONDS = 180
 LARGE_FRAMES = 5
@@ -47,6 +45,9 @@ HINT_SECONDS = 5.0
 # Mausklicks ab. Solange sie offen ist, wohnt die Kachel deshalb dort.
 VIDEO_OSD = 12901
 FILM_WINDOWS = (12005, 12006)
+# Hier wird die Oberfläche gewechselt. Wirft Kodi sie weg, während gerade ein
+# neues Bild in die Kachel kommt, stürzt es ab. Deshalb dort keine Kacheln.
+SKIN_SETTINGS = (10032, 10035)
 
 HOME = 10000
 LEFTOVERS = 'frigate.overlay.controls'
@@ -66,67 +67,6 @@ COLOR_BAR = '0xF2141A20'
 COLOR_TEXT = '0xFFFFFFFF'
 COLOR_CLOCK = '0xFFB0BEC5'
 COLOR_HINT = '0xD91E3A52'
-
-
-class _Feed(threading.Thread):
-    """Holt fortlaufend das aktuelle Bild einer Kamera."""
-
-    def __init__(self, client, camera, folder, height, interval, boxes):
-        super().__init__(name='frigate-feed-' + camera, daemon=True)
-        self._client = client
-        self._camera = camera
-        self._folder = folder
-        self._interval = interval
-        self._boxes = boxes
-        self._stopping = threading.Event()
-        self._files = []
-        self.height = height
-        self.path = ''
-        self.aspect = 16 / 9.0
-
-    def run(self):
-        os.makedirs(self._folder, exist_ok=True)
-        number, last, failures = 0, b'', 0
-        while not self._stopping.is_set():
-            begun = time.monotonic()
-            try:
-                data = self._client.latest_jpeg(self._camera, self.height, self._boxes)
-                failures = 0
-                if data != last:
-                    last = data
-                    number += 1
-                    self._publish(number, data)
-            except (FrigateError, OSError) as error:
-                failures += 1
-                if failures == 1:
-                    kodi.log('Kein Bild von {}: {}'.format(self._camera, error),
-                             xbmc.LOGWARNING)
-            pause = self._interval - (time.monotonic() - begun)
-            if failures:
-                pause = min(3.0, 0.5 * failures)
-            self._stopping.wait(max(0.02, pause))
-        self._client.close()
-        shutil.rmtree(self._folder, ignore_errors=True)
-
-    def _publish(self, number, data):
-        # Jedes Bild bekommt einen neuen Namen, denn Kodi lädt einen bereits
-        # bekannten Dateinamen nicht erneut.
-        path = os.path.join(self._folder, '{:06d}.jpg'.format(number))
-        with open(path, 'wb') as handle:
-            handle.write(data)
-        size = layout.jpeg_size(data)
-        if size:
-            self.aspect = size[0] / float(size[1])
-        self.path = path
-        self._files.append(path)
-        while len(self._files) > KEEP_FILES:
-            try:
-                os.remove(self._files.pop(0))
-            except OSError:
-                pass
-
-    def stop(self):
-        self._stopping.set()
 
 
 class _Tile:
@@ -199,8 +139,9 @@ class Overlay:
         self._controls = []     # [(Kachel, Bild-ID)]
         self._control_ids = []
         self._signature = None
+        self._echo = screen.Echo()
         self._paused_player = False
-        self._folder = _scratch_folder()
+        self._folder = scratch_folder()
         self._thread = threading.Thread(
             target=self._run, name='frigate-overlay', daemon=True)
         self._thread.start()
@@ -326,7 +267,7 @@ class Overlay:
     def _open(self, camera, caption, severity, look, follow, frames=0):
         settings = self._settings
         self._serial += 1
-        feed = _Feed(
+        feed = Feed(
             self._client, camera,
             os.path.join(self._folder, str(self._serial)),
             layout.request_height(1920, look.width, 16 / 9.0),
@@ -393,8 +334,7 @@ class Overlay:
         if not tiles:
             self._detach()
             self._release_input()
-            self._resume_player()
-            return False
+            return self._resume_player()
 
         ready = [tile for tile in tiles if tile.feed.path]
         for tile in tiles:
@@ -402,16 +342,17 @@ class Overlay:
                 tile.warned = True
                 kodi.notify(tile.caption, kodi.text(30422))
 
-        window_id = xbmcgui.getCurrentWindowId()
-        if settings.interactive and xbmcgui.getCurrentWindowDialogId() == VIDEO_OSD:
-            window_id = VIDEO_OSD
-        if not ready or xbmc.getCondVisibility('System.ScreenSaverActive'):
+        window_id = self._current_window(settings)
+        if (not ready or window_id in SKIN_SETTINGS
+                or xbmc.getCondVisibility('System.ScreenSaverActive')):
             self._detach()
             self._release_input()
             return True
 
         signature = (window_id, settings.look(), tuple(tile.look() for tile in ready))
         if signature != self._signature or not self._still_attached():
+            if not self._answered() or window_id != self._current_window(settings):
+                return True     # gleich noch einmal
             self._detach()
             self._attach(window_id, ready, settings)
             self._signature = signature
@@ -421,6 +362,21 @@ class Overlay:
             self._offer_input(now, any(tile.large for tile in ready), settings)
         else:
             self._release_input()
+        return True
+
+    @staticmethod
+    def _current_window(settings):
+        if settings.interactive and xbmcgui.getCurrentWindowDialogId() == VIDEO_OSD:
+            return VIDEO_OSD
+        return xbmcgui.getCurrentWindowId()
+
+    def _answered(self):
+        """Wartet meist nur ein Bild lang. False, wenn Kodi beschäftigt ist."""
+        until = time.monotonic() + ANSWER_SECONDS
+        while not self._echo.heard():
+            if self._stopping or time.monotonic() > until:
+                return False
+            time.sleep(0.005)
         return True
 
     # -- Bedienung (nur im eigenen Thread) -------------------------------------
@@ -652,10 +608,14 @@ class Overlay:
             pass
 
     def _resume_player(self):
+        """Rückgabe: ob der Film noch warten muss, weil ihn etwas verdeckt."""
         if self._paused_player:
+            if screen.cover().get('visible'):
+                return True
             self._paused_player = False
             if xbmc.getCondVisibility('Player.Paused'):
                 kodi.toggle_pause()
+        return False
 
 
 def _image(box, filename, color):
@@ -684,19 +644,5 @@ def _button(box):
     den Klick aber selbst, und das lässt sich abfragen.
     """
     return xbmcgui.ControlRadioButton(
-        *box, label='', focusTexture='', noFocusTexture='',
+        *box, label='', font='', focusTexture='', noFocusTexture='',
         focusOnTexture='', noFocusOnTexture='', focusOffTexture='', noFocusOffTexture='')
-
-
-def _scratch_folder():
-    """Ordner für die Einzelbilder, möglichst im Arbeitsspeicher.
-
-    Mehrere Bilder pro Sekunde sollen keine SD-Karte abnutzen.
-    """
-    for base in ('/dev/shm', xbmcvfs.translatePath('special://temp/')):
-        if os.path.isdir(base) and os.access(base, os.W_OK):
-            try:
-                return tempfile.mkdtemp(prefix='frigate-overlay-', dir=base)
-            except OSError:
-                continue
-    return tempfile.mkdtemp(prefix='frigate-overlay-')

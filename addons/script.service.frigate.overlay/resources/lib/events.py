@@ -14,7 +14,7 @@ import xbmc
 import xbmcgui
 
 from . import archive, dates, kodi, live, screen
-from .client import FrigateError, camera_names, object_labels, pretty
+from .client import BIRDSEYE, FrigateError, camera_names, object_labels, pretty
 from .tracker import ALERT
 
 ACTION_LEFT, ACTION_RIGHT, ACTION_SELECT = 1, 2, 7
@@ -38,7 +38,7 @@ LIST = (90, 232, 780, 792)
 ROW = 132
 PREVIEW = (930, 232, 900, 506)
 
-COLOR_BACK = '0xF210161C'
+COLOR_BACK = '0xFF10161C'
 COLOR_TEXT = '0xFFE8EEF2'
 COLOR_SOFT = '0xFFB0BEC5'
 COLOR_CELL = '0xFF1C262E'
@@ -51,25 +51,19 @@ ALIGN_MIDDLE = 4
 ALIGN_RIGHT = 1 | 4
 KEEP_ASPECT = 2
 
-PAUSABLE = 'Player.Playing + Player.HasVideo + VideoPlayer.IsFullscreen'
-
 
 def show(camera=''):
     """Öffnet die Liste. Ist sie schon offen, wird sie geschlossen."""
-    if screen.ask(screen.EVENTS):
-        screen.tell(screen.EVENTS_CLOSE, '1')
-        monitor = xbmc.Monitor()
-        for _ in range(40):
-            if monitor.waitForAbort(0.1) or not screen.ask(screen.EVENTS):
-                return
-        # Niemand reagiert: ein Rest von einem abgebrochenen Skript
-        screen.tell(screen.EVENTS, None)
+    if screen.close_other(screen.EVENTS, screen.EVENTS_CLOSE):
+        return
     settings = kodi.Settings()
     if not settings.url:
         xbmcgui.Dialog().ok(kodi.addon().getAddonInfo('name'),
                             kodi.text(30421 if not settings.url_valid else 30420))
         return
-    screen.run(EventList(settings, camera or screen.ask(screen.PLAYER).get('camera') or ''))
+    camera = camera or screen.ask(screen.PLAYER).get('camera') or ''
+    # Zu Birdseye gehören alle Kameras
+    EventList(settings, '' if camera == BIRDSEYE else camera).run()
 
 
 def describe(segment):
@@ -78,7 +72,7 @@ def describe(segment):
         kodi.label_text(label) for label in segment.labels)
 
 
-class _Job(threading.Thread):
+class Job(threading.Thread):
     """Eine Abfrage im Hintergrund."""
 
     def __init__(self, purpose, work):
@@ -150,7 +144,7 @@ class _Window(xbmcgui.WindowDialog):
         # der Liste nimmt deshalb eine unsichtbare Fläche den Fokus an, jede
         # Taste bringt ihn zurück.
         self.surface = xbmcgui.ControlButton(
-            0, 0, width, height, label='', focusTexture='', noFocusTexture='')
+            0, 0, width, height, label='', font='', focusTexture='', noFocusTexture='')
         self.addControls([self.surface, self.list])
         self.surface.setNavigation(self.list, self.list, self.list, self.list)
         self.list.setPageControlVisible(False)
@@ -169,7 +163,8 @@ class _Window(xbmcgui.WindowDialog):
 
 
 class EventList:
-    def __init__(self, settings, camera):
+    def __init__(self, settings, camera, paused=False):
+        """paused: Die Kameraübersicht hat den Film schon angehalten."""
         self._settings = settings
         self._camera = camera
         self._monitor = xbmc.Monitor()
@@ -203,18 +198,20 @@ class EventList:
         self._wish = None           # 'play', 'close', 'filter' oder ('camera', Schritt)
         self._mouse = None          # Position, solange mit der Maus bedient wird
         self._window = None
-        self._paused = False
+        self._paused = paused
+        self._replaced = False      # ein anderes Fenster übernimmt den Film
         self._clips = 0
         self._playing = ''
         self._leaving = False
+        self._overview = False
         self._live = screen.ask(screen.PLAYER).get('live')
 
     # -- Ablauf ------------------------------------------------------------------
 
     def run(self):
-        if xbmc.getCondVisibility(PAUSABLE) and not self._live:
-            kodi.toggle_pause()
-            self._paused = True
+        self._paused = (self._paused or bool(screen.ask(screen.OVERVIEW).get('paused'))
+                        or screen.pause_film())
+        self._overview = bool(screen.ask(screen.OVERVIEW))
         screen.tell(screen.EVENTS_CLOSE, None)
         try:
             if self._open_window():
@@ -226,10 +223,11 @@ class EventList:
             if self._close_window():
                 screen.tell(screen.EVENTS, None)
                 screen.tell(screen.EVENTS_CLOSE, None)
-                kodi.tell_service('events_closed')
-                # Lief eine Aufnahme, setzt der Dienst den Film fort
-                if self._paused and xbmc.getCondVisibility('Player.Paused'):
-                    kodi.toggle_pause()
+                if not self._replaced:
+                    kodi.tell_service('events_closed')
+                    # Lief eine Aufnahme, setzt der Dienst den Film fort
+                    if self._paused and xbmc.getCondVisibility('Player.Paused'):
+                        kodi.toggle_pause()
                 self._stop_forgotten()
             shutil.rmtree(self._folder, ignore_errors=True)
 
@@ -246,8 +244,6 @@ class EventList:
             kodi.stop_player()
 
     def _open_window(self):
-        if not (screen.is_free(self._monitor) and xbmc.getCondVisibility(screen.ENABLED)):
-            return False
         screen.tell(screen.EVENTS, {'visible': True, 'paused': self._paused})
         self._window = _Window()
         self._window.build(kodi.text(30606))
@@ -257,7 +253,9 @@ class EventList:
         self._fill()
         if self._entries:
             self._show_details(self._current())
-        self._window.show()
+        if not screen.open_window(self._window, self._monitor):
+            self._window = None
+            return False
         self._focus()
         return True
 
@@ -274,7 +272,7 @@ class EventList:
 
     def _browse(self):
         checked = 0
-        while not (self._leaving or self._monitor.waitForAbort(0.04)):
+        while not (self._leaving or self._monitor.waitForAbort(0.04) or self._gone()):
             now = time.monotonic()
             if now - checked > 0.2:
                 checked = now
@@ -297,13 +295,24 @@ class EventList:
             if self._message_until and now > self._message_until:
                 self._say('')
 
+    def _gone(self):
+        """Kodi hat das Fenster geschlossen, dann darf es niemand mehr anfassen."""
+        if self._window is None or screen.is_open(self._window):
+            return False
+        self._window, self._leaving = None, True
+        return True
+
     def _should_leave(self):
         """Ein Livebild geht vor, und ohne Dienst kann nichts abgespielt werden.
 
         Startet der Dienst neu, etwa nach einem Update, löscht er EVENTS.
         """
         current = screen.ask(screen.PLAYER).get('live')
-        self._leaving = (bool(current and current != self._live)
+        overview = bool(screen.ask(screen.OVERVIEW))
+        self._replaced = (self._replaced or bool(current and current != self._live)
+                          or overview and not self._overview)
+        self._overview = overview
+        self._leaving = (self._replaced
                          or xbmcgui.Window(screen.HOME).getProperty(screen.EVENTS_CLOSE) != ''
                          or not screen.ask(screen.EVENTS)
                          or not xbmc.getCondVisibility(screen.ENABLED))
@@ -356,18 +365,18 @@ class EventList:
         def work():
             config = known or self._client.config()
             return config, archive.load(self._client, **query)
-        self._job = _Job('first', work)
+        self._job = Job('first', work)
         self._say(kodi.text(30604), keep=True)
 
     def _load_more(self):
         query = self._query()
         before = self._entries[-1].segment.start + OVERLAP_SECONDS
-        self._job = _Job('more', lambda: archive.load(
+        self._job = Job('more', lambda: archive.load(
             self._client, before=before, limit=2 * archive.PAGE, **query))
 
     def _refresh(self):
         query = self._query()
-        self._job = _Job('new', lambda: archive.load(self._client, **query))
+        self._job = Job('new', lambda: archive.load(self._client, **query))
 
     def _collect(self, now):
         """Übernimmt fertige Abfragen und startet die nächste."""
@@ -681,7 +690,7 @@ class EventList:
         """Wartet auf die Datei und zeigt den Fortschritt. False beim Abbruch."""
         shown = -1
         while download.is_alive():
-            if self._monitor.waitForAbort(0.05) or self._should_leave():
+            if self._monitor.waitForAbort(0.05) or self._gone() or self._should_leave():
                 download.stop()
                 return False
             size = download.bytes // (1024 * 1024)
@@ -725,10 +734,12 @@ class EventList:
             state = screen.ask(screen.PLAYER)
             if state.get('clip') == serial:
                 if state.get('result'):
-                    self._leaving = self._leaving or state['result'] == live.REPLACED
+                    self._replaced = self._replaced or state['result'] == live.REPLACED
+                    self._leaving = self._leaving or self._replaced
                     return state['result']
             elif time.monotonic() - asked > 6:
-                self._leaving = self._leaving or bool(state.get('live'))
+                self._replaced = self._replaced or bool(state.get('live'))
+                self._leaving = self._leaving or self._replaced
                 return live.FAILED
             if self._should_leave() and not stopping:
                 if state.get('live'):

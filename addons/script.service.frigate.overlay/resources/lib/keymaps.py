@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Baut Tastenbelegungen für Kodi, ohne Kodi-Abhängigkeit."""
+import re
 
 ADDON_ID = 'script.service.frigate.overlay'
 
@@ -10,10 +11,12 @@ FILM = ('fullscreenvideo', 'fullscreenlivetv', 'fullscreenradio',
 # Fernbedienungen melden sich je nach Gerät unterschiedlich: Fire TV, Android
 # und USB-Empfänger als Tastatur, der Fernseher über HDMI-CEC als „remote“.
 OPEN_KEYS = {'keyboard': ('return', 'enter'), 'remote': ('select',)}
-CLOSE_KEYS = {'keyboard': ('backspace', 'browser_back'), 'remote': ('back',)}
+CLOSE_KEYS = {'keyboard': ('backspace', 'escape', 'browser_back'), 'remote': ('back',)}
 MENU_KEYS = {'keyboard': ('menu', 'c'), 'remote': ('menu', 'title')}
 
 TILE, LARGE = 'tile', 'large'
+
+KEY_NUMBER, LONG_PRESS = 0x00FFFFFF, 0x01000000
 
 # Fest angelernte Tasten: Datei und Befehl. Der Dienst reagiert schneller als
 # ein Skript, die Ereignisliste ist aber selbst eines.
@@ -45,10 +48,37 @@ def for_tile(mode):
     return _document(sections)
 
 
+def for_bar(control, reach):
+    """Pfeiltaste, die bei offener Playerleiste zum Kamera-Knopf springt.
+
+    reach: 0 für Runter, 1 für Hoch
+    """
+    keys = ('up',) if reach else ('down',)
+    return _document({'videoosd': _merge((
+        {'keyboard': keys, 'remote': keys}, 'SetFocus({})'.format(int(control))))})
+
+
+def learned_key(code):
+    """Bezeichnung einer angelernten Taste.
+
+    Kodi erkennt langes Drücken nur am Zusatz, nicht an der Nummer.
+    """
+    code = int(code)
+    return 'key id="{}"{}'.format(
+        code & KEY_NUMBER, ' mod="longpress"' if code & LONG_PRESS else '')
+
+
+def broken_code(text):
+    """Nummer einer Taste, die so nie gelten konnte (bis Version 1.5.0), oder None."""
+    for number in re.findall(r'<key id="(\d+)">', text):
+        if int(number) > KEY_NUMBER:
+            return int(number)
+    return None
+
+
 def for_learned(code, kind):
     """Belegung für eine fest angelernte Taste."""
-    key = 'key id="{}"'.format(int(code))
-    return _document({section: {'keyboard': [(key, LEARNED[kind][1])]}
+    return _document({section: {'keyboard': [(learned_key(code), LEARNED[kind][1])]}
                       for section in ('global',) + FILM})
 
 

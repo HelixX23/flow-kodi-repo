@@ -39,6 +39,10 @@ msgctxt "#30106"
 msgid "Recordings"
 msgstr "Aufnahmen"
 
+msgctxt "#30107"
+msgid "Camera button"
+msgstr "Kamera-Knopf"
+
 msgctxt "#30110"
 msgid "Frigate address"
 msgstr "Frigate-Adresse"
@@ -319,6 +323,10 @@ msgctxt "#30206"
 msgid "Watch past events."
 msgstr "Vergangene Ereignisse ansehen."
 
+msgctxt "#30207"
+msgid "Button in the player bar that opens your cameras during a video."
+msgstr "Knopf in der Playerleiste, der während eines Videos die Kameras öffnet."
+
 msgctxt "#30210"
 msgid "For example 192.168.1.10:5000 (no login) or https://192.168.1.10:8971 (with login). Port 5000 is used if none is given."
 msgstr "Zum Beispiel 192.168.1.10:5000 (ohne Anmeldung) oder https://192.168.1.10:8971 (mit Anmeldung). Ohne Port wird 5000 verwendet."
@@ -476,8 +484,8 @@ msgid "How long the camera zooms on a short key press or one notch of the mouse 
 msgstr "So lange zoomt die Kamera bei einem kurzen Tastendruck oder einer Raste am Mausrad. Lässt sich auch im Livebild mit OK ändern."
 
 msgctxt "#30290"
-msgid "An extra button that always works: it opens the live view while a tile is visible, otherwise a camera selection. Press it again to return to your video."
-msgstr "Zusätzliche Taste, die immer gilt: Während einer Einblendung öffnet sie das Livebild, sonst eine Kameraauswahl. Noch einmal drücken führt zurück zum Film."
+msgid "An extra button that always works: it opens the live view while a tile is visible, otherwise the camera overview. Press it again to return to your video."
+msgstr "Zusätzliche Taste, die immer gilt: Während einer Einblendung öffnet sie das Livebild, sonst die Kameraübersicht. Noch einmal drücken führt zurück zum Film."
 
 msgctxt "#30291"
 msgid "Releases the button. Please do this before uninstalling the add-on."
@@ -531,6 +539,98 @@ msgctxt "#30333"
 msgid "Releases the button. Please do this before uninstalling the add-on."
 msgstr "Gibt die Taste wieder frei. Bitte vor dem Deinstallieren des Addons ausführen."
 
+msgctxt "#30340"
+msgid "Show button in the player bar"
+msgstr "Knopf in der Playerleiste anzeigen"
+
+msgctxt "#30341"
+msgid "Button opens"
+msgstr "Knopf öffnet"
+
+msgctxt "#30342"
+msgid "Overview of all cameras"
+msgstr "Übersicht aller Kameras"
+
+msgctxt "#30343"
+msgid "Live view of one camera"
+msgstr "Livebild einer bestimmten Kamera"
+
+msgctxt "#30344"
+msgid "Birdseye (Frigate's combined view)"
+msgstr "Birdseye (Gesamtansicht von Frigate)"
+
+msgctxt "#30345"
+msgid "List of recent events"
+msgstr "Liste der letzten Ereignisse"
+
+msgctxt "#30346"
+msgid "Choose camera …"
+msgstr "Kamera auswählen …"
+
+msgctxt "#30347"
+msgid "Camera"
+msgstr "Kamera"
+
+msgctxt "#30348"
+msgid "Place button …"
+msgstr "Knopf platzieren …"
+
+msgctxt "#30349"
+msgid "Size"
+msgstr "Größe"
+
+msgctxt "#30350"
+msgid "Appears next to play and stop when you press OK or move the mouse during a video. Back always returns to the same position in your video."
+msgstr "Erscheint neben Wiedergabe und Stopp, sobald du im Film OK drückst oder die Maus bewegst. Zurück führt aus jeder Ansicht wieder an dieselbe Stelle im Film."
+
+msgctxt "#30351"
+msgid "Which view appears. If there is no live stream for the camera or Birdseye, the overview opens instead."
+msgstr "Welche Ansicht erscheint. Gibt es für die Kamera oder Birdseye kein Livebild, öffnet sich die Übersicht."
+
+msgctxt "#30356"
+msgid "Loads the camera list from Frigate."
+msgstr "Lädt die Kameraliste aus Frigate."
+
+msgctxt "#30357"
+msgid "Frigate camera name."
+msgstr "Technischer Name aus Frigate."
+
+msgctxt "#30358"
+msgid "Shows the player bar. Move the button with the arrows or click with the mouse, OK saves. The place is remembered separately for each skin."
+msgstr "Zeigt die Playerleiste. Mit den Pfeilen verschieben oder mit der Maus klicken, OK speichert. Kodi merkt sich den Platz für jede Oberfläche getrennt."
+
+msgctxt "#30359"
+msgid "100% is the same size as the neighbouring buttons."
+msgstr "100 % ist so groß wie die Knöpfe daneben."
+
+msgctxt "#30360"
+msgid "Reached with"
+msgstr "Erreichbar mit"
+
+msgctxt "#30361"
+msgid "Down arrow"
+msgstr "Pfeil nach unten"
+
+msgctxt "#30362"
+msgid "Up arrow"
+msgstr "Pfeil nach oben"
+
+msgctxt "#30363"
+msgid "Mouse only"
+msgstr "Nur mit der Maus"
+
+msgctxt "#30364"
+msgid "Reset button"
+msgstr "Knopf zurücksetzen"
+
+msgctxt "#30370"
+msgid "This arrow key jumps to the camera button in the player bar. In the default skin it also sits between the left and right buttons."
+msgstr "Mit dieser Pfeiltaste springst du in der Playerleiste zum Kamera-Knopf. In der Standard-Oberfläche liegt er außerdem zwischen den Knöpfen links und rechts."
+
+msgctxt "#30374"
+msgid "Restores place, size and arrow key for the current skin."
+msgstr "Stellt Platz, Größe und Pfeiltaste für die aktuelle Oberfläche wieder her."
+
 msgctxt "#30400"
 msgid "Show a camera now"
 msgstr "Kamera jetzt einblenden"
@@ -558,10 +658,6 @@ msgstr "an"
 msgctxt "#30406"
 msgid "off"
 msgstr "aus"
-
-msgctxt "#30407"
-msgid "Open live view of a camera"
-msgstr "Livebild einer Kamera öffnen"
 
 msgctxt "#30420"
 msgid "Please enter the Frigate address in the settings first."
@@ -664,8 +760,8 @@ msgid "Kodi needs this button itself. Please choose another one."
 msgstr "Diese Taste braucht Kodi selbst. Bitte eine andere wählen."
 
 msgctxt "#30454"
-msgid "The button is set up. It opens the live view while an overlay is visible, otherwise a camera selection."
-msgstr "Die Taste ist eingerichtet. Während einer Einblendung öffnet sie das Livebild, sonst eine Kameraauswahl."
+msgid "The button is set up. It opens the live view while an overlay is visible, otherwise the camera overview."
+msgstr "Die Taste ist eingerichtet. Während einer Einblendung öffnet sie das Livebild, sonst die Kameraübersicht."
 
 msgctxt "#30455"
 msgid "The button has been released."
@@ -986,3 +1082,55 @@ msgstr "1 Ereignis"
 msgctxt "#30633"
 msgid "Event list with moving preview"
 msgstr "Ereignisliste mit bewegter Vorschau"
+
+msgctxt "#30640"
+msgid "Camera overview"
+msgstr "Kameraübersicht"
+
+msgctxt "#30641"
+msgid "OK: open  ·  Back: close"
+msgstr "OK: öffnen  ·  Zurück: schließen"
+
+msgctxt "#30642"
+msgid "Past events"
+msgstr "Vergangene Ereignisse"
+
+msgctxt "#30643"
+msgid "Birdseye"
+msgstr "Birdseye"
+
+msgctxt "#30644"
+msgid "Left/right: next camera  ·  Back: overview"
+msgstr "Links/Rechts: nächste Kamera  ·  Zurück: Übersicht"
+
+msgctxt "#30645"
+msgid "no picture"
+msgstr "kein Bild"
+
+msgctxt "#30646"
+msgid "Birdseye is not shared by Frigate. It needs \"restream: true\" there."
+msgstr "Birdseye ist in Frigate nicht freigegeben. Nötig ist dort „restream: true“."
+
+msgctxt "#30647"
+msgid "Page {} of {}"
+msgstr "Seite {} von {}"
+
+msgctxt "#30648"
+msgid "No camera has been chosen for the button yet."
+msgstr "Für den Knopf ist noch keine Kamera ausgewählt."
+
+msgctxt "#30649"
+msgid "Loading cameras …"
+msgstr "Kameras werden geladen …"
+
+msgctxt "#30670"
+msgid "Arrows: move  ·  OK: save  ·  Back: cancel"
+msgstr "Pfeile: verschieben  ·  OK: speichern  ·  Zurück: abbrechen"
+
+msgctxt "#30671"
+msgid "The place of the button has been saved."
+msgstr "Der Platz des Knopfs ist gespeichert."
+
+msgctxt "#30672"
+msgid "The button is back to its defaults."
+msgstr "Der Knopf ist wieder wie am Anfang."

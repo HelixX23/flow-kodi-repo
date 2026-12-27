@@ -5,8 +5,10 @@ import time
 
 import xbmc
 
-from . import archive, kodi, live, screen
-from .client import FrigateError, camera_names, live_stream, pretty
+from . import archive, keyreload, keys, kodi, live, screen
+from .bar import BarButton
+from .client import (BIRDSEYE, FrigateError, birdseye_shared, camera_names,
+                     live_stream, pretty)
 from .overlay import Overlay
 from .ptz import PtzControl
 from .push import PushChannel
@@ -21,6 +23,8 @@ CONFIG_REFRESH_SECONDS = 1800
 # Mit Sofortmeldungen ist die Abfrage nur noch ein Sicherheitsnetz
 POLL_WITH_PUSH = 20
 WAITING_CHECK_SECONDS = 1.0
+REPEAT_SECONDS = 0.8
+VIEW_OVERVIEW, VIEW_CAMERA, VIEW_BIRDSEYE, VIEW_EVENTS = range(4)
 IN_FILM = 'Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation)'
 
 
@@ -53,11 +57,15 @@ class Service:
         self._tracker = EventTracker(self._settings.event_filter())
         self._overlay = Overlay(
             self._client, self._settings, self._monitor.abortRequested)
-        self._live = live.LiveView(self._overlay, self._live_unavailable,
-                                   lambda: screen.ask(screen.EVENTS))
+        self._live = live.LiveView(self._overlay, self._live_unavailable, screen.cover)
         self._ptz = PtzControl()
+        self._bar = BarButton()
         self._told_player = None
-        screen.tell(screen.EVENTS, None)
+        self._refused = 0           # zählt Kameras ohne Livebild
+        self._from_bar = False
+        self._toggled_at = 0
+        for name in (screen.EVENTS, screen.OVERVIEW, screen.PLACING):
+            screen.tell(name, None)
         archive.sweep(kodi.recordings_folder(), 3600)
         self._push = None
         self._next_poll = 0
@@ -83,6 +91,7 @@ class Service:
 
     def run(self):
         kodi.log('Dienst gestartet')
+        keys.repair()
         if not self._settings.url:
             kodi.notify(kodi.addon().getAddonInfo('name'), kodi.text(30420))
         self._start_push()
@@ -98,14 +107,19 @@ class Service:
                 if self._client and self._settings.enabled:
                     self._watch()
                 self._live.tick()
+                if self._bar.tick(self._settings):
+                    self._open_view()
                 self._offer_steering()
                 self._tell_player()
+                keyreload.tick()
                 if self._monitor.waitForAbort(0.1):
                     break
         finally:
             self._ptz.halt()
+            self._bar.release()
             self._stop_push(wait=True)
             self._overlay.stop()
+            keyreload.finish()
             kodi.log('Dienst beendet')
 
     def _reload(self):
@@ -229,8 +243,8 @@ class Service:
         look = self._rules.decide(segment, clock.tm_hour * 60 + clock.tm_min)
         if look is None:
             result = ' (Ruhezeit)'
-        elif screen.ask(screen.EVENTS).get('visible'):
-            result = ' (Ereignisliste ist offen)'
+        elif screen.cover().get('visible'):
+            result = ' (Übersicht oder Ereignisliste ist offen)'
         elif self._live.busy and self._live.camera == segment.camera:
             result = ' (Livebild läuft bereits)'
         elif self._overlay.show_event(segment, self._caption(segment), look):
@@ -240,13 +254,14 @@ class Service:
         kodi.log('Ereignis {} auf {}: {}{}'.format(
             segment.severity, segment.camera, ', '.join(segment.labels) or '-', result))
 
-    def _refresh_config(self):
+    def _refresh_config(self, force=False):
         now = time.monotonic()
-        if self._names and now - self._config_at < CONFIG_REFRESH_SECONDS:
+        if not force and self._names and now - self._config_at < CONFIG_REFRESH_SECONDS:
             return
         config = self._client.config()
         self._names = camera_names(config)
-        self._streams = {name: live_stream(config, name) for name in self._names}
+        self._streams = {BIRDSEYE: BIRDSEYE if birdseye_shared(config) else ''}
+        self._streams.update((name, live_stream(config, name)) for name in self._names)
         self._config_at = now
 
     def _failed(self, error):
@@ -279,11 +294,12 @@ class Service:
         """Menü im Livebild, bei drehbaren Kameras auch Schwenken und Zoomen."""
         wanted = self._client is not None and self._live.busy
         self._ptz.update(self._client, self._live.camera if wanted else None,
-                         self._live.on_screen if wanted else None, self._settings.ptz)
+                         self._live.on_screen if wanted else None,
+                         self._settings.ptz and self._live.camera != BIRDSEYE)
 
     def _tell_player(self):
-        """Hält die Ereignisliste auf dem Laufenden."""
-        state = self._live.report()
+        """Hält Ereignisliste und Übersicht auf dem Laufenden."""
+        state = dict(self._live.report(), refused=self._refused)
         if state != self._told_player:
             self._told_player = state
             screen.tell(screen.PLAYER, state)
@@ -304,6 +320,8 @@ class Service:
                 self._live.close()
         elif command == 'events_closed':
             self._live.release()
+        elif command == 'open' and self._client and data.get('camera'):
+            self._open_camera(str(data['camera']))
         elif command == 'tile_open':
             self._open_tile()
         elif command == 'tile_close':
@@ -311,7 +329,11 @@ class Service:
         elif command == 'tile_click' and data.get('camera'):
             self._clicked(data.get('wish'), str(data['camera']))
         elif command == 'live' and self._client:
-            self._toggle_live(str(data.get('camera') or ''))
+            # Eine gehaltene Taste meldet sich viele Male in der Sekunde
+            held = time.monotonic() - self._toggled_at < REPEAT_SECONDS
+            self._toggled_at = time.monotonic()
+            if not held:
+                self._toggle_live(str(data.get('camera') or ''))
         elif command == 'show' and self._client and data.get('camera'):
             camera = str(data['camera'])
             look = self._rules.look(camera)
@@ -324,6 +346,9 @@ class Service:
 
     def _toggle_live(self, camera):
         """Eine Taste für alles: öffnen, und beim zweiten Druck zurück."""
+        if not camera and screen.ask(screen.OVERVIEW).get('visible'):
+            screen.tell(screen.OVERVIEW_CLOSE, '1')
+            return
         if self._overlay.is_large():
             self._overlay.hide()
             return
@@ -332,7 +357,7 @@ class Service:
             self._live.close()
             return
         if not camera:
-            xbmc.executebuiltin('RunScript({},live)'.format(kodi.ADDON_ID))
+            _run_script('overview')
             return
         self._open_camera(camera)
 
@@ -362,17 +387,47 @@ class Service:
         else:
             self._open_camera(camera)
 
-    def _open_camera(self, camera):
+    def _open_view(self):
+        """Der Kamera-Knopf in der Playerleiste wurde gedrückt."""
+        xbmc.executebuiltin('Dialog.Close(videoosd)')
+        name = kodi.addon().getAddonInfo('name')
+        view, camera = self._settings.bar_view, self._settings.bar_camera
+        if self._client is None:
+            kodi.notify(name, kodi.text(30420))
+        elif view == VIEW_EVENTS:
+            if self._live.clip_running:
+                self._live.close()      # die Liste wartet schon darunter
+            else:
+                _run_script('events')
+        elif view == VIEW_BIRDSEYE:
+            self._open_camera(BIRDSEYE, from_bar=True)
+        elif view == VIEW_CAMERA and camera:
+            self._open_camera(camera, from_bar=True)
+        else:
+            if view == VIEW_CAMERA:
+                kodi.notify(name, kodi.text(30648))
+            _run_script('overview')
+
+    def _open_camera(self, camera, from_bar=False):
+        """from_bar: Ohne Livebild soll sich stattdessen die Übersicht öffnen."""
+        self._from_bar = from_bar
         title = self._title(camera)
-        if self._settings.live_as_picture:
+        as_picture = self._settings.live_as_picture
+        if as_picture and camera != BIRDSEYE:
             self._overlay.show_large(camera, title)
             return
         try:
             self._refresh_config()
+            if not self._streams.get(camera):
+                self._refresh_config(force=True)    # vielleicht gerade eingerichtet
         except FrigateError as error:
             kodi.notify(title, kodi.error_text(error), True)
+            self._show_instead(camera, title, large=False)
             return
         stream = self._streams.get(camera)
+        if as_picture and stream:
+            self._overlay.show_large(camera, title)
+            return
         if not stream:
             self._live_unavailable(camera, title, live.StreamError.MISSING)
             return
@@ -382,11 +437,27 @@ class Service:
             stream, settings.live_username, settings.live_password)
 
     def _live_unavailable(self, camera, title, reason):
-        """Ohne Livestream gibt es wenigstens ein großes Bild."""
+        """Ohne Livestream gibt es wenigstens Einzelbilder."""
         texts = {live.StreamError.AUTH: 30444, live.StreamError.MISSING: 30443}
-        kodi.notify(title, kodi.text(texts.get(reason, 30441)), True)
-        self._overlay.show_large(camera, title)
+        number = texts.get(reason, 30441)
+        shared = bool(self._streams.get(camera))
+        if camera == BIRDSEYE and not shared:
+            number = 30646
+        kodi.notify(title, kodi.text(number), True, seconds=8)
+        self._show_instead(camera, title, large=camera != BIRDSEYE or shared)
+
+    def _show_instead(self, camera, title, large):
+        if screen.ask(screen.OVERVIEW).get('visible'):
+            self._refused += 1      # die Übersicht zeigt die Kamera selbst groß
+        elif self._from_bar:
+            _run_script('overview', camera)
+        elif large:
+            self._overlay.show_large(camera, title)
+
+
+def _run_script(*arguments):
+    xbmc.executebuiltin('RunScript({})'.format(','.join((kodi.ADDON_ID,) + arguments)))
 
 
 def main():
-    Service().run()
+    screen.while_enabled(lambda: Service().run())

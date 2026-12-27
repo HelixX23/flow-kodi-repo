@@ -492,6 +492,144 @@
                 </setting>
             </group>
         </category>
+        <category id="bar" label="30107" help="30207">
+            <group id="1">
+                <setting id="bar_button" type="boolean" label="30340" help="30350">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+            </group>
+            <group id="2">
+                <setting id="bar_view" type="integer" label="30341" help="30351">
+                    <level>0</level>
+                    <default>0</default>
+                    <constraints>
+                        <options>
+                            <option label="30342">0</option>
+                            <option label="30343">1</option>
+                            <option label="30344">2</option>
+                            <option label="30345">3</option>
+                        </options>
+                    </constraints>
+                    <dependencies>
+                        <dependency type="visible">
+                            <condition operator="is" setting="bar_button">true</condition>
+                        </dependency>
+                    </dependencies>
+                    <control type="list" format="string">
+                        <heading>30341</heading>
+                    </control>
+                </setting>
+                <setting id="select_bar_camera" type="action" label="30346" help="30356">
+                    <level>0</level>
+                    <data>RunScript($ID,bar_camera)</data>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <dependencies>
+                        <dependency type="visible">
+                            <condition operator="is" setting="bar_view">1</condition>
+                        </dependency>
+                    </dependencies>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
+                </setting>
+                <setting id="bar_camera" type="string" label="30347" help="30357">
+                    <level>0</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <dependencies>
+                        <dependency type="visible">
+                            <condition operator="is" setting="bar_view">1</condition>
+                        </dependency>
+                    </dependencies>
+                    <control type="edit" format="string">
+                        <heading>30347</heading>
+                    </control>
+                </setting>
+            </group>
+            <group id="3">
+                <setting id="place_bar" type="action" label="30348" help="30358">
+                    <level>0</level>
+                    <data>RunScript($ID,bar_place)</data>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <dependencies>
+                        <dependency type="visible">
+                            <condition operator="is" setting="bar_button">true</condition>
+                        </dependency>
+                    </dependencies>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
+                </setting>
+                <setting id="bar_size" type="integer" label="30349" help="30359">
+                    <level>0</level>
+                    <default>100</default>
+                    <constraints>
+                        <minimum>50</minimum>
+                        <step>10</step>
+                        <maximum>200</maximum>
+                    </constraints>
+                    <dependencies>
+                        <dependency type="visible">
+                            <condition operator="is" setting="bar_button">true</condition>
+                        </dependency>
+                    </dependencies>
+                    <control type="slider" format="integer">
+                        <popup>false</popup>
+                        <formatlabel>14047</formatlabel>
+                    </control>
+                </setting>
+                <setting id="bar_reach" type="integer" label="30360" help="30370">
+                    <level>0</level>
+                    <default>0</default>
+                    <constraints>
+                        <options>
+                            <option label="30361">0</option>
+                            <option label="30362">1</option>
+                            <option label="30363">2</option>
+                        </options>
+                    </constraints>
+                    <dependencies>
+                        <dependency type="visible">
+                            <condition operator="is" setting="bar_button">true</condition>
+                        </dependency>
+                    </dependencies>
+                    <control type="list" format="string">
+                        <heading>30360</heading>
+                    </control>
+                </setting>
+                <setting id="reset_bar" type="action" label="30364" help="30374">
+                    <level>0</level>
+                    <data>RunScript($ID,bar_reset)</data>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <dependencies>
+                        <dependency type="visible">
+                            <condition operator="is" setting="bar_button">true</condition>
+                        </dependency>
+                    </dependencies>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
+                </setting>
+                <setting id="bar_places" type="string" label="0" help="">
+                    <level>4</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string"/>
+                </setting>
+            </group>
+        </category>
         <category id="recordings" label="30106" help="30206">
             <group id="1">
                 <setting id="open_events" type="action" label="30320" help="30330">

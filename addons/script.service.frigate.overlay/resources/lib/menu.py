@@ -2,7 +2,7 @@
 """Menü des Addons und Befehle für RunScript(...)."""
 import xbmcgui
 
-from . import events, keymaps, keys, kodi, ptz
+from . import events, keymaps, keys, kodi, overview, placing, ptz
 from .client import FrigateError, camera_names, object_labels, zone_names
 from .rules import read_overrides, write_overrides
 
@@ -31,27 +31,37 @@ def main(arguments):
         ptz.run_remote()
     elif command == 'events':
         events.show(arguments[1].strip() if len(arguments) > 1 else '')
+    elif command == 'overview':
+        overview.show(arguments[1].strip() if len(arguments) > 1 else '')
+    elif command == 'bar_place':
+        placing.place()
+    elif command == 'bar_reset':
+        placing.reset()
+        kodi.open_settings()
+    elif command == 'bar_camera':
+        _bar_camera()
+        kodi.open_settings()
     elif command == 'cameras':
         _camera_rules()
-        kodi.addon().openSettings()
+        kodi.open_settings()
     elif command == 'learn_key':
         keys.learn(keymaps.LIVE)
-        kodi.addon().openSettings()
+        kodi.open_settings()
     elif command == 'forget_key':
         keys.forget(keymaps.LIVE)
-        kodi.addon().openSettings()
+        kodi.open_settings()
     elif command == 'learn_events_key':
         keys.learn(keymaps.EVENTS)
-        kodi.addon().openSettings()
+        kodi.open_settings()
     elif command == 'forget_events_key':
         keys.forget(keymaps.EVENTS)
-        kodi.addon().openSettings()
+        kodi.open_settings()
     elif command == 'test':
         _test()
-        kodi.addon().openSettings()
+        kodi.open_settings()
     elif command in SELECTIONS:
         _select(*SELECTIONS[command])
-        kodi.addon().openSettings()
+        kodi.open_settings()
     else:
         _menu()
 
@@ -59,17 +69,17 @@ def main(arguments):
 def _menu():
     settings = kodi.Settings()
     if not settings.url:
-        kodi.addon().openSettings()
+        kodi.open_settings()
         return
     state = kodi.text(30405 if settings.enabled else 30406)
     entries = [
+        (kodi.text(30640), overview.show),
         (kodi.text(30600), events.show),
         (kodi.text(30400), lambda: _show([])),
-        (kodi.text(30407), lambda: _live([])),
         (kodi.text(30401), lambda: kodi.tell_service('hide')),
         (kodi.text(30402).format(state), _toggle),
         (kodi.text(30403), _test),
-        (kodi.text(30404), lambda: kodi.addon().openSettings()),
+        (kodi.text(30404), kodi.open_settings),
     ]
     choice = xbmcgui.Dialog().select(
         kodi.addon().getAddonInfo('name'), [title for title, _ in entries])
@@ -117,9 +127,17 @@ def _show(arguments):
 
 
 def _live(arguments):
-    camera = arguments[0].strip() if arguments else _choose_camera(30407)[0]
+    camera = arguments[0].strip() if arguments else ''
     if camera:
         kodi.tell_service('live', {'camera': camera})
+    else:
+        overview.show()
+
+
+def _bar_camera():
+    camera = _choose_camera(30346)[0]
+    if camera:
+        kodi.addon().setSetting('bar_camera', camera)
 
 
 def _choose_camera(heading):

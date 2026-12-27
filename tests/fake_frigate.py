@@ -74,6 +74,7 @@ class FakeFrigate:
                                   'zones': {}, 'ui': {'order': 2}},
                 'alt': {'enabled': False},
             },
+            'birdseye': {'enabled': True, 'restream': False},
             'go2rtc': {'streams': {'einfahrt_hd': ['rtsp://x'], 'haustuer': ['rtsp://y']}},
         }
         owner = self
@@ -154,6 +155,15 @@ class FakeFrigate:
 
     def set_ptz(self, camera, info):
         self.ptz[camera] = info
+
+    def set_birdseye(self, restream):
+        self.config['birdseye']['restream'] = restream
+
+    def add_cameras(self, count):
+        for number in range(count):
+            self.config['cameras']['kamera_{}'.format(number + 1)] = {
+                'enabled': True, 'objects': {'track': ['person']}, 'zones': {},
+                'ui': {'order': 10 + number}}
 
     def cut_push(self):
         """Kanal kappen und nicht wieder annehmen."""
@@ -263,7 +273,9 @@ class FakeFrigate:
                 return self.send_clip(request, self.clip(*span))
         if len(pieces) == 4 and pieces[3] == 'latest.jpg':
             camera = unquote(pieces[2])
-            if camera in self.config['cameras']:
+            birdseye = self.config['birdseye']
+            if camera in self.config['cameras'] or (
+                    camera == 'birdseye' and birdseye['enabled'] and birdseye['restream']):
                 height = int(query.get('h' if self.old_style else 'height', 720))
                 return self.answer(request, 200, self.picture(
                     camera, height, query.get('bbox') == '1'), 'image/jpeg')
