@@ -32,20 +32,25 @@ PREVIEW_SECONDS = 100
 MIN_FREE_BYTES = 200 * 1024 * 1024
 CHUNK = 256 * 1024
 
-Entry = namedtuple('Entry', 'segment thumb')
+Entry = namedtuple('Entry', 'segment thumb seen summary')
+Entry.__new__.__defaults__ = (False, None)
+# Was eine KI in Frigate geschrieben hat. level: 0 bis 2, None ohne Einschätzung
+Summary = namedtuple('Summary', 'title text level concerns')
 
 
 # -- Liste ---------------------------------------------------------------------
 
 def load(client, cameras=(), severities=(ALERT,), labels=(), before=None, after=None,
-         limit=PAGE):
+         limit=PAGE, new_only=False):
     """Eine Seite Ereignisse, neueste zuerst. Rückgabe: (Einträge, ob mehr folgt)."""
     found, more = {}, False
     for severity in severities:
-        items = client.history(severity, cameras, labels, before, after, limit)
+        items = client.history(
+            severity, cameras, labels, before, after, limit, new_only)
         more = more or len(items) >= limit
         for item in items:
-            entry = Entry(parse_segment(item), _thumb_path(item.get('thumb_path')))
+            entry = Entry(parse_segment(item), _thumb_path(item.get('thumb_path')),
+                          bool(item.get('has_been_reviewed')), parse_summary(item))
             if entry.segment.start is not None:
                 found[entry.segment.id] = entry
     entries = sorted(found.values(), key=lambda entry: -entry.segment.start)
@@ -54,6 +59,37 @@ def load(client, cameras=(), severities=(ALERT,), labels=(), before=None, after=
         # dahinter etwas. Bis dorthin ist die Liste vollständig.
         entries = entries[:limit]
     return entries, more
+
+
+def export_path(item):
+    """Adresse der gesicherten Aufnahme im Webserver oder ''."""
+    _, found, rest = str(item.get('video_path') or '').partition('/exports/')
+    return '/exports/' + quote(rest) if found else ''
+
+
+def export_entry(item):
+    """Eintrag, mit dem sich das Vorschaubild laden lässt."""
+    return Entry(parse_segment({'id': 'export-{}'.format(item.get('id')),
+                                'camera': item.get('camera') or ''}),
+                 _thumb_path(item.get('thumb_path')))
+
+
+def parse_summary(item):
+    """KI-Beschreibung oder None. Es gibt sie erst, wenn das Ereignis vorbei ist."""
+    found = (item.get('data') or {}).get('metadata')
+    if not isinstance(found, dict):
+        return None
+    title = str(found.get('title') or '').strip()
+    text = str(found.get('scene') or found.get('shortSummary') or '').strip()
+    if not (title or text):
+        return None
+    try:
+        level = max(0, min(2, int(found.get('potential_threat_level') or 0)))
+    except (TypeError, ValueError):
+        level = 0
+    concerns = found.get('other_concerns')
+    return Summary(title or text, text, level, tuple(
+        str(concern) for concern in (concerns if isinstance(concerns, list) else ())))
 
 
 def severities(alerts_only):
@@ -100,9 +136,9 @@ def fetch_thumb(client, entry):
     """Standbild als (Endung, Daten) oder None."""
     if entry.thumb:
         try:
-            data = client.picture(entry.thumb)
+            data = _thumb(client, entry.thumb)
             if _is_picture(data):
-                return '.webp', data
+                return '.webp' if data[:4] == b'RIFF' else '.jpg', data
         except FrigateError as error:
             if error.reason != FrigateError.NOT_FOUND:
                 raise
@@ -116,6 +152,16 @@ def fetch_thumb(client, entry):
             if error.reason != FrigateError.NOT_FOUND:
                 raise
     return None
+
+
+def _thumb(client, path):
+    try:
+        return client.picture(path)
+    except FrigateError as error:
+        # Ältere Versionen kennen Bilder aus Aufnahmen nur als PNG
+        if error.reason != FrigateError.NOT_FOUND or '/snapshot.jpg' not in path:
+            raise
+        return client.picture(path.replace('/snapshot.jpg', '/snapshot.png'))
 
 
 def fetch_preview(client, entry, now):

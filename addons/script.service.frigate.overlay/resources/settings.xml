@@ -655,6 +655,16 @@
                         <heading>30321</heading>
                     </control>
                 </setting>
+                <setting id="events_new_only" type="boolean" label="30737" help="30738">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="events_mark_seen" type="boolean" label="30735" help="30736">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
             </group>
             <group id="2">
                 <setting id="learn_events_key" type="action" label="30322" help="30332">

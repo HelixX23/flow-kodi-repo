@@ -20,7 +20,8 @@ sys.path.insert(0, str(ROOT / 'tests'))
 
 from fake_frigate import PLAIN_JPEG, FakeFrigate, frame  # noqa: E402
 from resources.lib import client as frigate  # noqa: E402
-from resources.lib import archive, keymaps, layout, ptzmotor, rules  # noqa: E402
+from resources.lib import (archive, keymaps, layout, ptzmotor, rules,  # noqa: E402
+                           status, switches, timeline)
 from resources.lib.push import PushChannel  # noqa: E402
 from resources.lib.tracker import EventFilter, EventTracker, parse_segment  # noqa: E402
 from resources.lib.websocket import WebSocket, WebSocketClosed  # noqa: E402
@@ -579,6 +580,263 @@ class ArchiveTest(unittest.TestCase):
             os.utime(path, (time.time() - age,) * 2)
         archive.sweep(self.folder, 3600)
         self.assertEqual(os.listdir(self.folder), ['neu.mp4'])
+
+
+class SeenTest(unittest.TestCase):
+    def setUp(self):
+        self.server = FakeFrigate(credentials=('tv', 'geheim'))
+        self.addCleanup(self.server.stop)
+        self.client = frigate.FrigateClient(self.server.url, 'tv', 'geheim')
+        self.addCleanup(self.client.close)
+
+    def seen(self, **query):
+        return {entry.segment.id: entry.seen for entry in archive.load(self.client, **query)[0]}
+
+    def test_seen_and_new(self):
+        for old_style in (False, True):
+            self.server.old_style = old_style
+            self.server.forget()
+            for name in 'abc':
+                self.server.start_event(name, 'einfahrt')
+            self.assertEqual(self.seen(), {'a': False, 'b': False, 'c': False})
+            self.client.mark_seen(['a', 'b'])
+            self.assertEqual(self.seen(), {'a': True, 'b': True, 'c': False})
+            self.assertEqual(self.seen(new_only=True), {'c': False})
+            self.client.mark_new('b')
+            self.assertEqual(self.seen(new_only=True), {'b': False, 'c': False})
+
+    def test_login_expires_before_a_change(self):
+        self.server.start_event('a', 'einfahrt')
+        self.client.version()
+        self.server.sessions.clear()
+        self.client.mark_seen(['a'])
+        self.assertEqual(self.seen(), {'a': True})
+
+    def test_refused_change(self):
+        with mock.patch.object(self.client, '_send', return_value=(403, {}, b'{}')):
+            with self.assertRaises(frigate.FrigateError) as caught:
+                self.client.mark_seen(['a'])
+        self.assertEqual(caught.exception.reason, frigate.FrigateError.FORBIDDEN)
+
+    def test_ai_summary(self):
+        self.server.start_event('a', 'einfahrt')
+        self.server.start_event('b', 'einfahrt')
+        self.server.reviews[0]['data']['metadata'] = {
+            'title': 'Paket abgelegt', 'scene': 'Eine Person stellt ein Paket ab.',
+            'potential_threat_level': 1, 'other_concerns': ['Paket liegt im Regen'],
+            'confidence': 0.9}
+        entries = {entry.segment.id: entry for entry in archive.load(self.client)[0]}
+        self.assertEqual(entries['b'].summary, archive.Summary(
+            'Paket abgelegt', 'Eine Person stellt ein Paket ab.', 1, ('Paket liegt im Regen',)))
+        self.assertIsNone(entries['a'].summary)
+        for strange in ({}, 'x', {'title': None}, None):
+            self.assertIsNone(archive.parse_summary({'data': {'metadata': strange}}))
+        self.assertEqual(archive.parse_summary({'data': {'metadata': {
+            'title': 'x', 'potential_threat_level': '7', 'other_concerns': None}}}).level, 2)
+
+
+class ExportTest(unittest.TestCase):
+    def test_save_and_play(self):
+        server = FakeFrigate(credentials=('tv', 'geheim'))
+        self.addCleanup(server.stop)
+        server.recorded = {'einfahrt': [(1000, 2000)]}
+        client = frigate.FrigateClient(server.url, 'tv', 'geheim')
+        self.addCleanup(client.close)
+        client.start_export('einfahrt', 1100, 1200.5, 'Einfahrt · Person')
+        item, = client.exports()
+        self.assertEqual((item['name'], item['span']), ('Einfahrt · Person', [1100, 1200.5]))
+        self.assertEqual(archive.export_path(item), '/exports/export0.mp4')
+        kind, data = archive.fetch_thumb(client, archive.export_entry(item))
+        self.assertTrue(kind == '.webp' and data)
+        address, _, options = client.media_address(archive.export_path(item)).partition('|')
+        self.assertEqual(address, server.url + '/exports/export0.mp4')
+        self.assertIn('Cookie=frigate_token%3Dtoken-1', options)
+        with self.assertRaises(frigate.FrigateError):
+            client.start_export('einfahrt', 5000, 5100, 'nichts')
+
+    def test_plain_address_without_login(self):
+        client = frigate.FrigateClient('http://nvr:5000')
+        self.assertEqual(client.media_address('/exports/a.mp4'),
+                         'http://nvr:5000/exports/a.mp4')
+
+
+class TimelineTest(unittest.TestCase):
+    DAY = 1766620800        # 25.12.2025, 0 Uhr UTC
+
+    def setUp(self):
+        self.server = FakeFrigate()
+        self.addCleanup(self.server.stop)
+        self.client = frigate.FrigateClient(self.server.url)
+        self.addCleanup(self.client.close)
+
+    def test_hours_are_real_moments(self):
+        start = self.DAY + 22 * 3600
+        self.server.recorded = {'einfahrt': [(start + 1800, start + 3 * 3600)]}
+        self.assertEqual([hour.start for hour in timeline.hours(self.client, 'einfahrt')],
+                         [start, start + 3600, start + 7200])
+        self.assertEqual(self.server.requests[-1][2], {'timezone': 'utc'})
+        self.assertEqual(timeline.hours(self.client, 'haustuer'), [])
+
+    def test_strange_answers_are_skipped(self):
+        client = mock.Mock()
+        client.recording_summary.return_value = [
+            {'day': '2025-12-25', 'hours': [{'hour': '05'}, {'hour': 7, 'duration': 0},
+                                            {'hour': 'x'}, {}]}, {}]
+        self.assertEqual(timeline.hours(client, 'a'), [(self.DAY + 5 * 3600, 0)])
+
+    def load(self, begin, now):
+        hours = timeline.hours(self.client, 'einfahrt')
+        return timeline.load(self.client, 'einfahrt', hours, begin, now)
+
+    def test_pages_cover_everything_once(self):
+        begin, end = self.DAY + 130, self.DAY + 10 * 3600 + 40
+        self.server.recorded = {'einfahrt': [(begin, end)]}
+        entries, follows = self.load(self.DAY, end)
+        self.assertEqual(len(entries), 36)
+        while follows is not None:
+            page, follows = self.load(follows, end)
+            entries += page
+        self.assertEqual(entries[0].segment.start, begin)
+        self.assertEqual(entries[-1].segment.end, end)
+        self.assertTrue(all(a.segment.end == b.segment.start
+                            for a, b in zip(entries, entries[1:])))
+        self.assertEqual(len({entry.segment.id for entry in entries}), len(entries))
+
+    def test_starts_at_the_chosen_time(self):
+        self.server.recorded = {'einfahrt': [(self.DAY, self.DAY + 36000)]}
+        entries, _ = self.load(self.DAY + 3 * 3600, self.DAY + 36000)
+        self.assertEqual(entries[0].segment.start, self.DAY + 3 * 3600)
+
+    def test_gap_leads_to_the_next_recording(self):
+        late = self.DAY + 20 * 3600
+        self.server.recorded = {'einfahrt': [(self.DAY, self.DAY + 60), (late, late + 60)]}
+        entries, follows = self.load(self.DAY + 7200, late + 100)
+        self.assertEqual([entry.segment.start for entry in entries], [late])
+        self.assertIsNone(follows)
+        self.assertEqual(self.load(late + 7200, late + 7300), ([], None))
+
+    def test_events_show_in_their_block(self):
+        self.server.recorded = {'einfahrt': [(self.DAY, self.DAY + 1200)]}
+        self.server.start_event('a', 'einfahrt', 'detection', ('car',), start=self.DAY + 290)
+        self.server.end_event('a', self.DAY + 310)
+        self.server.start_event('b', 'einfahrt', 'alert', ('person',), start=self.DAY + 400)
+        self.server.end_event('b', self.DAY + 420)
+        self.server.start_event('c', 'haustuer', start=self.DAY + 700)
+        entries, _ = self.load(self.DAY, self.DAY + 1200)
+        self.assertEqual([(entry.segment.severity, entry.segment.labels) for entry in entries], [
+            ('detection', ('car',)), ('alert', ('car', 'person')), ('', ()), ('', ())])
+
+    def test_pictures_from_recordings(self):
+        self.server.recorded = {'einfahrt': [(self.DAY, self.DAY + 300)]}
+        entry = self.load(self.DAY, self.DAY + 300)[0][0]
+        for self.server.old_style in (False, True):
+            self.assertEqual(archive.fetch_thumb(self.client, entry), ('.jpg', PLAIN_JPEG))
+
+    def test_playback_stops_at_a_gap(self):
+        self.server.recorded = {'einfahrt': [
+            (self.DAY, self.DAY + 900), (self.DAY + 1500, self.DAY + 1800)]}
+        entries, _ = self.load(self.DAY, self.DAY + 1800)
+        parts = timeline.parts(entries, 150)
+        self.assertEqual(parts[0], (self.DAY, self.DAY + 150))
+        self.assertEqual(parts[-1][1], self.DAY + 900)
+        self.assertEqual(len(parts), 6)
+
+
+class SwitchTest(unittest.TestCase):
+    def setUp(self):
+        self.server = FakeFrigate()
+        self.addCleanup(self.server.stop)
+        self.client = frigate.FrigateClient(self.server.url)
+        self.addCleanup(self.client.close)
+        self.camera = self.server.config['cameras']['einfahrt']
+        self.camera.update(
+            enabled_in_config=True, detect={'enabled': True},
+            record={'enabled': True, 'enabled_in_config': True},
+            audio={'enabled': False, 'enabled_in_config': False})
+
+    def test_states(self):
+        self.camera['record']['enabled'] = False
+        found = switches.states(self.server.config, switches.read_activity(self.client))
+        self.assertEqual(found['einfahrt'], {
+            'enabled': True, 'detect': True, 'recordings': False, 'snapshots': False})
+        # Ohne Auskunft zählt die Konfiguration. Was dort fehlt, wird nicht geraten.
+        self.assertEqual(switches.states(self.server.config)['einfahrt'], {
+            'enabled': True, 'detect': True, 'recordings': False})
+
+    def test_camera_that_is_off_can_be_switched_on(self):
+        self.camera['enabled'] = False
+        self.assertNotIn('einfahrt', frigate.camera_names(self.server.config))
+        self.assertIn('einfahrt', switches.cameras(self.server.config))
+        self.assertNotIn('alt', switches.cameras(self.server.config))
+        self.assertTrue(switches.switch(self.client, 'einfahrt', 'enabled', True))
+        self.assertTrue(self.camera['enabled'])
+
+    def test_switch(self):
+        self.assertTrue(switches.switch(self.client, 'einfahrt', 'recordings', False))
+        self.assertFalse(self.camera['record']['enabled'])
+        self.assertEqual(self.server.switched, [('einfahrt/recordings/set', 'OFF')])
+
+    def test_refusal_is_noticed(self):
+        self.assertFalse(switches.switch(self.client, 'einfahrt', 'audio', True, 0.3))
+        self.server.role = 'viewer'
+        self.assertFalse(switches.switch(self.client, 'einfahrt', 'detect', False, 0.3))
+        self.assertTrue(self.camera['detect']['enabled'])
+
+    def test_role(self):
+        self.assertTrue(switches.may_switch(self.client.optional('/api/profile')))
+        self.server.role = 'viewer'
+        self.assertFalse(switches.may_switch(self.client.optional('/api/profile')))
+        self.server.role = None     # ältere Version
+        self.assertTrue(switches.may_switch(self.client.optional('/api/profile')))
+
+    def test_profiles(self):
+        self.assertEqual(switches.profiles(self.server.config), {})
+        self.server.config['profiles'] = {'away': {'friendly_name': 'Unterwegs'}, 'zu_hause': {}}
+        self.assertEqual(switches.profiles(self.server.config),
+                         {'away': 'Unterwegs', 'zu_hause': 'Zu hause'})
+
+        def active():
+            return switches.active_profile(self.client.optional('/api/profiles'))
+        self.assertEqual(active(), 'none')
+        self.assertTrue(switches.choose_profile(self.client, 'away'))
+        self.assertEqual(active(), 'away')
+        self.assertTrue(switches.choose_profile(self.client, switches.NO_PROFILE))
+        self.assertFalse(switches.choose_profile(self.client, 'fehlt', 0.3))
+        self.assertIsNone(switches.active_profile(None))
+
+
+class StatusTest(unittest.TestCase):
+    def test_read(self):
+        state = status.read({
+            'cameras': {'einfahrt': {'camera_fps': 5.1, 'detection_enabled': False},
+                        'haustuer': {'camera_fps': 0.0}},
+            'detectors': {'coral': {'inference_speed': 8.5}},
+            'cpu_usages': {'frigate.full_system': {'cpu': '12.3', 'mem': '40.0'}},
+            'service': {'version': '0.17.1-abc', 'latest_version': '0.18.0', 'uptime': 7200,
+                        'storage': {'/media/frigate/recordings': {
+                            'total': 1000.0, 'used': 250.0, 'free': 750.0}}}},
+            ['einfahrt', 'haustuer', 'neu'])
+        self.assertEqual(state.cameras, [
+            ('einfahrt', 5.1, False), ('haustuer', 0.0, True), ('neu', None, True)])
+        self.assertEqual(state.storage, (1000, 250, 750))
+        self.assertEqual((state.cpu, state.detectors), (12.3, [('coral', 8.5)]))
+        self.assertTrue(status.newer(state.version, state.latest))
+
+    def test_missing_values(self):
+        state = status.read({}, ['einfahrt'])
+        self.assertEqual((state.storage, state.cpu, state.uptime), (None, None, None))
+        for version, latest in (('0.18.0-x', '0.18.0'), ('0.18.1', '0.18.0'),
+                                ('', '0.18.0'), ('0.18.0', 'unknown'), ('dev-abc', '0.18.0')):
+            self.assertFalse(status.newer(version, latest), (version, latest))
+
+
+class AbilitiesTest(unittest.TestCase):
+    def test_only_what_is_set_up(self):
+        config = {'cameras': {'a': {'record': {'enabled': True}}, 'b': {},
+                              'c': {'enabled': False, 'record': {'enabled': True}}}}
+        self.assertEqual(frigate.abilities(config), {'recording': ['a'], 'search': False})
+        config['semantic_search'] = {'enabled': True}
+        self.assertTrue(frigate.abilities(config)['search'])
 
 
 class WebSocketTest(unittest.TestCase):

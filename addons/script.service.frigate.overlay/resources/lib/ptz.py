@@ -274,6 +274,8 @@ class _Remote:
                      lambda index=index: self._choose_step(index)) for index in kinds]
         entries.append((kodi.text(30642 if self._camera == BIRDSEYE else 30490),
                         self._recordings))
+        if self._camera in screen.ask(screen.ABILITIES).get('recording', ()):
+            entries.append((kodi.text(30655), self._timeline))
         entries.append((kodi.text(30640), self._all_cameras))
         entries.append((kodi.text(30486), self._leave))
         choice = self._ask(self._title, [title for title, _ in entries])
@@ -281,11 +283,14 @@ class _Remote:
             entries[choice][1]()
 
     def _recordings(self):
-        xbmc.executebuiltin('RunScript({},events,{})'.format(kodi.ADDON_ID, self._camera))
+        kodi.run_script('events', self._camera)
+
+    def _timeline(self):
+        kodi.run_script('recordings', self._camera)
 
     @staticmethod
     def _all_cameras():
-        xbmc.executebuiltin('RunScript({},overview)'.format(kodi.ADDON_ID))
+        kodi.run_script('overview')
 
     @staticmethod
     def _ask(heading, titles, preselect=-1):
