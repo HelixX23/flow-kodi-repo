@@ -30,9 +30,29 @@ Benötigt Frigate 0.14 oder neuer.
 | `192.168.1.10:5000` | keine, nur im eigenen Netz verwenden |
 | `https://192.168.1.10:8971` | Benutzername und Passwort. Bei Frigates eigenem Zertifikat **TLS-Zertifikat prüfen** ausschalten |
 
-Kodi speichert das Passwort unverschlüsselt. Lege dafür am besten einen eigenen Frigate-Benutzer mit der Rolle `viewer` an.
+Kodi speichert das Passwort unverschlüsselt. Lege dafür am besten einen eigenen Frigate-Benutzer mit der Rolle `viewer` an. Nur wer [Kameras vom Fernseher aus schalten](#kameras-schalten-und-systemstatus) möchte, braucht die Rolle `admin`.
 
 Kodi kann nur ein Video gleichzeitig abspielen. Die Kachel zeigt deshalb Einzelbilder (1 bis 5 pro Sekunde) ohne Ton.
+
+### Das Addon öffnen
+
+Kodi führt das Addon an zwei Stellen, und beide führen zu den Kameras:
+
+- **Videos → Video-Add-ons → Frigate Events Overlay** öffnet die Startseite.
+- **Addons → Programm-Addons → Frigate Events Overlay** öffnet ein kleines Menü. Dort lässt sich zusätzlich eine Kamera als Kachel einblenden, die automatische Einblendung ausschalten und die Verbindung testen. **Aufnahmen, Exporte und mehr …** führt von dort zur Startseite.
+
+| Auf der Startseite | Was es zeigt |
+| --- | --- |
+| Kameraübersicht | alle Kameras nebeneinander, laufend aktualisiert |
+| Livebilder | jede Kamera mit ihrem aktuellen Bild, OK öffnet das Livebild |
+| Ereignisliste mit bewegter Vorschau | was Frigate erkannt hat, siehe [Vergangene Ereignisse](#vergangene-ereignisse-und-aufnahmen) |
+| Ereignisse nach Kamera und Tag | dieselben Ereignisse zum Stöbern, mit Standbildern |
+| Durchgehende Aufnahmen | auch die Zeit zwischen den Ereignissen, siehe [Durchgehende Aufnahmen](#durchgehende-aufnahmen) |
+| Gesicherte Aufnahmen (Exporte) | was Frigate dauerhaft aufbewahrt |
+| Suche | findet Ereignisse nach einer Beschreibung wie „rotes Auto“ |
+| Kameras schalten, Systemstatus | siehe [Kameras schalten und Systemstatus](#kameras-schalten-und-systemstatus) |
+
+**Durchgehende Aufnahmen** und **Suche** erscheinen nur, wenn sie in Frigate eingeschaltet sind.
 
 ### Bedienung
 
@@ -69,7 +89,7 @@ Unter **Einstellungen → Kamera-Knopf** legst du fest:
 | Erreichbar mit | Pfeil nach unten, Pfeil nach oben oder nur mit der Maus |
 | Knopf zurücksetzen | Platz, Größe und Pfeiltaste wie am Anfang |
 
-Die **Kameraübersicht** zeigt alle Kameras mit laufend aktualisierten Bildern, bis zu 12 je Seite. OK öffnet das Livebild. Gibt es keines, erscheint die Kamera als großes Bild, Links und Rechts blättern dann weiter. Du findest die Übersicht auch im Menü des Addons und im Menü des Livebilds.
+Die **Kameraübersicht** zeigt alle Kameras mit laufend aktualisierten Bildern, bis zu 12 je Seite. OK öffnet das Livebild. Gibt es keines, erscheint die Kamera als großes Bild, Links und Rechts blättern dann weiter. Du findest die Übersicht auch im Menü des Addons, unter **Video-Add-ons** und im Menü des Livebilds.
 
 - Andere Oberflächen: In Estuary MOD V2 und Embuary sitzt der Knopf ebenfalls fertig in der Leiste. Bei allen übrigen steht er zunächst darüber, dann bitte einmal platzieren. Kodi merkt sich den Platz je Oberfläche.
 - Belegt eine Oberfläche die Taste Runter in der Leiste selbst, wähle **Pfeil nach oben**.
@@ -82,7 +102,7 @@ Voraussetzung ist ein Livestream in Frigate: Die Kamera muss unter `go2rtc` eing
 
 ### Drehbare Kameras
 
-Im Livebild einer drehbaren Kamera steuern die Tasten die Kamera. Bei fest montierten Kameras öffnet OK nur ein kleines Menü mit den Aufnahmen dieser Kamera.
+Im Livebild einer drehbaren Kamera steuern die Tasten die Kamera. Bei fest montierten Kameras öffnet OK nur ein kleines Menü mit den Ereignissen und durchgehenden Aufnahmen dieser Kamera.
 
 | Was | Fernbedienung | Tastatur und Maus |
 | --- | --- | --- |
@@ -110,7 +130,7 @@ Die Ereignisliste zeigt links, was Frigate erkannt hat, und rechts eine bewegte 
 | Ereignis wählen | Hoch und Runter | darauf zeigen |
 | Kamera wechseln | Links und Rechts | Kameranamen anklicken |
 | Aufnahme abspielen | OK | Ereignis anklicken |
-| Filter: nur Alarme, Objektart | Menütaste ≡, C oder OK lange drücken | Rechtsklick |
+| Menü: sichern, als gesehen markieren, KI-Beschreibung, Filter | Menütaste ≡, C oder OK lange drücken | Rechtsklick |
 | Schließen | Zurück | – |
 
 So öffnest du sie:
@@ -119,7 +139,7 @@ So öffnest du sie:
 - Mit einer eigenen Taste, anzulernen unter **Einstellungen → Aufnahmen → Taste für die Liste festlegen …**. Dieselbe Taste schließt die Liste wieder.
 - Im Livebild mit OK und **Aufnahmen dieser Kamera**.
 - Mit dem Kamera-Knopf, wenn unter **Knopf öffnet** die Ereignisliste gewählt ist.
-- Unter **Videos → Video-Add-ons → Frigate Events Overlay**. Dort lässt sich auch nach Kamera und Tag stöbern, allerdings nur mit Standbildern.
+- Unter **Videos → Video-Add-ons → Frigate Events Overlay**. Dort lässt sich unter **Ereignisse nach Kamera und Tag** auch stöbern, allerdings nur mit Standbildern.
 
 Gut zu wissen:
 
@@ -128,7 +148,34 @@ Gut zu wissen:
 - Eine Aufnahme wird erst geladen und dann abgespielt, damit das Spulen funktioniert. Lange Ereignisse kommen in Teilen von 3 Minuten nacheinander.
 - Die Liste zeigt alle Kameras, auch solche, die von der automatischen Einblendung ausgenommen sind.
 - Die Vorschau zeigt bei langen Ereignissen die ersten 100 Sekunden.
-- In Frigate selbst ändert das Addon nichts.
+- Das Addon löscht in Frigate nie etwas.
+
+**Gesehen und neu:** Abgespielte Ereignisse gelten in Frigate als gesehen und erscheinen in der Liste grau. Im Menü der Liste lässt sich das für einzelne oder alle angezeigten Ereignisse ändern, und **Gesehene Ereignisse** blendet sie aus. Unter **Einstellungen → Aufnahmen** ist beides fest einstellbar. Neuere Frigate-Versionen merken sich das für jeden Benutzer getrennt. Soll es in der Frigate-Oberfläche und in Kodi gleich aussehen, melde dich an beiden Stellen mit demselben Benutzer an.
+
+**Dauerhaft sichern:** Frigate löscht alte Aufnahmen von selbst. **Aufnahme dauerhaft sichern** im Menü der Liste legt eine Kopie unter **Exporte** ab, die bleibt, bis du sie in Frigate löschst.
+
+**KI-Beschreibung:** Hat Frigate ein Ereignis mit generativer KI zusammengefasst, steht der Titel unter der Vorschau und der ganze Text im Menü unter **KI-Beschreibung lesen**. Ein Dreieck davor heißt, dass die KI den Vorgang für verdächtig hält. Einzurichten ist das in Frigate (`genai` und `review`).
+
+**Suche:** Voraussetzung ist die semantische Suche in Frigate (`semantic_search`). Frigate vergleicht Bild und Beschreibung, deshalb stehen die ähnlichsten Treffer oben, auch wenn sie nicht genau passen.
+
+### Durchgehende Aufnahmen
+
+Nimmt Frigate rund um die Uhr oder bei jeder Bewegung auf, zeigt diese Ansicht auch, was zwischen den Ereignissen geschah. Auf der Startseite wählst du Kamera, Tag und Stunde, danach erscheint eine Liste in Abschnitten von fünf Minuten mit bewegter Vorschau.
+
+- OK spielt den Abschnitt ab, Links und Rechts wechseln die Kamera und behalten die Uhrzeit.
+- Die Menütaste springt zu einem anderen Tag oder einer anderen Uhrzeit und sichert den Abschnitt dauerhaft.
+- Aus dem Livebild kommst du mit OK und **Durchgehende Aufnahme dieser Kamera** zur letzten Stunde.
+- Fehlen Abschnitte, hat Frigate in dieser Zeit nichts aufgenommen oder die Aufnahme bereits gelöscht. Wie lange sie bleibt, steht in Frigate unter `record`.
+
+### Kameras schalten und Systemstatus
+
+**Kameras schalten** schaltet je Kamera, was Frigate dafür anbietet: die Kamera selbst, Objekterkennung, Aufnahme, Schnappschüsse, Geräuscherkennung, Alarme, Erkennungen und automatisches Verfolgen. Sind in Frigate Profile angelegt, etwa „Zuhause“ und „Unterwegs“, lassen sie sich hier wechseln.
+
+- Vor dem Ausschalten fragt das Addon immer nach.
+- Das Schalten braucht einen Frigate-Benutzer mit der Rolle `admin`. Ein `viewer` bekommt nur einen Hinweis, alles andere im Addon funktioniert für ihn. Über Port `5000` gibt es keine Anmeldung, dort darf jeder schalten.
+- Nach einem Neustart gilt in Frigate je nach Version wieder, was in der Konfiguration steht.
+
+**Systemstatus** zeigt Version, Auslastung, freien Speicher und ob jede Kamera ein Bild liefert.
 
 ### Einstellungen je Kamera, Ruhezeit, Mindestdauer
 
@@ -149,6 +196,11 @@ RunScript(script.service.frigate.overlay,live,einfahrt)
 RunScript(script.service.frigate.overlay,overview)
 RunScript(script.service.frigate.overlay,events)
 RunScript(script.service.frigate.overlay,events,einfahrt)
+RunScript(script.service.frigate.overlay,recordings,einfahrt)
+RunScript(script.service.frigate.overlay,search,rotes Auto)
+RunScript(script.service.frigate.overlay,exports)
+RunScript(script.service.frigate.overlay,switches)
+RunScript(script.service.frigate.overlay,status)
 RunScript(script.service.frigate.overlay,toggle)
 ```
 

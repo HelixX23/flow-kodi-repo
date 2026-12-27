@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Ereignisliste: links die Ereignisse, rechts eine bewegte Vorschau.
 
+Durchgehende Aufnahmen und Suchergebnisse nutzen dasselbe Fenster (lists.py).
+
 Läuft als eigenes Skript. Das Abspielen übernimmt der Dienst (live.py), denn er
 merkt sich den Film und setzt ihn fort, sobald die Liste geschlossen ist.
 Auch hier gilt: Alle Zugriffe auf die Oberfläche laufen im Hauptthread.
@@ -15,7 +17,7 @@ import xbmcgui
 
 from . import archive, dates, kodi, live, screen
 from .client import BIRDSEYE, FrigateError, camera_names, object_labels, pretty
-from .tracker import ALERT
+from .tracker import ALERT, DETECTION
 
 ACTION_LEFT, ACTION_RIGHT, ACTION_SELECT = 1, 2, 7
 ACTION_BACK = (9, 10, 92)
@@ -46,6 +48,9 @@ COLOR_ACTIVE = '0xFF1E628C'
 COLOR_ALERT = '0xFFE53935'
 COLOR_DETECTION = '0xFFFFA000'
 COLOR_NONE = '0xFF27323B'
+COLOR_SEEN = '0xFF90A0AA'
+COLORS = {ALERT: COLOR_ALERT, DETECTION: COLOR_DETECTION}
+COLOR_LEVELS = {1: COLOR_DETECTION, 2: COLOR_ALERT}     # Einschätzung der KI
 ALIGN_CENTER = 2 | 4
 ALIGN_MIDDLE = 4
 ALIGN_RIGHT = 1 | 4
@@ -64,6 +69,35 @@ def show(camera=''):
     camera = camera or screen.ask(screen.PLAYER).get('camera') or ''
     # Zu Birdseye gehören alle Kameras
     EventList(settings, '' if camera == BIRDSEYE else camera).run()
+
+
+def level_mark(summary):
+    """Farbiges Zeichen vor KI-Texten, wenn die KI etwas verdächtig findet."""
+    color = COLOR_LEVELS.get(summary.level)
+    return '[COLOR {}]▲[/COLOR] '.format(color[2:]) if color else ''
+
+
+def read_summary(entry):
+    """Zeigt die ganze KI-Beschreibung."""
+    summary = entry.summary
+    text = [summary.text or summary.title]
+    if summary.level is not None:
+        text.insert(0, level_mark(summary) + kodi.text(30730 + summary.level))
+    if summary.concerns:
+        text.append('\n'.join('•  ' + concern for concern in summary.concerns))
+    heading = summary.title if summary.text != summary.title else kodi.text(30734)
+    xbmcgui.Dialog().textviewer(heading, '\n\n'.join(text))
+
+
+def secure(client, camera, start, end, name):
+    """Beauftragt Frigate, einen Abschnitt dauerhaft aufzuheben. Rückgabe: Meldung."""
+    try:
+        client.start_export(camera, start, end, name)
+    except FrigateError as error:
+        kodi.log('Export: {}'.format(error))
+        return kodi.text(30608) if error.reason in (
+            FrigateError.BAD_ANSWER, FrigateError.NOT_FOUND) else kodi.error_text(error)
+    return kodi.text(30723)
 
 
 def describe(segment):
@@ -93,7 +127,7 @@ class Job(threading.Thread):
 class _Window(xbmcgui.WindowDialog):
     owner = None
 
-    def build(self, title):
+    def build(self, title, hint):
         width, height = self.getWidth(), self.getHeight()
         self._unit = height / 1080.0
         white = kodi.media('white.png')
@@ -115,13 +149,14 @@ class _Window(xbmcgui.WindowDialog):
         self.what = label((left, top + high + 24, wide, 50))
         self.when = label((left, top + high + 76, wide, 44), 'font12', COLOR_SOFT)
         self.where = label((left, top + high + 120, wide, 44), 'font12', COLOR_SOFT)
-        self.message = label((left, top + high + 180, wide, 50), 'font13', '0xFFFFFFFF')
+        self.summary = label((left, top + high + 166, wide, 44), 'font12')
+        self.message = label((left, top + high + 220, wide, 50), 'font13', '0xFFFFFFFF')
         self.count = label((90, 1026, 780, 40), 'font12', COLOR_SOFT, ALIGN_RIGHT)
         self.hint = label((left, 1026, wide, 40), 'font12', COLOR_SOFT)
         controls = [xbmcgui.ControlImage(0, 0, width, height, white, colorDiffuse=COLOR_BACK),
                     self.heading, self.filter, self.frame, image(PREVIEW, '0xFF0A0E12'),
                     self.still, self.moving, self.what, self.when, self.where,
-                    self.message, self.count, self.hint]
+                    self.summary, self.message, self.count, self.hint]
         self.cells = []
         x, y, total, high = BAR
         cell = total // CELLS
@@ -149,7 +184,7 @@ class _Window(xbmcgui.WindowDialog):
         self.surface.setNavigation(self.list, self.list, self.list, self.list)
         self.list.setPageControlVisible(False)
         self.heading.setLabel(title)
-        self.hint.setLabel(kodi.text(30611))
+        self.hint.setLabel(hint)
 
     def _size(self, value):
         return int(round(value * self._unit))
@@ -163,6 +198,9 @@ class _Window(xbmcgui.WindowDialog):
 
 
 class EventList:
+    heading, hint = 30606, 30611
+    nothing = 30605             # Meldung, wenn die Liste leer bleibt
+
     def __init__(self, settings, camera, paused=False):
         """paused: Die Kameraübersicht hat den Film schon angehalten."""
         self._settings = settings
@@ -180,6 +218,7 @@ class EventList:
             lambda client, entry: archive.fetch_preview(client, entry, time.time()),
             log=kodi.log)
         self._alerts_only = settings.events_alerts_only
+        self._new_only = settings.events_new_only
         self._label = ''
         self._config = None
         self._cameras = [('', kodi.text(30601))]
@@ -205,6 +244,7 @@ class EventList:
         self._leaving = False
         self._overview = False
         self._live = screen.ask(screen.PLAYER).get('live')
+        self._changes = []          # laufende Änderungen in Frigate
 
     # -- Ablauf ------------------------------------------------------------------
 
@@ -220,6 +260,8 @@ class EventList:
         finally:
             self._thumbs.stop()
             self._previews.stop()
+            for job in self._changes:
+                job.join(2)
             if self._close_window():
                 screen.tell(screen.EVENTS, None)
                 screen.tell(screen.EVENTS_CLOSE, None)
@@ -246,7 +288,7 @@ class EventList:
     def _open_window(self):
         screen.tell(screen.EVENTS, {'visible': True, 'paused': self._paused})
         self._window = _Window()
-        self._window.build(kodi.text(30606))
+        self._window.build(self._heading(), kodi.text(self.hint))
         self._window.owner = self
         self._still = self._moving = ''
         self._draw_bar()
@@ -286,10 +328,11 @@ class EventList:
                 self._play()
                 continue
             if wish == 'filter':
-                self._choose_filter()
+                self._menu()
             elif wish:
                 self._switch(wish[1])
             self._collect(now)
+            self._collect_changes()
             self._follow_selection(now)
             self._show_pictures()
             if self._message_until and now > self._message_until:
@@ -346,10 +389,27 @@ class EventList:
 
     # -- Laden -------------------------------------------------------------------
 
+    # Die drei Abfragen laufen im Hintergrund. Sie werden hier vorbereitet,
+    # damit sie nicht auf Werte zugreifen, die sich inzwischen ändern.
+
+    def _first_page(self):
+        query = self._query()
+        return lambda: archive.load(self._client, **query)
+
+    def _next_page(self):
+        query = self._query()
+        before = self._entries[-1].segment.start + OVERLAP_SECONDS
+        return lambda: archive.load(
+            self._client, before=before, limit=2 * archive.PAGE, **query)
+
+    def _new_page(self):
+        return self._first_page()
+
     def _query(self):
         cameras = (self._camera,) if self._camera else ()
         return {'cameras': cameras, 'severities': archive.severities(self._alerts_only),
-                'labels': (self._label,) if self._label else ()}
+                'labels': (self._label,) if self._label else (),
+                'new_only': self._new_only}
 
     def _reload(self):
         """Liste neu aufbauen, nach dem Öffnen oder einem Wechsel."""
@@ -360,23 +420,20 @@ class EventList:
             self._again = True
             return
         self._again = False
-        query, known = self._query(), self._config
+        load, known = self._first_page(), self._config
 
         def work():
-            config = known or self._client.config()
-            return config, archive.load(self._client, **query)
+            return known or self._client.config(), load()
         self._job = Job('first', work)
         self._say(kodi.text(30604), keep=True)
 
     def _load_more(self):
-        query = self._query()
-        before = self._entries[-1].segment.start + OVERLAP_SECONDS
-        self._job = Job('more', lambda: archive.load(
-            self._client, before=before, limit=2 * archive.PAGE, **query))
+        self._job = Job('more', self._next_page())
 
     def _refresh(self):
-        query = self._query()
-        self._job = Job('new', lambda: archive.load(self._client, **query))
+        load = self._new_page()
+        if load is not None:
+            self._job = Job('new', load)
 
     def _collect(self, now):
         """Übernimmt fertige Abfragen und startet die nächste."""
@@ -397,7 +454,7 @@ class EventList:
             elif job.purpose == 'first':
                 self._config, (entries, self._more) = job.result
                 self._set_cameras()
-                self._say('' if entries else kodi.text(30605), keep=not entries)
+                self._say('' if entries else self._nothing(), keep=not entries)
                 self._merge(entries)
             elif job.purpose == 'more':
                 entries, self._more = job.result
@@ -409,6 +466,7 @@ class EventList:
         elif self._more and self._index() >= len(self._entries) - LOAD_AHEAD:
             self._load_more()
         elif now - self._refreshed > REFRESH_SECONDS:
+            self._refreshed = now
             if self._config is None:
                 self._reload()      # Frigate war beim Öffnen nicht erreichbar
             else:
@@ -419,13 +477,14 @@ class EventList:
         known = {entry.segment.id: entry for entry in self._entries}
         fresh = [entry for entry in entries if entry.segment.id not in known]
         ended = [entry for entry in entries if entry.segment.id in known
-                 and known[entry.segment.id].segment != entry.segment]
+                 and known[entry.segment.id] != entry]
         if not fresh and not ended:
             return False
         for entry in ended:
-            self._previews.forget(entry)
+            if known[entry.segment.id].segment != entry.segment:
+                self._previews.forget(entry)
         known.update((entry.segment.id, entry) for entry in entries)
-        ordered = sorted(known.values(), key=lambda entry: -entry.segment.start)
+        ordered = sorted(known.values(), key=self._place)
         # Meist kommt nur unten etwas dazu, dann bleibt die Liste stehen
         if not ended and ordered[:len(self._entries)] == self._entries:
             added = ordered[len(self._entries):]
@@ -437,6 +496,17 @@ class EventList:
             self._fill()
         self._thumbs.want(fresh)
         return bool(fresh)
+
+    @staticmethod
+    def _place(entry):
+        """Wonach die Liste sortiert ist: das Neueste oben."""
+        return -entry.segment.start
+
+    def _heading(self):
+        return kodi.text(self.heading)
+
+    def _nothing(self):
+        return kodi.text(30714 if self._new_only else self.nothing)
 
     # -- Kameras und Filter ------------------------------------------------------
 
@@ -475,10 +545,15 @@ class EventList:
                 elif offset == CELLS - 1 and number < len(self._cameras) - 1:
                     title += '  ›'
                 text.setLabel(title)
+        self._window.filter.setLabel('  ·  '.join(self._filters()))
+
+    def _filters(self):
         shown = [kodi.text(30602 if self._alerts_only else 30603)]
+        if self._new_only:
+            shown.append(kodi.text(30710))
         if self._label:
             shown.append(kodi.label_text(self._label))
-        self._window.filter.setLabel('  ·  '.join(shown))
+        return shown
 
     def _switch(self, step):
         if step and len(self._cameras) > 1:
@@ -486,25 +561,110 @@ class EventList:
             self._draw_bar()
             self._reload()
 
-    def _choose_filter(self):
+    def _menu(self):
+        """Menütaste: was sich mit dem Ereignis und der Liste tun lässt."""
+        entries = self._entry_actions(self._current()) + self._list_actions()
+        choice = xbmcgui.Dialog().select(self._heading(), [title for title, _ in entries])
+        if choice >= 0 and not self._gone():
+            entries[choice][1]()
+
+    def _entry_actions(self, entry):
+        if entry is None:
+            return []
+        actions = [(kodi.text(30720), lambda: self._secure(entry))]
+        if entry.summary is not None:
+            actions.insert(0, (kodi.text(30733), lambda: read_summary(entry)))
+        actions.append((kodi.text(30712 if entry.seen else 30711),
+                        lambda: self._set_seen([entry], not entry.seen)))
+        return actions
+
+    def _list_actions(self):
         label = kodi.label_text(self._label) if self._label else kodi.text(30615)
-        choice = xbmcgui.Dialog().select(kodi.text(30612), [
-            kodi.text(30613).format(kodi.text(30602 if self._alerts_only else 30603)),
-            kodi.text(30614).format(label), kodi.text(30616)])
-        if choice == 0:
-            self._alerts_only = not self._alerts_only
-            kodi.addon().setSetting('events_severity', '0' if self._alerts_only else '1')
-        elif choice == 1:
-            labels = object_labels(self._config or {})
-            picked = xbmcgui.Dialog().select(
-                kodi.text(30123), [kodi.text(30615)] + [kodi.label_text(name) for name in labels],
-                preselect=labels.index(self._label) + 1 if self._label in labels else 0)
-            if picked < 0:
-                return
+        return [
+            (kodi.text(30713), self._all_seen),
+            (kodi.text(30613).format(kodi.text(30602 if self._alerts_only else 30603)),
+             self._switch_alerts),
+            (kodi.text(30715).format(kodi.text(30717 if self._new_only else 30716)),
+             self._switch_new),
+            (kodi.text(30614).format(label), self._choose_label),
+            (kodi.text(30616), self._reload)]
+
+    def _switch_alerts(self):
+        self._alerts_only = not self._alerts_only
+        kodi.addon().setSetting('events_severity', '0' if self._alerts_only else '1')
+        self._filter_changed()
+
+    def _switch_new(self):
+        self._new_only = not self._new_only
+        kodi.addon().setSetting('events_new_only', 'true' if self._new_only else 'false')
+        self._filter_changed()
+
+    def _choose_label(self):
+        labels = object_labels(self._config or {})
+        picked = xbmcgui.Dialog().select(
+            kodi.text(30123), [kodi.text(30615)] + [kodi.label_text(name) for name in labels],
+            preselect=labels.index(self._label) + 1 if self._label in labels else 0)
+        if picked >= 0 and not self._gone():
             self._label = labels[picked - 1] if picked else ''
-        if choice >= 0:
-            self._draw_bar()
-            self._reload()
+            self._filter_changed()
+
+    def _filter_changed(self):
+        self._draw_bar()
+        self._reload()
+
+    # -- In Frigate ändern -------------------------------------------------------
+
+    def _change(self, work):
+        """Schickt eine Änderung im Hintergrund ab. work liefert die Meldung dazu."""
+        self._changes.append(Job('change', work))
+
+    def _collect_changes(self):
+        for job in [job for job in self._changes if not job.is_alive()]:
+            self._changes.remove(job)
+            if job.error is not None:
+                kodi.log('Änderung in Frigate: {}'.format(job.error))
+                self._say(kodi.error_text(job.error))
+            elif job.result:
+                self._say(job.result)
+
+    def _secure(self, entry):
+        client, segment = self._client, entry.segment
+        start, end = self._span(entry)
+        name = self._name(segment, dates.full(segment.start))
+        self._say(kodi.text(30722), keep=True)
+        self._change(lambda: secure(client, segment.camera, start, end, name))
+
+    @staticmethod
+    def _span(entry):
+        """Zeitraum zum Sichern, so wie ihn auch die Wiedergabe zeigt."""
+        parts = archive.parts(entry.segment, time.time())
+        return parts[0][0], parts[-1][1]
+
+    def _all_seen(self):
+        fresh = [entry for entry in self._entries if not entry.seen]
+        if not fresh:
+            self._say(kodi.text(30714))
+        elif xbmcgui.Dialog().yesno(self._heading(), kodi.text(30718).format(len(fresh))):
+            if not self._gone():
+                self._set_seen(fresh)
+
+    def _set_seen(self, entries, seen=True):
+        numbers = [entry.segment.id for entry in entries if entry.seen != seen]
+        if not numbers:
+            return
+        client = self._client
+
+        def work():
+            if seen:
+                client.mark_seen(numbers)
+            else:
+                client.mark_new(numbers[0])
+        self._change(work)
+        changed = set(numbers)
+        self._entries = [entry._replace(seen=seen) if entry.segment.id in changed else entry
+                         for entry in self._entries]
+        if self._window is not None:
+            self._fill()
 
     # -- Anzeige -----------------------------------------------------------------
 
@@ -514,19 +674,24 @@ class EventList:
 
     def _item(self, entry):
         segment = entry.segment
-        parts = [] if self._camera else [self._title(segment.camera)]
-        parts.append(describe(segment) or '–')
-        text = '{}  {}'.format(dates.moment(segment.start), ' · '.join(parts))
-        if not self._alerts_only:
-            color = (COLOR_ALERT if segment.severity == ALERT else COLOR_DETECTION)[2:]
-            text = '[COLOR {}]•[/COLOR] {}'.format(color, text)
-        item = xbmcgui.ListItem(text)
+        item = xbmcgui.ListItem(self._line(entry))
         path = self._thumbs.get(entry)
         if path:
             item.setArt({'icon': path, 'thumb': path})
         elif path is None:
             self._items[segment.id] = item
         return item
+
+    def _line(self, entry):
+        segment = entry.segment
+        parts = [] if self._camera else [self._title(segment.camera)]
+        parts.append(describe(segment) or '–')
+        text = '{}  {}'.format(dates.moment(segment.start), ' · '.join(parts))
+        if entry.seen:
+            text = '[COLOR {}]{}[/COLOR]'.format(COLOR_SEEN[2:], text)
+        if not self._alerts_only:
+            text = bullet(segment) + text
+        return text
 
     def _fill(self):
         """Baut die Liste neu auf und behält die Markierung."""
@@ -609,12 +774,11 @@ class EventList:
             self._index() + 1, len(self._entries), '+' if self._more else ''))
         if entry is None:
             window.frame.setColorDiffuse(COLOR_NONE)
-            for label in (window.what, window.when, window.where):
+            for label in (window.what, window.when, window.where, window.summary):
                 label.setLabel('')
             return
         segment = entry.segment
-        window.frame.setColorDiffuse(
-            COLOR_ALERT if segment.severity == ALERT else COLOR_DETECTION)
+        window.frame.setColorDiffuse(COLORS.get(segment.severity, COLOR_NONE))
         window.what.setLabel('  ·  '.join(
             part for part in (self._title(segment.camera), describe(segment)) if part))
         clock = time.strftime('%H:%M:%S', time.localtime(segment.start))
@@ -623,6 +787,8 @@ class EventList:
             dates.length(archive.duration(segment, time.time()))
             if segment.end is not None else kodi.text(30617))))
         window.where.setLabel(', '.join(pretty(zone) for zone in segment.zones))
+        window.summary.setLabel(
+            level_mark(entry.summary) + entry.summary.title if entry.summary else '')
 
     def _show_pictures(self):
         """Setzt Standbilder ein, sobald sie geladen sind."""
@@ -647,9 +813,7 @@ class EventList:
         if entry is None:
             return
         segment = entry.segment
-        name = '  ·  '.join(part for part in (
-            self._title(segment.camera), describe(segment), dates.moment(segment.start)) if part)
-        parts = archive.parts(segment, time.time())
+        parts = self._parts(entry)
         download, result = None, live.ENDED
         try:
             for number in range(len(parts)):
@@ -664,9 +828,9 @@ class EventList:
                     download = self._download(segment.camera, parts[number + 1])
                 if self._window is not None and not self._close_window():
                     return
-                title = name if len(parts) == 1 else '{}  ·  {}'.format(
-                    name, kodi.text(30619).format(number + 1, len(parts)))
-                result = self._watch(title, current.path)
+                if number == 0:
+                    self._played(entry)
+                result = self._watch(self._part_title(segment, parts, number), current.path)
                 archive.remove(current.path)
                 if result != live.ENDED or self._leaving:
                     break
@@ -677,6 +841,23 @@ class EventList:
             return
         if self._window is None and self._open_window() and result == live.FAILED:
             self._say(kodi.text(30610))
+
+    def _name(self, segment, when=''):
+        return '  ·  '.join(part for part in (
+            self._title(segment.camera), describe(segment),
+            when or dates.moment(segment.start)) if part)
+
+    def _parts(self, entry):
+        return archive.parts(entry.segment, time.time())
+
+    def _part_title(self, segment, parts, number):
+        name = self._name(segment)
+        return name if len(parts) == 1 else '{}  ·  {}'.format(
+            name, kodi.text(30619).format(number + 1, len(parts)))
+
+    def _played(self, entry):
+        if self._settings.events_mark_seen:
+            self._set_seen([entry])
 
     def _download(self, camera, part):
         self._clips += 1
@@ -750,6 +931,11 @@ class EventList:
                 return live.STOPPED
         self._leaving = True
         return live.STOPPED
+
+
+def bullet(segment):
+    color = COLORS.get(segment.severity)
+    return '[COLOR {}]•[/COLOR] '.format(color[2:]) if color else ''
 
 
 def _inside(box, x, y):

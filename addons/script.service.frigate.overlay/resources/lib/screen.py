@@ -29,6 +29,7 @@ OVERVIEW = 'frigate.overlay.overview'   # Kameraübersicht: ist offen
 OVERVIEW_CLOSE = 'frigate.overlay.overview.close'
 BAR = 'frigate.overlay.bar'             # Dienst: Kamera-Knopf in der Playerleiste
 PLACING = 'frigate.overlay.bar.placing' # Knopf wird gerade verschoben
+ABILITIES = 'frigate.overlay.abilities' # Dienst: was in Frigate eingerichtet ist
 ANSWER = 'frigate.overlay.answer'
 
 # Beim Einreihen zerlegt Kodi den Auftrag schon einmal, gut doppelt so langsam

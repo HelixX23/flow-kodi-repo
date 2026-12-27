@@ -8,8 +8,14 @@ Benutzte Endpunkte (Frigate 0.14 oder neuer):
   /api/config, /api/version    Kameraliste und Verbindungstest
   /api/<kamera>/ptz/info       was eine drehbare Kamera kann
   /clips/…, /api/…/clip.mp4    Bilder und Aufnahmen (archive.py)
-  /ws                          Sofortmeldungen (push.py) und Kamerasteuerung
-                               (ptzmotor.py)
+  /api/<kamera>/recordings…    durchgehende Aufnahmen (timeline.py)
+  /api/reviews/viewed          Ereignisse als gesehen markieren
+  /api/exports, /api/export/…  dauerhaft gesicherte Aufnahmen
+  /api/events/search           Textsuche
+  /api/profile, /api/profiles  Rechte des Benutzers und Profile (switches.py)
+  /api/stats                   Systemstatus (status.py)
+  /ws                          Sofortmeldungen (push.py), Kamerasteuerung
+                               (ptzmotor.py) und Kamera-Schalter (switches.py)
 
 Port 5000 braucht keine Anmeldung. Auf Port 8971 meldet sich der Client mit
 Benutzername und Passwort an und erneuert die Sitzung selbst.
@@ -44,6 +50,7 @@ class FrigateError(Exception):
     TOO_OLD = 'too_old'
     BAD_ANSWER = 'bad_answer'
     NOT_FOUND = 'not_found'
+    FORBIDDEN = 'forbidden'
 
     def __init__(self, reason, detail=''):
         super().__init__('{}: {}'.format(reason, detail) if detail else reason)
@@ -132,12 +139,13 @@ class FrigateClient:
             raise FrigateError(FrigateError.BAD_ANSWER, 'review')
         return _server_time(headers), data
 
-    def history(self, severity, cameras=(), labels=(), before=None, after=None, limit=50):
+    def history(self, severity, cameras=(), labels=(), before=None, after=None, limit=50,
+                new_only=False):
         """Vergangene Ereignisse einer Stufe, neueste zuerst."""
         # Ohne „after“ liefert Frigate nur die letzten 24 Stunden und versteht
-        # 0 als „nicht angegeben“. „reviewed“ steht für alle Ereignisse, nicht
-        # nur für die in Frigate noch ungesehenen.
-        params = {'severity': severity, 'limit': limit, 'reviewed': 2,
+        # 0 als „nicht angegeben“. „reviewed“ steht bei 0 für die in Frigate
+        # noch ungesehenen Ereignisse, sonst für alle.
+        params = {'severity': severity, 'limit': limit, 'reviewed': 0 if new_only else 2,
                   'after': '{:.3f}'.format(max(1, after or 1))}
         if before:
             params['before'] = '{:.3f}'.format(before)
@@ -220,6 +228,67 @@ class FrigateClient:
             raise
         return self._json(body)
 
+    # -- Aufnahmen, Exporte, Suche, Status -----------------------------------
+
+    def recording_summary(self, camera):
+        """Stunden mit Aufnahmen. In UTC, denn der Name der eigenen Zeitzone
+        ist in Kodi nicht auf jedem Gerät bekannt."""
+        return self._list('/api/{}/recordings/summary'.format(quote(camera, safe='')),
+                          {'timezone': 'utc'})
+
+    def recordings(self, camera, after, before):
+        return self._list('/api/{}/recordings'.format(quote(camera, safe='')),
+                          {'after': '{:.3f}'.format(after), 'before': '{:.3f}'.format(before)})
+
+    def exports(self):
+        return self._list('/api/exports')
+
+    def start_export(self, camera, start, end, name):
+        self._change('POST', '/api/export/{}/start/{:.3f}/end/{:.3f}'.format(
+            quote(camera, safe=''), start, end), {'source': 'recordings', 'name': name[:250]})
+
+    def mark_seen(self, identifiers):
+        self._change('POST', '/api/reviews/viewed', {'ids': list(identifiers)})
+
+    def mark_new(self, identifier):
+        self._change('DELETE', '/api/review/{}/viewed'.format(quote(identifier, safe='')))
+
+    def search(self, text, limit=60):
+        return self._list('/api/events/search', {
+            'query': text, 'search_type': 'thumbnail,description', 'limit': limit,
+            'include_thumbnails': 0})
+
+    def stats(self):
+        data = self._json(self._get('/api/stats')[1])
+        if not isinstance(data, dict):
+            raise FrigateError(FrigateError.BAD_ANSWER, 'stats')
+        return data
+
+    def optional(self, path):
+        """Auskunft, die nicht jede Version oder nicht jeder Benutzer bekommt."""
+        try:
+            return self._json(self._get(path)[1])
+        except FrigateError as error:
+            if error.reason in (FrigateError.NOT_FOUND, FrigateError.AUTH,
+                                FrigateError.BAD_ANSWER):
+                return None
+            raise
+
+    def media_address(self, path):
+        """Adresse samt Anmeldung, unter der Kodi eine Datei selbst abspielt."""
+        options = {}
+        if self._cookie:
+            options['Cookie'] = self._cookie
+        if self._https and self._tls.verify_mode == ssl.CERT_NONE:
+            options['verifypeer'] = 'false'
+        return '{}{}{}'.format(self.url, path, '|' + urlencode(options) if options else '')
+
+    def _list(self, path, params=None):
+        data = self._json(self._get(path, params)[1])
+        if not isinstance(data, list):
+            raise FrigateError(FrigateError.BAD_ANSWER, path)
+        return data
+
     def open_websocket(self, path):
         for attempt in (0, 1):
             cookie = self._cookie
@@ -292,6 +361,24 @@ class FrigateClient:
         if status == 400 and b'HTTPS port' in body:
             raise FrigateError(FrigateError.NEEDS_HTTPS)
         raise FrigateError(FrigateError.BAD_ANSWER, 'HTTP {}'.format(status))
+
+    def _change(self, method, path, payload=None):
+        """Ändert etwas in Frigate. Ohne die CSRF-Kopfzeile lehnt es das ab."""
+        headers, body = {'X-CSRF-TOKEN': '1'}, None
+        if payload is not None:
+            headers['Content-Type'] = 'application/json'
+            body = json.dumps(payload).encode('utf-8')
+        cookie = self._cookie
+        status, _, answer = self._send(method, path, body, headers)
+        if status == 401:
+            self._login(cookie)
+            status, _, answer = self._send(method, path, body, headers)
+        reason = {401: FrigateError.AUTH, 403: FrigateError.FORBIDDEN,
+                  404: FrigateError.NOT_FOUND}.get(status, FrigateError.BAD_ANSWER)
+        if not 200 <= status < 300:
+            raise FrigateError(reason, 'HTTP {} {}'.format(status, answer[:200]))
+        if b'"success":false' in answer.replace(b' ', b''):
+            raise FrigateError(FrigateError.BAD_ANSWER, str(answer[:200]))
 
     def _send(self, method, path, body=None, extra_headers=None):
         headers = {
@@ -438,6 +525,15 @@ def live_stream(config, camera):
         if name and name in known:
             return name
     return ''
+
+
+def abilities(config):
+    """Was in Frigate eingerichtet ist und sich im Addon anbieten lässt."""
+    names = camera_names(config)
+    cameras = config.get('cameras') or {}
+    return {'recording': [name for name in names if (
+                (cameras[name] or {}).get('record') or {}).get('enabled')],
+            'search': (config.get('semantic_search') or {}).get('enabled') is True}
 
 
 def pretty(name):

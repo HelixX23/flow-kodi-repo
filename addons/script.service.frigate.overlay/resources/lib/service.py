@@ -7,7 +7,7 @@ import xbmc
 
 from . import archive, keyreload, keys, kodi, live, screen
 from .bar import BarButton
-from .client import (BIRDSEYE, FrigateError, birdseye_shared, camera_names,
+from .client import (BIRDSEYE, FrigateError, abilities, birdseye_shared, camera_names,
                      live_stream, pretty)
 from .overlay import Overlay
 from .ptz import PtzControl
@@ -82,6 +82,7 @@ class Service:
     def _forget_config(self):
         self._names = {}
         self._streams = {}
+        screen.tell(screen.ABILITIES, None)
         self._config_at = 0
 
     def _forget_errors(self):
@@ -262,6 +263,7 @@ class Service:
         self._names = camera_names(config)
         self._streams = {BIRDSEYE: BIRDSEYE if birdseye_shared(config) else ''}
         self._streams.update((name, live_stream(config, name)) for name in self._names)
+        screen.tell(screen.ABILITIES, abilities(config))
         self._config_at = now
 
     def _failed(self, error):
@@ -357,7 +359,7 @@ class Service:
             self._live.close()
             return
         if not camera:
-            _run_script('overview')
+            kodi.run_script('overview')
             return
         self._open_camera(camera)
 
@@ -398,7 +400,7 @@ class Service:
             if self._live.clip_running:
                 self._live.close()      # die Liste wartet schon darunter
             else:
-                _run_script('events')
+                kodi.run_script('events')
         elif view == VIEW_BIRDSEYE:
             self._open_camera(BIRDSEYE, from_bar=True)
         elif view == VIEW_CAMERA and camera:
@@ -406,7 +408,7 @@ class Service:
         else:
             if view == VIEW_CAMERA:
                 kodi.notify(name, kodi.text(30648))
-            _run_script('overview')
+            kodi.run_script('overview')
 
     def _open_camera(self, camera, from_bar=False):
         """from_bar: Ohne Livebild soll sich stattdessen die Übersicht öffnen."""
@@ -450,13 +452,9 @@ class Service:
         if screen.ask(screen.OVERVIEW).get('visible'):
             self._refused += 1      # die Übersicht zeigt die Kamera selbst groß
         elif self._from_bar:
-            _run_script('overview', camera)
+            kodi.run_script('overview', camera)
         elif large:
             self._overlay.show_large(camera, title)
-
-
-def _run_script(*arguments):
-    xbmc.executebuiltin('RunScript({})'.format(','.join((kodi.ADDON_ID,) + arguments)))
 
 
 def main():

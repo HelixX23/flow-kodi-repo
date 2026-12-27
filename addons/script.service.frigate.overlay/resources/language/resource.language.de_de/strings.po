@@ -332,8 +332,8 @@ msgid "For example 192.168.1.10:5000 (no login) or https://192.168.1.10:8971 (wi
 msgstr "Zum Beispiel 192.168.1.10:5000 (ohne Anmeldung) oder https://192.168.1.10:8971 (mit Anmeldung). Ohne Port wird 5000 verwendet."
 
 msgctxt "#30211"
-msgid "Only needed for port 8971. A Frigate user with the \"viewer\" role is sufficient."
-msgstr "Nur für Port 8971 nötig. Ein Frigate-Benutzer mit der Rolle „viewer“ genügt."
+msgid "Only needed for port 8971. A Frigate user with the \"viewer\" role is sufficient, only switching cameras needs \"admin\"."
+msgstr "Nur für Port 8971 nötig. Ein Frigate-Benutzer mit der Rolle „viewer“ genügt, nur zum Schalten der Kameras ist „admin“ nötig."
 
 msgctxt "#30212"
 msgid "Kodi stores the password unencrypted in the add-on data, so it is best to use a separate Frigate user just for Kodi."
@@ -723,6 +723,10 @@ msgctxt "#30436"
 msgid "Unexpected response. Is this really the Frigate address?"
 msgstr "Unerwartete Antwort. Ist das wirklich die Adresse von Frigate?"
 
+msgctxt "#30437"
+msgid "The Frigate user is not allowed to do this."
+msgstr "Dem Frigate-Benutzer fehlen dafür die Rechte."
+
 msgctxt "#30440"
 msgid "Opening live view …"
 msgstr "Livebild wird geöffnet …"
@@ -1020,12 +1024,8 @@ msgid "The recording could not be played."
 msgstr "Die Aufnahme ließ sich nicht abspielen."
 
 msgctxt "#30611"
-msgid "OK: play  ·  Left/right: camera  ·  Menu button: filter"
-msgstr "OK: abspielen  ·  Links/Rechts: Kamera  ·  Menütaste: Filter"
-
-msgctxt "#30612"
-msgid "Filter"
-msgstr "Filter"
+msgid "OK: play  ·  Left/right: camera  ·  Menu button: more"
+msgstr "OK: abspielen  ·  Links/Rechts: Kamera  ·  Menütaste: mehr"
 
 msgctxt "#30613"
 msgid "Show: {}"
@@ -1123,6 +1123,42 @@ msgctxt "#30649"
 msgid "Loading cameras …"
 msgstr "Kameras werden geladen …"
 
+msgctxt "#30650"
+msgid "Live views"
+msgstr "Livebilder"
+
+msgctxt "#30651"
+msgid "Events by camera and day"
+msgstr "Ereignisse nach Kamera und Tag"
+
+msgctxt "#30652"
+msgid "Continuous recordings"
+msgstr "Durchgehende Aufnahmen"
+
+msgctxt "#30653"
+msgid "Search"
+msgstr "Suche"
+
+msgctxt "#30654"
+msgid "Recordings, exports and more …"
+msgstr "Aufnahmen, Exporte und mehr …"
+
+msgctxt "#30655"
+msgid "Continuous recording of this camera"
+msgstr "Durchgehende Aufnahme dieser Kamera"
+
+msgctxt "#30656"
+msgid "Camera switches"
+msgstr "Kameras schalten"
+
+msgctxt "#30657"
+msgid "System status"
+msgstr "Systemstatus"
+
+msgctxt "#30658"
+msgid "Saved recordings (exports)"
+msgstr "Gesicherte Aufnahmen (Exporte)"
+
 msgctxt "#30670"
 msgid "Arrows: move  ·  OK: save  ·  Back: cancel"
 msgstr "Pfeile: verschieben  ·  OK: speichern  ·  Zurück: abbrechen"
@@ -1134,3 +1170,291 @@ msgstr "Der Platz des Knopfs ist gespeichert."
 msgctxt "#30672"
 msgid "The button is back to its defaults."
 msgstr "Der Knopf ist wieder wie am Anfang."
+
+msgctxt "#30659"
+msgid "Mark as reviewed in Frigate"
+msgstr "In Frigate als gesehen markieren"
+
+msgctxt "#30660"
+msgid "Mark as new in Frigate"
+msgstr "In Frigate wieder als neu markieren"
+
+msgctxt "#30681"
+msgid "Recording is not switched on for any camera in Frigate."
+msgstr "In Frigate ist für keine Kamera die Aufnahme eingeschaltet."
+
+msgctxt "#30682"
+msgid "{} hours"
+msgstr "{} Stunden"
+
+msgctxt "#30683"
+msgid "1 hour"
+msgstr "1 Stunde"
+
+msgctxt "#30684"
+msgid "OK: play  ·  Left/right: camera  ·  Menu button: day and time"
+msgstr "OK: abspielen  ·  Links/Rechts: Kamera  ·  Menütaste: Tag und Uhrzeit"
+
+msgctxt "#30685"
+msgid "No recordings found for this time."
+msgstr "Für diese Zeit gibt es keine Aufnahmen."
+
+msgctxt "#30686"
+msgid "Last hour"
+msgstr "Letzte Stunde"
+
+msgctxt "#30687"
+msgid "Choose day and time …"
+msgstr "Tag und Uhrzeit wählen …"
+
+msgctxt "#30688"
+msgid "Go to the last hour"
+msgstr "Zur letzten Stunde"
+
+msgctxt "#30689"
+msgid "The next recordings start here."
+msgstr "Erst ab hier gibt es wieder Aufnahmen."
+
+msgctxt "#30690"
+msgid "What are you looking for? For example: red car"
+msgstr "Wonach suchst du? Zum Beispiel: rotes Auto"
+
+msgctxt "#30692"
+msgid "OK: play  ·  Left/right: camera  ·  Menu button: new search"
+msgstr "OK: abspielen  ·  Links/Rechts: Kamera  ·  Menütaste: neue Suche"
+
+msgctxt "#30693"
+msgid "Nothing found"
+msgstr "Nichts gefunden"
+
+msgctxt "#30694"
+msgid "New search …"
+msgstr "Neue Suche …"
+
+msgctxt "#30700"
+msgid "There are no saved recordings yet."
+msgstr "Es gibt noch keine gesicherten Aufnahmen."
+
+msgctxt "#30701"
+msgid "being created"
+msgstr "wird erstellt"
+
+msgctxt "#30702"
+msgid "This recording is not ready yet."
+msgstr "Diese Aufnahme ist noch nicht fertig."
+
+msgctxt "#30710"
+msgid "New only"
+msgstr "Nur neue"
+
+msgctxt "#30711"
+msgid "Mark as seen"
+msgstr "Als gesehen markieren"
+
+msgctxt "#30712"
+msgid "Mark as new"
+msgstr "Als neu markieren"
+
+msgctxt "#30713"
+msgid "Mark all listed events as seen …"
+msgstr "Alle angezeigten als gesehen markieren …"
+
+msgctxt "#30714"
+msgid "No new events"
+msgstr "Keine neuen Ereignisse"
+
+msgctxt "#30715"
+msgid "Seen events: {}"
+msgstr "Gesehene Ereignisse: {}"
+
+msgctxt "#30716"
+msgid "shown"
+msgstr "angezeigt"
+
+msgctxt "#30717"
+msgid "hidden"
+msgstr "ausgeblendet"
+
+msgctxt "#30718"
+msgid "Mark {} events as seen? This also applies to the Frigate interface."
+msgstr "{} Ereignisse als gesehen markieren? Das gilt auch in der Frigate-Oberfläche."
+
+msgctxt "#30720"
+msgid "Keep recording permanently"
+msgstr "Aufnahme dauerhaft sichern"
+
+msgctxt "#30721"
+msgid "Keep these five minutes permanently"
+msgstr "Diese fünf Minuten dauerhaft sichern"
+
+msgctxt "#30722"
+msgid "Sending to Frigate …"
+msgstr "Wird an Frigate gemeldet …"
+
+msgctxt "#30723"
+msgid "Frigate keeps it under “Exports”."
+msgstr "Frigate sichert sie unter „Exporte“."
+
+msgctxt "#30730"
+msgid "AI assessment: nothing unusual"
+msgstr "Einschätzung der KI: unauffällig"
+
+msgctxt "#30731"
+msgid "AI assessment: suspicious"
+msgstr "Einschätzung der KI: verdächtig"
+
+msgctxt "#30732"
+msgid "AI assessment: critical"
+msgstr "Einschätzung der KI: kritisch"
+
+msgctxt "#30733"
+msgid "Read AI description"
+msgstr "KI-Beschreibung lesen"
+
+msgctxt "#30734"
+msgid "AI description"
+msgstr "KI-Beschreibung"
+
+msgctxt "#30735"
+msgid "Mark events as seen when played"
+msgstr "Beim Abspielen als gesehen markieren"
+
+msgctxt "#30736"
+msgid "Seen events turn grey in the list and also count as reviewed in Frigate. Frigate remembers this for each user."
+msgstr "Gesehene Ereignisse werden in der Liste grau und gelten auch in Frigate als gesehen. Frigate merkt sich das je Benutzer."
+
+msgctxt "#30737"
+msgid "Show new events only"
+msgstr "Nur neue Ereignisse zeigen"
+
+msgctxt "#30738"
+msgid "Hides seen events in the event list. Can also be changed in the list with the menu button."
+msgstr "Blendet gesehene Ereignisse in der Ereignisliste aus. Lässt sich dort auch mit der Menütaste umschalten."
+
+msgctxt "#30740"
+msgid "Camera"
+msgstr "Kamera"
+
+msgctxt "#30741"
+msgid "Object detection"
+msgstr "Objekterkennung"
+
+msgctxt "#30742"
+msgid "Recording"
+msgstr "Aufnahme"
+
+msgctxt "#30743"
+msgid "Snapshots"
+msgstr "Schnappschüsse"
+
+msgctxt "#30744"
+msgid "Sound detection"
+msgstr "Geräuscherkennung"
+
+msgctxt "#30745"
+msgid "Alerts"
+msgstr "Alarme"
+
+msgctxt "#30746"
+msgid "Detections"
+msgstr "Erkennungen"
+
+msgctxt "#30747"
+msgid "Follow objects automatically"
+msgstr "Objekten automatisch folgen"
+
+msgctxt "#30748"
+msgid "Switch off “{}” for {}?"
+msgstr "„{}“ bei {} ausschalten?"
+
+msgctxt "#30750"
+msgid "Frigate then neither shows nor records this camera."
+msgstr "Frigate zeigt diese Kamera dann nicht mehr und nimmt nichts auf."
+
+msgctxt "#30751"
+msgid "Frigate then no longer reports events from this camera."
+msgstr "Frigate meldet dann keine Ereignisse dieser Kamera mehr."
+
+msgctxt "#30752"
+msgid "Frigate then no longer records this camera."
+msgstr "Frigate nimmt diese Kamera dann nicht mehr auf."
+
+msgctxt "#30760"
+msgid "The Frigate user “{}” has the role “{}”. Switching cameras needs the role “admin”."
+msgstr "Der Frigate-Benutzer „{}“ hat die Rolle „{}“. Zum Schalten ist die Rolle „admin“ nötig."
+
+msgctxt "#30761"
+msgid "Profile"
+msgstr "Profil"
+
+msgctxt "#30762"
+msgid "No profile"
+msgstr "Kein Profil"
+
+msgctxt "#30763"
+msgid "switched off"
+msgstr "ausgeschaltet"
+
+msgctxt "#30764"
+msgid "everything switched on"
+msgstr "alles eingeschaltet"
+
+msgctxt "#30765"
+msgid "Off: {}"
+msgstr "Aus: {}"
+
+msgctxt "#30766"
+msgid "Frigate did not confirm the change. The user may lack the role “admin”, or this is not set up for the camera in Frigate."
+msgstr "Frigate hat die Änderung nicht bestätigt. Vielleicht fehlt dem Benutzer die Rolle „admin“, oder es ist für diese Kamera in Frigate nicht eingerichtet."
+
+msgctxt "#30767"
+msgid "Switch to “{}”? This can change detection and recording for several cameras."
+msgstr "Zu „{}“ wechseln? Das kann Erkennung und Aufnahme mehrerer Kameras ändern."
+
+msgctxt "#30770"
+msgid "Frigate {}"
+msgstr "Frigate {}"
+
+msgctxt "#30771"
+msgid "version {} is available"
+msgstr "Version {} ist verfügbar"
+
+msgctxt "#30772"
+msgid "Running for {}"
+msgstr "Läuft seit {}"
+
+msgctxt "#30773"
+msgid "Processor {} %, memory {} %"
+msgstr "Prozessor {} %, Arbeitsspeicher {} %"
+
+msgctxt "#30774"
+msgid "Detector {}: {} ms per image"
+msgstr "Erkennung {}: {} ms je Bild"
+
+msgctxt "#30775"
+msgid "Recordings: {} of {} used ({} %)"
+msgstr "Speicher für Aufnahmen: {} von {} belegt ({} %)"
+
+msgctxt "#30776"
+msgid "Cameras"
+msgstr "Kameras"
+
+msgctxt "#30777"
+msgid "{} images per second"
+msgstr "{} Bilder pro Sekunde"
+
+msgctxt "#30778"
+msgid "no picture"
+msgstr "kein Bild"
+
+msgctxt "#30779"
+msgid "detection off"
+msgstr "Erkennung aus"
+
+msgctxt "#30780"
+msgid "{} days"
+msgstr "{} Tagen"
+
+msgctxt "#30781"
+msgid "{} hours"
+msgstr "{} Stunden"

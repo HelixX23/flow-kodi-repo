@@ -36,6 +36,7 @@ ERROR_TEXTS = {
     FrigateError.TOO_OLD: 30435,
     FrigateError.BAD_ANSWER: 30436,
     FrigateError.NOT_FOUND: 30436,
+    FrigateError.FORBIDDEN: 30437,
 }
 
 
@@ -82,6 +83,15 @@ def open_settings():
     Sonst liefe es so lange wie der Dialog und hielte Kodi beim Beenden auf.
     """
     xbmc.executebuiltin('Addon.OpenSettings({})'.format(ADDON_ID))
+
+
+def run_script(*arguments):
+    xbmc.executebuiltin('RunScript({})'.format(','.join((ADDON_ID,) + arguments)))
+
+
+def open_folder(query=''):
+    """Öffnet die Startseite unter „Video-Add-ons“ oder einen Bereich davon."""
+    xbmc.executebuiltin('ActivateWindow(videos,plugin://{}/{},return)'.format(ADDON_ID, query))
 
 
 def stop_player():
@@ -178,6 +188,8 @@ class Settings:
         self.overrides = read_overrides(source.getSetting('camera_rules'))
 
         self.events_alerts_only = number('events_severity', 0) == 0
+        self.events_new_only = flag('events_new_only')
+        self.events_mark_seen = flag('events_mark_seen')
 
         self.interactive = flag('interactive')
         self.hint = flag('hint')

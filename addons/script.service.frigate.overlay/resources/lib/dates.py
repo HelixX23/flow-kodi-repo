@@ -44,16 +44,25 @@ def day_name(day, today=None):
     return '{}, {}'.format(xbmc.getLocalizedString(MONDAY + day.weekday()), _short(day))
 
 
+def clock(timestamp):
+    return time.strftime('%H:%M', time.localtime(timestamp))
+
+
 def moment(timestamp, today=None):
     """Uhrzeit, bei früheren Tagen mit dem Tag davor."""
     today = today or date.today()
     day = day_of(timestamp)
-    clock = time.strftime('%H:%M', time.localtime(timestamp))
     if day == today:
-        return clock
+        return clock(timestamp)
     if day == today - timedelta(days=1):
-        return '{} {}'.format(kodi.text(30621), clock)
-    return '{} {}'.format(_short(day), clock)
+        return '{} {}'.format(kodi.text(30621), clock(timestamp))
+    return '{} {}'.format(_short(day), clock(timestamp))
+
+
+def full(timestamp):
+    """Datum und Uhrzeit, die auch in einem Jahr noch stimmen."""
+    return '{} {}'.format(day_of(timestamp).strftime(xbmc.getRegion('dateshort')),
+                          clock(timestamp))
 
 
 def length(seconds):

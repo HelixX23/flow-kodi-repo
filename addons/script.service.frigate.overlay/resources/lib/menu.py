@@ -2,7 +2,7 @@
 """Menü des Addons und Befehle für RunScript(...)."""
 import xbmcgui
 
-from . import events, keymaps, keys, kodi, overview, placing, ptz
+from . import control, events, keymaps, keys, kodi, lists, overview, placing, ptz
 from .client import FrigateError, camera_names, object_labels, zone_names
 from .rules import read_overrides, write_overrides
 
@@ -33,6 +33,17 @@ def main(arguments):
         events.show(arguments[1].strip() if len(arguments) > 1 else '')
     elif command == 'overview':
         overview.show(arguments[1].strip() if len(arguments) > 1 else '')
+    elif command == 'recordings':
+        camera, begin = (arguments[1:] + ['', ''])[:2]
+        lists.show_recordings(camera.strip(), float(begin) if begin else None)
+    elif command == 'search':
+        lists.show_search(','.join(arguments[1:]).strip())
+    elif command == 'exports':
+        kodi.open_folder('?exports=1')
+    elif command == 'switches':
+        control.show_switches()
+    elif command == 'status':
+        control.show_status()
     elif command == 'bar_place':
         placing.place()
     elif command == 'bar_reset':
@@ -75,6 +86,9 @@ def _menu():
     entries = [
         (kodi.text(30640), overview.show),
         (kodi.text(30600), events.show),
+        (kodi.text(30654), kodi.open_folder),
+        (kodi.text(30656), control.show_switches),
+        (kodi.text(30657), control.show_status),
         (kodi.text(30400), lambda: _show([])),
         (kodi.text(30401), lambda: kodi.tell_service('hide')),
         (kodi.text(30402).format(state), _toggle),
