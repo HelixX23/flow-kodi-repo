@@ -305,7 +305,7 @@
 						<param name="left" value="518" />
 						<param name="onleft" value="5100" />
 						<param name="onright" value="5300" />
-						<param name="content" value="plugin://script.service.frigate.overlay/?live=1&amp;at=$INFO[Window(home).Property(nb_opened)]" />
+						<param name="content" value="plugin://script.service.frigate.overlay/?live=1&amp;quiet=1&amp;at=$INFO[Window(home).Property(nb_opened)]" />
 						<param name="visible" value="$EXP[nb_cameras]" />
 						<param name="limit" value="12" />
 						<param name="width" value="972" />

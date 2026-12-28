@@ -11,6 +11,8 @@
 	<expression name="nb_night">[$EXP[nb_sun_known] + [Integer.IsGreater(System.Time(hh:mm),Window(weather).Property(Today.Sunset)) | !Integer.IsGreater(System.Time(hh:mm),Window(weather).Property(Today.Sunrise))]] | [!$EXP[nb_sun_known] + System.Time(20:00,06:30)]</expression>
 	<!-- Die Stunden, in denen die Sonne auf- und untergeht -->
 	<expression name="nb_dusk">[$EXP[nb_sun_known] + [String.StartsWith(Window(weather).Property(Today.Sunset),System.Time(hh)) | String.StartsWith(Window(weather).Property(Today.Sunrise),System.Time(hh))]] | [!$EXP[nb_sun_known] + [System.Time(19:00,20:00) | System.Time(06:30,07:30)]]</expression>
+	<!-- Beim Spulen steht die Angabe zum Spulen über der Playerleiste, sonst der Name des Knopfes -->
+	<expression name="nb_seek_label">!String.IsEmpty(Player.SeekStepSize) | Player.HasPerformedSeek(3) | Player.Forwarding | Player.Rewinding</expression>
 	<expression name="nb_weather">Weather.IsFetched + !String.IsEmpty(Weather.Plugin) + !String.IsEmpty(Window(weather).Property(Current.Temperature))</expression>
 	<expression name="nb_cameras">!Skin.HasSetting(nb_no_cameras) + System.AddonIsEnabled(script.service.frigate.overlay) + !String.IsEmpty(Window(home).Property(frigate.overlay.abilities))</expression>
 	<expression name="nb_light">!Skin.HasSetting(nb_no_light) + System.AddonIsEnabled(script.homeassistant.scene)</expression>

@@ -31,7 +31,7 @@
 				<font>nb_text28</font>
 				<textcolor>nb_soft</textcolor>
 				<label>$VAR[NB_OSDHelp]</label>
-				<visible>!Player.Seeking + String.IsEmpty(Player.SeekNumeric)</visible>
+				<visible>!$EXP[nb_seek_label] + !Player.Seeking + String.IsEmpty(Player.SeekNumeric)</visible>
 				<shadowcolor>black</shadowcolor>
 			</control>
 			<control type="group" id="200">
@@ -223,8 +223,7 @@
 						<include content="NB_OSDButton">
 							<param name="texture" value="nachtblau/icons/device-cctv.png"/>
 						</include>
-						<onclick>Dialog.Close(videoosd)</onclick>
-						<onclick>RunScript(script.service.frigate.overlay,overview)</onclick>
+						<onclick>RunScript(script.service.frigate.overlay,bar)</onclick>
 						<visible>$EXP[nb_cameras] + String.IsEmpty(Window(home).Property(frigate.overlay.bar))</visible>
 					</control>
 					<control type="radiobutton" id="70061">
