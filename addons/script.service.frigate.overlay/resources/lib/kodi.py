@@ -30,6 +30,7 @@ LABEL_TEXTS = {
 ERROR_TEXTS = {
     FrigateError.UNREACHABLE: 30430,
     FrigateError.AUTH: 30431,
+    FrigateError.TOO_MANY: 30898,
     FrigateError.CERTIFICATE: 30432,
     FrigateError.NEEDS_HTTPS: 30433,
     FrigateError.NEEDS_HTTP: 30434,

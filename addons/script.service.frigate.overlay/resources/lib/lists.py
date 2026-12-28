@@ -4,7 +4,7 @@ import time
 
 import xbmcgui
 
-from . import archive, dates, events, kodi, screen, timeline
+from . import archive, check, dates, events, kodi, screen, timeline
 from .client import FrigateError, abilities, camera_names, pretty
 from .tracker import DETECTION, Segment
 
@@ -46,15 +46,14 @@ def _prepare():
 
 
 def _choose_camera(settings):
-    name = kodi.addon().getAddonInfo('name')
     try:
         config = settings.client(timeout=8).config()
     except FrigateError as error:
-        xbmcgui.Dialog().ok(name, kodi.error_text(error))
+        check.complain(error)
         return ''
     cameras = abilities(config)['recording']
     if not cameras:
-        xbmcgui.Dialog().ok(name, kodi.text(30681))
+        xbmcgui.Dialog().ok(kodi.addon().getAddonInfo('name'), kodi.text(30681))
         return ''
     titles = camera_names(config)
     choice = 0 if len(cameras) == 1 else xbmcgui.Dialog().select(

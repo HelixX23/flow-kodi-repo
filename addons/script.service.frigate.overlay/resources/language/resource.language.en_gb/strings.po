@@ -352,7 +352,7 @@ msgid "Frigate uses a self-signed certificate on port 8971 by default. Turn veri
 msgstr ""
 
 msgctxt "#30214"
-msgid "Saves the settings and checks whether Frigate responds."
+msgid "Saves the settings and checks step by step what works: network, login, cameras and live view."
 msgstr ""
 
 msgctxt "#30215"
@@ -701,10 +701,6 @@ msgstr ""
 
 msgctxt "#30426"
 msgid "Automatic overlay is off"
-msgstr ""
-
-msgctxt "#30427"
-msgid "Connected to Frigate {}.[CR]Cameras ({}): {}"
 msgstr ""
 
 msgctxt "#30428"
@@ -1513,4 +1509,340 @@ msgstr ""
 
 msgctxt "#30797"
 msgid "Off"
+msgstr ""
+
+msgctxt "#30800"
+msgid "Name"
+msgstr ""
+
+msgctxt "#30801"
+msgid "Network"
+msgstr ""
+
+msgctxt "#30802"
+msgid "Encryption"
+msgstr ""
+
+msgctxt "#30803"
+msgid "Frigate"
+msgstr ""
+
+msgctxt "#30804"
+msgid "Login"
+msgstr ""
+
+msgctxt "#30805"
+msgid "Cameras"
+msgstr ""
+
+msgctxt "#30806"
+msgid "Events"
+msgstr ""
+
+msgctxt "#30807"
+msgid "Instant messages"
+msgstr ""
+
+msgctxt "#30808"
+msgid "Live view"
+msgstr ""
+
+msgctxt "#30809"
+msgid "{0} is {1}."
+msgstr ""
+
+msgctxt "#30810"
+msgid "The name \"{0}\" is not known on the network."
+msgstr ""
+
+msgctxt "#30811"
+msgid "{0} accepts connections on port {1}."
+msgstr ""
+
+msgctxt "#30812"
+msgid "{0} is reachable but rejects port {1}. Nothing is running there."
+msgstr ""
+
+msgctxt "#30813"
+msgid "{0} is reachable, but there is no answer on port {1}."
+msgstr ""
+
+msgctxt "#30814"
+msgid "{0} does not answer at all."
+msgstr ""
+
+msgctxt "#30815"
+msgid "No device can be found at {0} on the network."
+msgstr ""
+
+msgctxt "#30816"
+msgid "This Kodi device currently has no network connection."
+msgstr ""
+
+msgctxt "#30817"
+msgid "The connection fails: {0}"
+msgstr ""
+
+msgctxt "#30818"
+msgid "The certificate is valid."
+msgstr ""
+
+msgctxt "#30819"
+msgid "Encrypted. The certificate is not verified."
+msgstr ""
+
+msgctxt "#30820"
+msgid "The encrypted connection cannot be established."
+msgstr ""
+
+msgctxt "#30821"
+msgid "The certificate is self-signed or was issued by an unknown authority."
+msgstr ""
+
+msgctxt "#30822"
+msgid "The certificate has expired."
+msgstr ""
+
+msgctxt "#30823"
+msgid "According to the clock of this device the certificate is not valid yet."
+msgstr ""
+
+msgctxt "#30824"
+msgid "The certificate is not valid for \"{0}\"."
+msgstr ""
+
+msgctxt "#30825"
+msgid "The certificate is not trusted: {0}"
+msgstr ""
+
+msgctxt "#30826"
+msgid "Port {0} speaks http, but https is entered."
+msgstr ""
+
+msgctxt "#30827"
+msgid "Port {0} speaks https, but http is entered."
+msgstr ""
+
+msgctxt "#30828"
+msgid "Version {0} answers."
+msgstr ""
+
+msgctxt "#30829"
+msgid "Answers and requires a login."
+msgstr ""
+
+msgctxt "#30830"
+msgid "The connection is established, but there is no answer."
+msgstr ""
+
+msgctxt "#30831"
+msgid "The web server is running, but Frigate behind it is not (HTTP {0})."
+msgstr ""
+
+msgctxt "#30832"
+msgid "The address redirects to {0}."
+msgstr ""
+
+msgctxt "#30833"
+msgid "Access is denied (HTTP {0})."
+msgstr ""
+
+msgctxt "#30834"
+msgid "Something other than Frigate answers here (HTTP {0})."
+msgstr ""
+
+msgctxt "#30835"
+msgid "Frigate gives an unexpected answer ({0})."
+msgstr ""
+
+msgctxt "#30836"
+msgid "Not needed on this port."
+msgstr ""
+
+msgctxt "#30837"
+msgid "Logged in as \"{0}\"."
+msgstr ""
+
+msgctxt "#30838"
+msgid "Frigate requires a login, but no user name is entered."
+msgstr ""
+
+msgctxt "#30839"
+msgid "User name or password is wrong."
+msgstr ""
+
+msgctxt "#30840"
+msgid "Too many failed attempts. Frigate blocks the login for a short time."
+msgstr ""
+
+msgctxt "#30841"
+msgid "{0} set up: {1}"
+msgstr ""
+
+msgctxt "#30842"
+msgid "No camera is enabled in Frigate."
+msgstr ""
+
+msgctxt "#30843"
+msgid "Frigate gets no picture from: {0}"
+msgstr ""
+
+msgctxt "#30844"
+msgid "Can be retrieved."
+msgstr ""
+
+msgctxt "#30845"
+msgid "This Frigate version is too old. 0.14 or newer is required."
+msgstr ""
+
+msgctxt "#30846"
+msgid "Arrive without delay."
+msgstr ""
+
+msgctxt "#30847"
+msgid "The instant channel (WebSocket) cannot be established. The add-on polls regularly instead, tiles appear a little later."
+msgstr ""
+
+msgctxt "#30848"
+msgid "Ready: {0}"
+msgstr ""
+
+msgctxt "#30849"
+msgid "No live stream is set up in Frigate for any camera."
+msgstr ""
+
+msgctxt "#30850"
+msgid "No live stream set up: {0}"
+msgstr ""
+
+msgctxt "#30851"
+msgid "The live stream does not start: {0}"
+msgstr ""
+
+msgctxt "#30852"
+msgid "The live stream requires a login."
+msgstr ""
+
+msgctxt "#30853"
+msgid "User name or password for the live stream is wrong."
+msgstr ""
+
+msgctxt "#30854"
+msgid "Misspelled? Otherwise enter the IP address instead of the name. Not every device knows names ending in .local."
+msgstr ""
+
+msgctxt "#30855"
+msgid "Check Wi-Fi or the network cable of this device."
+msgstr ""
+
+msgctxt "#30856"
+msgid "Check address and port in the settings."
+msgstr ""
+
+msgctxt "#30857"
+msgid "Is the Frigate container running? In Docker, port {0} must also be published under \"ports\"."
+msgstr ""
+
+msgctxt "#30858"
+msgid "Frigate answers on port {0}. Enter {1} as the address."
+msgstr ""
+
+msgctxt "#30859"
+msgid "Frigate answers on port {0} and requires a login. Enter {1} as the address, plus user name and password."
+msgstr ""
+
+msgctxt "#30860"
+msgid "A firewall probably blocks port {0}."
+msgstr ""
+
+msgctxt "#30861"
+msgid "Is the computer running Frigate switched on, and is its IP address still correct?"
+msgstr ""
+
+msgctxt "#30862"
+msgid "This device has the address {0} and is therefore probably on a different network than {1}, for example a guest Wi-Fi."
+msgstr ""
+
+msgctxt "#30863"
+msgid "If you trust the server, turn off \"Verify TLS certificate\"."
+msgstr ""
+
+msgctxt "#30864"
+msgid "Set the date and time of this device correctly."
+msgstr ""
+
+msgctxt "#30865"
+msgid "Enter {0} as the address."
+msgstr ""
+
+msgctxt "#30866"
+msgid "Frigate may be starting. Try again in a minute. If the error persists, check the Frigate log."
+msgstr ""
+
+msgctxt "#30867"
+msgid "This is probably a reverse proxy with its own login. Use the direct address of Frigate or exclude the path /api from it."
+msgstr ""
+
+msgctxt "#30868"
+msgid "Use the same credentials as in the Frigate web interface. They are case-sensitive."
+msgstr ""
+
+msgctxt "#30869"
+msgid "Wait a few minutes and check user name and password in the meantime."
+msgstr ""
+
+msgctxt "#30870"
+msgid "Check in the Frigate web interface whether the camera shows a picture there."
+msgstr ""
+
+msgctxt "#30871"
+msgid "A reverse proxy must let WebSocket through for the path /ws."
+msgstr ""
+
+msgctxt "#30872"
+msgid "Add these cameras in Frigate under \"go2rtc: streams\". Until then the add-on shows still pictures."
+msgstr ""
+
+msgctxt "#30873"
+msgid "Open port {0} for this device, in Docker under \"ports\". Until then the add-on shows still pictures."
+msgstr ""
+
+msgctxt "#30874"
+msgid "The credentials for it are in the settings under \"Live view\"."
+msgstr ""
+
+msgctxt "#30890"
+msgid "Everything is fine"
+msgstr ""
+
+msgctxt "#30891"
+msgid "Connected, but not everything works"
+msgstr ""
+
+msgctxt "#30892"
+msgid "Fails at: {}"
+msgstr ""
+
+msgctxt "#30893"
+msgid "Hint: {}"
+msgstr ""
+
+msgctxt "#30894"
+msgid "No longer checked: {}"
+msgstr ""
+
+msgctxt "#30895"
+msgid "Checking: {}"
+msgstr ""
+
+msgctxt "#30896"
+msgid "Check in detail"
+msgstr ""
+
+msgctxt "#30897"
+msgid "Close"
+msgstr ""
+
+msgctxt "#30898"
+msgid "Too many failed attempts. Frigate blocks the login for a short time."
 msgstr ""

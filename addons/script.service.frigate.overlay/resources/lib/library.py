@@ -12,7 +12,8 @@ import xbmcgui
 import xbmcplugin
 import xbmcvfs
 
-from . import archive, control, dates, events, kodi, lists, overview, screen, timeline
+from . import (archive, check, control, dates, events, kodi, lists, overview, screen,
+               timeline)
 from .client import (BIRDSEYE, FrigateError, abilities, birdseye_shared, camera_names,
                      pretty)
 from .tracker import ALERT
@@ -45,7 +46,10 @@ def main(arguments):
     # Auf der Startseite einer Oberfläche soll kein Dialog aufgehen
     quiet = query.get('quiet') == '1'
     if not settings.url:
-        _fail(handle, kodi.text(30421 if not settings.url_valid else 30420), quiet=quiet)
+        if not quiet:
+            xbmcgui.Dialog().ok(kodi.addon().getAddonInfo('name'),
+                                kodi.text(30421 if not settings.url_valid else 30420))
+        _give_up(handle)
         return
     try:
         if 'play' in query:
@@ -95,12 +99,12 @@ def main(arguments):
             view.cameras()
     except FrigateError as error:
         kodi.log('Video-Add-ons: {}'.format(error))
-        _fail(handle, kodi.error_text(error), 'play' in query or 'export' in query, quiet)
+        _give_up(handle, 'play' in query or 'export' in query)
+        if not quiet:
+            check.complain(error)
 
 
-def _fail(handle, message, playing=False, quiet=False):
-    if not quiet:
-        xbmcgui.Dialog().ok(kodi.addon().getAddonInfo('name'), message)
+def _give_up(handle, playing=False):
     if playing:
         xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
     else:

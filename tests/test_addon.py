@@ -1,6 +1,7 @@
 """Tests der Teile, die ohne Kodi laufen."""
 import json
 import os
+import re
 import shutil
 import socket
 import ssl
@@ -9,6 +10,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import unittest
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
@@ -18,13 +20,28 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'addons' / 'script.service.frigate.overlay'))
 sys.path.insert(0, str(ROOT / 'tests'))
 
-from fake_frigate import PLAIN_JPEG, FakeFrigate, frame  # noqa: E402
+from fake_frigate import PLAIN_JPEG, FakeFrigate, FakeStreams, frame  # noqa: E402
 from resources.lib import client as frigate  # noqa: E402
-from resources.lib import (archive, keymaps, layout, ptzmotor, rules,  # noqa: E402
-                           status, streamwatch, switches, timeline)
+from resources.lib import (archive, diagnosis, keymaps, layout, ptzmotor,  # noqa: E402
+                           rules, status, streamwatch, switches, timeline)
 from resources.lib.push import PushChannel  # noqa: E402
 from resources.lib.tracker import EventFilter, EventTracker, parse_segment  # noqa: E402
 from resources.lib.websocket import WebSocket, WebSocketClosed  # noqa: E402
+
+
+def certificate(test):
+    """Selbst ausgestelltes Zertifikat, wie Frigate es mitbringt."""
+    if not shutil.which('openssl'):
+        test.skipTest('openssl fehlt')
+    folder = Path(tempfile.mkdtemp())
+    test.addCleanup(shutil.rmtree, str(folder))
+    subprocess.run(
+        ['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2',
+         '-subj', '/CN=frigate', '-keyout', str(folder / 'k'), '-out', str(folder / 'c')],
+        check=True, capture_output=True)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(str(folder / 'c'), str(folder / 'k'))
+    return context
 
 
 class AddressTest(unittest.TestCase):
@@ -129,17 +146,7 @@ class ServerTest(unittest.TestCase):
         self.assertFalse([r for r in server.requests if 'Cookie' in r[3]])
 
     def test_self_signed_certificate(self):
-        if not shutil.which('openssl'):
-            self.skipTest('openssl fehlt')
-        folder = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, str(folder))
-        subprocess.run(
-            ['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2',
-             '-subj', '/CN=frigate', '-keyout', str(folder / 'k'), '-out', str(folder / 'c')],
-            check=True, capture_output=True)
-        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        context.load_cert_chain(str(folder / 'c'), str(folder / 'k'))
-        server = self.serve(tls=context, credentials=('kodi', 'geheim'))
+        server = self.serve(tls=certificate(self), credentials=('kodi', 'geheim'))
         self.fails_with('certificate', frigate.FrigateClient(
             server.url, 'kodi', 'geheim', True).version)
         self.assertFalse(server.logins, 'Passwort darf vorher nicht gesendet werden')
@@ -188,6 +195,312 @@ class ServerTest(unittest.TestCase):
         server.start_event('a', 'einfahrt', start=100.0)
         self.assertEqual(client.event('a-objekt')['start_time'], 100.0)
         self.assertIsNone(client.event('gibt-es-nicht'))
+
+
+class DiagnosisTest(unittest.TestCase):
+    def serve(self, **options):
+        server = FakeFrigate(**options)
+        self.addCleanup(server.stop)
+        return server
+
+    def setUp(self):
+        self.elsewhere = {}         # Port -> Adresse, unter der dort Frigate antwortet
+        self.find = diagnosis._frigate_at
+        patch = mock.patch.object(
+            diagnosis, '_frigate_at', lambda host, port: self.elsewhere.get(port, ''))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def check(self, url, announce=lambda topic: True, **changes):
+        """{Thema: Schritt} und was nicht mehr geprüft wurde."""
+        settings = types.SimpleNamespace(**dict(dict(
+            url=url, username='', password='', verify_tls=True, push=True,
+            live_as_picture=True, live_address='', live_username='', live_password=''),
+            **changes))
+        inquiry = diagnosis.Diagnosis(settings, announce)
+        steps = inquiry.run()
+        for step in steps:
+            for key, *_ in step.findings + step.tips + [(step.topic,)]:
+                self.assertIn(key, diagnosis.TEXTS)
+        self.assertEqual(diagnosis.verdict(steps), max(
+            (step.state for step in steps), key=('ok', 'warn', 'fail').index))
+        self.left = inquiry.left
+        return {step.topic: step for step in steps}
+
+    def fails(self, topic, finding, *tips, url, **changes):
+        """Die Prüfung endet beim Thema mit genau diesem Befund."""
+        steps = self.check(url, **changes)
+        last = list(steps.values())[-1]
+        self.assertEqual((last.topic, last.state), (topic, 'fail'), last)
+        self.assertEqual((last.findings, last.tips), ([finding], list(tips)))
+        self.assertTrue(all(step.state == 'ok' for step in list(steps.values())[:-1]))
+        self.assertNotIn(topic, self.left)
+        return steps
+
+    def ports(self, address='', **reactions):
+        """Ersetzt die Verbindungsversuche: Port -> Reaktion."""
+        def reach(host, port, seconds):
+            return diagnosis.Reach(
+                reactions.get('p{}'.format(port), reactions['rest']), address or host, '')
+        patch = mock.patch.object(diagnosis, 'reach', reach)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_everything_works(self):
+        server = self.serve()
+        streams = FakeStreams(('einfahrt_hd', 'haustuer'))
+        self.addCleanup(streams.stop)
+        announced = []
+        steps = self.check(server.url, lambda topic: announced.append(topic) or True,
+                           live_as_picture=False, live_address=streams.address)
+        self.assertEqual(announced, list(steps))
+        self.assertEqual(announced, [
+            'port', 'answer', 'login', 'cameras', 'events', 'push', 'live'])
+        self.assertEqual({step.state for step in steps.values()}, {'ok'})
+        self.assertEqual(self.left, [])
+        self.assertEqual(steps['answer'].findings, [('version', '0.18.4-fake')])
+        self.assertEqual(steps['login'].findings, [('login_none',)])
+        self.assertEqual(steps['cameras'].findings, [
+            ('cameras_ok', 3, 'Haustür, Einfahrt, Garten hinten')])
+        self.assertEqual(steps['live'].findings, [
+            ('live_ok', 'Haustür, Einfahrt'), ('live_missing', 'Garten hinten')])
+
+    def test_canceled(self):
+        steps = self.check(self.serve().url, lambda topic: topic != 'answer')
+        self.assertEqual(list(steps), ['port'])
+
+    def test_name(self):
+        steps = self.check(self.serve().url.replace('127.0.0.1', 'localhost'))
+        self.assertEqual(steps['name'].findings[0][:2], ('name_ok', 'localhost'))
+        with mock.patch('socket.getaddrinfo', side_effect=socket.gaierror(-2, 'unknown')):
+            for own, finding, tip in (('192.168.1.5', ('name_unknown', 'frigat'), 'tip_ip'),
+                                      ('', ('no_network',), 'tip_network')):
+                with mock.patch.object(diagnosis, 'own_address', return_value=own):
+                    self.fails('name', finding, (tip,), url='http://frigat:5000')
+        self.assertEqual(self.left, ['port', 'answer', 'login', 'cameras', 'events', 'push'])
+
+    def test_nothing_runs_on_the_port(self):
+        self.ports(rest='refused')
+        self.fails('port', ('refused', '10.0.0.9', 5000), ('tip_docker', 5000),
+                   url='http://10.0.0.9:5000')
+
+    def test_other_port_of_frigate_is_open(self):
+        self.ports(p5000='refused', p8971='open', rest='refused')
+        self.elsewhere = {8971: 'https://10.0.0.9:8971'}
+        self.fails('port', ('refused', '10.0.0.9', 5000),
+                   ('tip_login_port', 8971, 'https://10.0.0.9:8971'),
+                   url='http://10.0.0.9:5000')
+        self.ports(p5000='open', rest='silent')
+        self.elsewhere = {5000: 'http://10.0.0.9:5000'}
+        self.fails('port', ('blocked', '10.0.0.9', 8971),
+                   ('tip_other_port', 5000, 'http://10.0.0.9:5000'), ('tip_firewall', 8971),
+                   url='https://10.0.0.9:8971')
+        # Dort läuft etwas anderes, zum Beispiel die Verwaltung von Synology
+        self.elsewhere = {}
+        self.fails('port', ('blocked', '10.0.0.9', 8971), ('tip_firewall', 8971),
+                   url='https://10.0.0.9:8971')
+
+    def test_frigate_is_recognized_on_its_other_port(self):
+        server = self.serve()
+        self.assertEqual(self.find('127.0.0.1', server.port), server.url)
+        server.canned['/api/version'] = 200, b'<title>Synology</title>', {}
+        self.assertEqual(self.find('127.0.0.1', server.port), '')
+        for tls in (None, certificate(self)):
+            server = self.serve(credentials=('tv', 'geheim'), tls=tls)
+            with mock.patch.object(diagnosis, 'AUTH_PORT', server.port):
+                self.assertEqual(self.find('127.0.0.1', server.port), server.url)
+            self.assertEqual(server.logins, 0)
+
+    def test_only_this_port_is_blocked(self):
+        self.ports(p5000='silent', rest='refused')
+        self.fails('port', ('blocked', '10.0.0.9', 5000), ('tip_firewall', 5000),
+                   url='http://10.0.0.9:5000')
+
+    def test_computer_is_off_or_in_another_network(self):
+        for kind in ('silent', 'no_host'):
+            self.ports(rest=kind)
+            with mock.patch.object(diagnosis, 'own_address', return_value='192.168.1.5'):
+                self.fails('port', (kind, '192.168.1.9'), ('tip_power',),
+                           url='http://192.168.1.9:5000')
+                self.fails('port', (kind, '192.168.7.9'), ('tip_power',),
+                           ('tip_subnet', '192.168.1.5', '192.168.7.9'),
+                           url='http://192.168.7.9:5000')
+
+    def test_how_a_connection_attempt_is_read(self):
+        with socket.socket() as listener:
+            listener.bind(('127.0.0.1', 0))
+            port = listener.getsockname()[1]
+            self.assertEqual(diagnosis.reach('127.0.0.1', port, 2).kind, 'refused')
+            listener.listen()
+            self.assertEqual(diagnosis.reach('127.0.0.1', port, 2).kind, 'open')
+        for error, kind in ((socket.timeout('timed out'), 'silent'),
+                            (OSError(113, 'No route to host'), 'no_host'),
+                            (OSError(101, 'Network is unreachable'), 'no_network'),
+                            (OSError(10065, 'WSAEHOSTUNREACH'), 'no_host'),
+                            (PermissionError(1, 'verboten'), 'odd')):
+            with mock.patch('socket.create_connection', side_effect=error):
+                self.assertEqual(diagnosis.reach('127.0.0.1', 5000, 2).kind, kind)
+
+    def test_best_address_of_a_name_counts(self):
+        def connect(address, seconds):
+            if ':' in address[0]:
+                raise OSError(101, 'Network is unreachable')
+            raise ConnectionRefusedError(111, 'refused')
+        found = [(10, 1, 6, '', ('fd00::9', 5000, 0, 0)), (2, 1, 6, '', ('10.0.0.9', 5000))]
+        with mock.patch('socket.getaddrinfo', return_value=found), \
+                mock.patch('socket.create_connection', side_effect=connect):
+            result = diagnosis.reach('frigate', 5000, 2)
+        self.assertEqual((result.kind, result.address), ('refused', '10.0.0.9'))
+
+    def test_http_and_https_mixed_up(self):
+        url = self.serve().url
+        self.fails('tls', ('needs_http', int(url.split(':')[-1])), ('tip_use', url),
+                   url=url.replace('http:', 'https:'))
+        server = self.serve(tls=certificate(self))
+        self.fails('answer', ('needs_https', server.port), ('tip_use', server.url),
+                   url=server.url.replace('https:', 'http:'))
+        # nginx nimmt die Verbindung an und erklärt den Fehler
+        server = self.serve()
+        server.canned['/api/version'] = (
+            400, b'The plain HTTP request was sent to HTTPS port', {})
+        self.fails('answer', ('needs_https', server.port),
+                   ('tip_use', server.url.replace('http:', 'https:')), url=server.url)
+
+    def test_certificates(self):
+        server = self.serve(tls=certificate(self), credentials=('tv', 'geheim'))
+        login = {'username': 'tv', 'password': 'geheim'}
+        self.fails('tls', ('cert_self',), ('tip_cert_off',), url=server.url, **login)
+        self.assertEqual(server.logins, 0)
+        steps = self.check(server.url, verify_tls=False, **login)
+        self.assertEqual(steps['tls'].findings, [('tls_unchecked',)])
+        self.assertEqual(steps['login'].findings, [('login_ok', 'tv')])
+        self.assertEqual({step.state for step in steps.values()}, {'ok'})
+        for code, finding, tips in (
+                (9, ('cert_early',), ['tip_clock', 'tip_cert_off']),
+                (10, ('cert_expired',), ['tip_cert_off']),
+                (62, ('cert_name', '127.0.0.1'), ['tip_cert_off']),
+                (64, ('cert_name', '127.0.0.1'), ['tip_cert_off']),
+                (23, ('cert_other', 'certificate revoked'), ['tip_cert_off'])):
+            error = ssl.SSLCertVerificationError(1, 'failed')
+            error.verify_code, error.verify_message = code, 'certificate revoked'
+            with mock.patch.object(diagnosis, '_shake_hands', side_effect=error):
+                self.fails('tls', finding, *((tip,) for tip in tips), url=server.url)
+
+    def test_something_else_answers(self):
+        server = self.serve()
+        for answer, finding, tip in (
+                ((502, b'<html>Bad Gateway', {}), ('gateway', 502), ('tip_wait',)),
+                ((404, b'<html>', {}), ('stranger', 404), ('tip_address',)),
+                ((200, b'<!DOCTYPE html><title>NAS</title>', {}), ('stranger', 200),
+                 ('tip_address',)),
+                ((403, b'', {}), ('denied', 403), ('tip_proxy',)),
+                ((401, b'', {'WWW-Authenticate': 'Basic realm="x"'}), ('denied', 401),
+                 ('tip_proxy',)),
+                ((301, b'', {'Location': 'https://nvr.example.org/api/version'}),
+                 ('redirect', 'https://nvr.example.org'),
+                 ('tip_use', 'https://nvr.example.org')),
+                ((302, b'', {'Location': 'https://auth.example.org/login?rd=x'}),
+                 ('redirect', 'auth.example.org/login'), ('tip_proxy',))):
+            server.canned['/api/version'] = answer
+            self.fails('answer', finding, tip, url=server.url)
+        self.elsewhere = {8971: 'https://127.0.0.1:8971'}
+        server.canned['/api/version'] = 404, b'<html>', {}
+        self.fails('answer', ('stranger', 404),
+                   ('tip_login_port', 8971, 'https://127.0.0.1:8971'), url=server.url)
+
+    def test_no_answer(self):
+        with socket.socket() as listener, mock.patch.object(diagnosis, 'ANSWER_SECONDS', 0.3), \
+                mock.patch.object(diagnosis, 'CONNECT_SECONDS', 0.3):
+            listener.bind(('127.0.0.1', 0))
+            listener.listen()
+            self.fails('answer', ('mute',), ('tip_wait',),
+                       url='http://127.0.0.1:{}'.format(listener.getsockname()[1]))
+
+    def test_login(self):
+        server = self.serve(credentials=('tv', 'geheim'))
+        self.fails('login', ('login_missing',), ('tip_password',), url=server.url)
+        self.assertEqual(server.logins, 0)
+        wrong = {'url': server.url, 'username': 'tv', 'password': 'falsch'}
+        self.fails('login', ('login_wrong',), ('tip_password',), **wrong)
+        self.assertEqual(server.logins, 1, 'Fehlversuche führen zur Sperre')
+        server.canned['/api/login'] = 429, b'', {}
+        self.fails('login', ('login_locked',), ('tip_later',), **wrong)
+        server.canned['/api/login'] = 500, b'', {}
+        self.fails('login', ('odd_answer', 'login 500'), ('tip_address',), **wrong)
+
+    def test_version_asks_for_login_too(self):
+        server = self.serve(credentials=('tv', 'geheim'))
+        steps = self.check(server.url, username='tv', password='geheim')
+        self.assertEqual(steps['answer'].findings, [('answers',)])
+        self.assertEqual(steps['login'].findings, [('login_ok', 'tv')])
+
+    def test_cameras(self):
+        server = self.serve()
+        server.stats = {'cameras': {'einfahrt': {'camera_fps': 0.0},
+                                    'haustuer': {'camera_fps': 5.0}}}
+        step = self.check(server.url)['cameras']
+        self.assertEqual((step.state, step.findings[1], step.tips), (
+            'warn', ('cameras_dark', 'Einfahrt'), [('tip_camera',)]))
+        server.config['cameras'] = {}
+        step = self.check(server.url)['cameras']
+        self.assertEqual((step.state, step.findings), ('warn', [('cameras_none',)]))
+
+    def test_frigate_is_too_old(self):
+        self.fails('events', ('events_old',), url=self.serve(has_review=False).url)
+
+    def test_instant_messages_are_optional(self):
+        server = self.serve()
+        server.push_enabled = False
+        steps = self.check(server.url)
+        self.assertEqual((steps['push'].state, steps['push'].findings), (
+            'warn', [('push_failed',)]))
+        self.assertNotIn('push', self.check(server.url, push=False))
+
+    def test_live_view(self):
+        server = self.serve()
+        with socket.socket() as unused:
+            unused.bind(('127.0.0.1', 0))
+            port = unused.getsockname()[1]
+            step = self.check(server.url, live_as_picture=False,
+                              live_address='127.0.0.1:{}'.format(port))['live']
+        self.assertEqual((step.state, step.findings, step.tips), (
+            'warn', [('refused', '127.0.0.1', port)], [('tip_live_port', port)]))
+
+        streams = FakeStreams(('haustuer',))
+        self.addCleanup(streams.stop)
+        step = self.check(server.url, live_as_picture=False,
+                          live_address=streams.address)['live']
+        self.assertEqual((step.state, step.findings), ('warn', [
+            ('live_ok', 'Haustür'), ('live_broken', 'Einfahrt'),
+            ('live_missing', 'Garten hinten')]))
+
+        locked = FakeStreams(('haustuer', 'einfahrt_hd'), ('live', 'streng geheim'))
+        self.addCleanup(locked.stop)
+        for name, password, state, finding in (
+                ('', '', 'warn', ('live_login',)),
+                ('live', 'falsch', 'warn', ('live_login_wrong',)),
+                ('live', 'streng geheim', 'ok', ('live_ok', 'Haustür, Einfahrt'))):
+            step = self.check(server.url, live_as_picture=False, live_address=locked.address,
+                              live_username=name, live_password=password)['live']
+            self.assertEqual((step.state, step.findings[0]), (state, finding))
+
+        server.config['go2rtc'] = {}
+        step = self.check(server.url, live_as_picture=False,
+                          live_address=streams.address)['live']
+        self.assertEqual((step.state, step.findings), ('warn', [('live_none',)]))
+
+    def test_every_text_exists_in_both_languages(self):
+        folder = ROOT / 'addons' / 'script.service.frigate.overlay' / 'resources' / 'language'
+        texts = [{int(number): (english, translated) for number, english, translated in re.findall(
+            r'msgctxt "#(\d+)"\nmsgid "(.*)"\nmsgstr "(.*)"',
+            (folder / 'resource.language.{}'.format(language) / 'strings.po').read_text(
+                encoding='utf-8'))} for language in ('en_gb', 'de_de')]
+        for key, number in diagnosis.TEXTS.items():
+            english, german = texts[0][number][0], texts[1][number][1]
+            self.assertTrue(english and german, key)
+            self.assertEqual(texts[1][number][0], english, key)
+            self.assertEqual(sorted(re.findall(r'{\d}', english)),
+                             sorted(re.findall(r'{\d}', german)), key)
 
 
 class PushTest(unittest.TestCase):

@@ -44,6 +44,7 @@ class FrigateError(Exception):
 
     UNREACHABLE = 'unreachable'
     AUTH = 'auth'
+    TOO_MANY = 'too_many'          # nach vielen Fehlversuchen sperrt Frigate kurz
     CERTIFICATE = 'certificate'
     NEEDS_HTTPS = 'needs_https'
     NEEDS_HTTP = 'needs_http'
@@ -85,6 +86,20 @@ def normalize_url(raw):
     return '{}://{}{}'.format(parts.scheme, parts.netloc, path)
 
 
+def tls_context(verify):
+    context = ssl.create_default_context()
+    if not verify:
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+    return context
+
+
+def wants_https(status, body):
+    """So antworten nginx, Caddy, Traefik und Apache auf http an einem https-Port."""
+    return status == 400 and any(
+        words in body for words in (b'HTTPS port', b'HTTPS server', b'SSL-enabled'))
+
+
 class FrigateClient:
     """Thread-sicher: jeder Thread bekommt seine eigene Verbindung."""
 
@@ -101,14 +116,16 @@ class FrigateClient:
         self._local = threading.local()
         self._cookie = ''
         self._login_lock = threading.Lock()
-        self._tls = None
-        if self._https:
-            self._tls = ssl.create_default_context()
-            if not verify_tls:
-                self._tls.check_hostname = False
-                self._tls.verify_mode = ssl.CERT_NONE
+        self._tls = tls_context(verify_tls) if self._https else None
 
     # -- öffentliche Aufrufe -------------------------------------------------
+
+    def look(self, path):
+        """Rohe Antwort ohne Anmeldung: (Status, Kopfzeilen, Inhalt)."""
+        return self._send('GET', path)
+
+    def login(self):
+        self._login(self._cookie)
 
     def version(self):
         _, body = self._get('/api/version')
@@ -330,6 +347,8 @@ class FrigateClient:
             status, headers, _ = self._send(
                 'POST', '/api/login', body.encode('utf-8'),
                 {'Content-Type': 'application/json', 'X-CSRF-TOKEN': '1'})
+            if status == 429:
+                raise FrigateError(FrigateError.TOO_MANY)
             if status != 200 or not self._cookie:
                 raise FrigateError(FrigateError.AUTH, 'login {}'.format(status))
 
@@ -358,7 +377,7 @@ class FrigateClient:
             raise FrigateError(FrigateError.AUTH, 'HTTP {}'.format(status))
         if status == 404:
             raise FrigateError(FrigateError.NOT_FOUND, path.split('?')[0])
-        if status == 400 and b'HTTPS port' in body:
+        if wants_https(status, body):
             raise FrigateError(FrigateError.NEEDS_HTTPS)
         raise FrigateError(FrigateError.BAD_ANSWER, 'HTTP {}'.format(status))
 
@@ -417,7 +436,7 @@ class FrigateClient:
                 self.close()
                 if reused and attempt == 0:
                     continue
-                if self._speaks_plain_http():
+                if self.speaks_plain_http():
                     raise FrigateError(FrigateError.NEEDS_HTTP, str(error))
                 raise FrigateError(FrigateError.UNREACHABLE, str(error))
             except socket.timeout as error:
@@ -429,11 +448,11 @@ class FrigateClient:
                 # schließen. Dann genau einmal frisch versuchen.
                 if reused and attempt == 0:
                     continue
-                if isinstance(error, ConnectionResetError) and self._speaks_plain_http():
+                if isinstance(error, ConnectionResetError) and self.speaks_plain_http():
                     raise FrigateError(FrigateError.NEEDS_HTTP, str(error))
                 raise FrigateError(FrigateError.UNREACHABLE, str(error))
 
-    def _speaks_plain_http(self):
+    def speaks_plain_http(self):
         """Antwortet hinter einer https-Adresse in Wahrheit ein http-Server?
 
         Der Fehlertext der TLS-Bibliothek taugt dafür nicht, er ist je nach
@@ -447,7 +466,7 @@ class FrigateClient:
                           headers={'User-Agent': USER_AGENT})
             response = probe.getresponse()
             # So antwortet ein echter https-Port auf eine http-Anfrage
-            return not (response.status == 400 and b'HTTPS port' in response.read(4096))
+            return not wants_https(response.status, response.read(4096))
         except (OSError, http.client.HTTPException):
             return False
         finally:

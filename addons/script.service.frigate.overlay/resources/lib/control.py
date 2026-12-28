@@ -3,7 +3,7 @@
 import xbmc
 import xbmcgui
 
-from . import dates, events, kodi, status, switches
+from . import check, dates, events, kodi, status, switches
 from .client import FrigateError, camera_names
 
 FEATURE_TEXTS = {
@@ -42,14 +42,14 @@ def _ask(work):
     try:
         return work()
     except FrigateError as problem:
-        error = kodi.error_text(problem)
+        error = problem
         kodi.log('Abfrage: {}'.format(problem))
     except (OSError, ValueError) as problem:
-        error = kodi.text(30430)
+        error = FrigateError(FrigateError.UNREACHABLE)
         kodi.log('Abfrage: {}'.format(problem))
     finally:
         progress.close()
-    _complain(error)
+    check.complain(error)
     return None
 
 
