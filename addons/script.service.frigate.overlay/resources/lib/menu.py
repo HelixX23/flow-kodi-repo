@@ -2,7 +2,7 @@
 """Menü des Addons und Befehle für RunScript(...)."""
 import xbmcgui
 
-from . import control, events, keymaps, keys, kodi, lists, overview, placing, ptz
+from . import check, control, events, keymaps, keys, kodi, lists, overview, placing, ptz
 from .client import FrigateError, camera_names, object_labels, zone_names
 from .rules import read_overrides, write_overrides
 
@@ -69,8 +69,10 @@ def main(arguments):
     elif command == 'forget_events_key':
         keys.forget(keymaps.EVENTS)
         kodi.open_settings()
+    elif command == 'check':
+        check.show()
     elif command == 'test':
-        _test()
+        check.show()
         kodi.open_settings()
     elif command in SELECTIONS:
         _select(*SELECTIONS[command])
@@ -94,7 +96,7 @@ def _menu():
         (kodi.text(30400), lambda: _show([])),
         (kodi.text(30401), lambda: kodi.tell_service('hide')),
         (kodi.text(30402).format(state), _toggle),
-        (kodi.text(30403), _test),
+        (kodi.text(30403), check.show),
         (kodi.text(30404), kodi.open_settings),
     ]
     choice = xbmcgui.Dialog().select(
@@ -118,9 +120,9 @@ def _config():
         client.reviews(limit=1)
         return version, config
     except FrigateError as error:
-        kodi.log('Verbindungstest: {}'.format(error))
+        kodi.log('Abfrage: {}'.format(error))
         progress.close()
-        _complain(kodi.error_text(error))
+        check.complain(error)
         return None
     finally:
         progress.close()
@@ -175,17 +177,6 @@ def _toggle():
     enabled = source.getSetting('enabled').lower() != 'true'
     source.setSetting('enabled', 'true' if enabled else 'false')
     kodi.notify(source.getAddonInfo('name'), kodi.text(30425 if enabled else 30426))
-
-
-def _test():
-    result = _config()
-    if not result:
-        return
-    version, config = result
-    cameras = camera_names(config)
-    xbmcgui.Dialog().ok(
-        kodi.addon().getAddonInfo('name'),
-        kodi.text(30427).format(version, len(cameras), ', '.join(cameras.values())))
 
 
 def _select(setting, heading, options_from):

@@ -352,8 +352,8 @@ msgid "Frigate uses a self-signed certificate on port 8971 by default. Turn veri
 msgstr "Frigate verwendet auf Port 8971 ab Werk ein selbst erstelltes Zertifikat. Damit die Verbindung klappt, muss die Prüfung dann aus sein."
 
 msgctxt "#30214"
-msgid "Saves the settings and checks whether Frigate responds."
-msgstr "Speichert die Einstellungen und prüft, ob Frigate antwortet."
+msgid "Saves the settings and checks step by step what works: network, login, cameras and live view."
+msgstr "Speichert die Einstellungen und prüft Schritt für Schritt, was funktioniert: Netzwerk, Anmeldung, Kameras und Livebild."
 
 msgctxt "#30215"
 msgid "Turn off for some peace and quiet. Cameras can still be shown manually."
@@ -702,10 +702,6 @@ msgstr "Automatische Einblendung ist an"
 msgctxt "#30426"
 msgid "Automatic overlay is off"
 msgstr "Automatische Einblendung ist aus"
-
-msgctxt "#30427"
-msgid "Connected to Frigate {}.[CR]Cameras ({}): {}"
-msgstr "Verbunden mit Frigate {}.[CR]Kameras ({}): {}"
 
 msgctxt "#30428"
 msgid "Frigate has no entries for this."
@@ -1514,3 +1510,339 @@ msgstr "Nur warnen, wenn das Bild stehen bleibt"
 msgctxt "#30797"
 msgid "Off"
 msgstr "Aus"
+
+msgctxt "#30800"
+msgid "Name"
+msgstr "Name"
+
+msgctxt "#30801"
+msgid "Network"
+msgstr "Netzwerk"
+
+msgctxt "#30802"
+msgid "Encryption"
+msgstr "Verschlüsselung"
+
+msgctxt "#30803"
+msgid "Frigate"
+msgstr "Frigate"
+
+msgctxt "#30804"
+msgid "Login"
+msgstr "Anmeldung"
+
+msgctxt "#30805"
+msgid "Cameras"
+msgstr "Kameras"
+
+msgctxt "#30806"
+msgid "Events"
+msgstr "Ereignisse"
+
+msgctxt "#30807"
+msgid "Instant messages"
+msgstr "Sofortmeldungen"
+
+msgctxt "#30808"
+msgid "Live view"
+msgstr "Livebild"
+
+msgctxt "#30809"
+msgid "{0} is {1}."
+msgstr "{0} ist {1}."
+
+msgctxt "#30810"
+msgid "The name \"{0}\" is not known on the network."
+msgstr "Der Name „{0}“ ist im Netz nicht bekannt."
+
+msgctxt "#30811"
+msgid "{0} accepts connections on port {1}."
+msgstr "{0} nimmt auf Port {1} Verbindungen an."
+
+msgctxt "#30812"
+msgid "{0} is reachable but rejects port {1}. Nothing is running there."
+msgstr "{0} ist erreichbar, lehnt Port {1} aber ab. Dort läuft nichts."
+
+msgctxt "#30813"
+msgid "{0} is reachable, but there is no answer on port {1}."
+msgstr "{0} ist erreichbar, aber auf Port {1} kommt keine Antwort."
+
+msgctxt "#30814"
+msgid "{0} does not answer at all."
+msgstr "{0} antwortet überhaupt nicht."
+
+msgctxt "#30815"
+msgid "No device can be found at {0} on the network."
+msgstr "Unter {0} ist im Netz kein Gerät zu finden."
+
+msgctxt "#30816"
+msgid "This Kodi device currently has no network connection."
+msgstr "Dieses Kodi-Gerät hat gerade keine Netzwerkverbindung."
+
+msgctxt "#30817"
+msgid "The connection fails: {0}"
+msgstr "Die Verbindung scheitert: {0}"
+
+msgctxt "#30818"
+msgid "The certificate is valid."
+msgstr "Das Zertifikat ist gültig."
+
+msgctxt "#30819"
+msgid "Encrypted. The certificate is not verified."
+msgstr "Verschlüsselt. Das Zertifikat wird nicht geprüft."
+
+msgctxt "#30820"
+msgid "The encrypted connection cannot be established."
+msgstr "Die verschlüsselte Verbindung kommt nicht zustande."
+
+msgctxt "#30821"
+msgid "The certificate is self-signed or was issued by an unknown authority."
+msgstr "Das Zertifikat ist selbst ausgestellt oder stammt von einer unbekannten Stelle."
+
+msgctxt "#30822"
+msgid "The certificate has expired."
+msgstr "Das Zertifikat ist abgelaufen."
+
+msgctxt "#30823"
+msgid "According to the clock of this device the certificate is not valid yet."
+msgstr "Laut der Uhr dieses Geräts gilt das Zertifikat noch nicht."
+
+msgctxt "#30824"
+msgid "The certificate is not valid for \"{0}\"."
+msgstr "Das Zertifikat gilt nicht für „{0}“."
+
+msgctxt "#30825"
+msgid "The certificate is not trusted: {0}"
+msgstr "Dem Zertifikat wird nicht vertraut: {0}"
+
+msgctxt "#30826"
+msgid "Port {0} speaks http, but https is entered."
+msgstr "Port {0} spricht http, eingetragen ist https."
+
+msgctxt "#30827"
+msgid "Port {0} speaks https, but http is entered."
+msgstr "Port {0} spricht https, eingetragen ist http."
+
+msgctxt "#30828"
+msgid "Version {0} answers."
+msgstr "Version {0} antwortet."
+
+msgctxt "#30829"
+msgid "Answers and requires a login."
+msgstr "Antwortet und verlangt eine Anmeldung."
+
+msgctxt "#30830"
+msgid "The connection is established, but there is no answer."
+msgstr "Die Verbindung steht, aber es kommt keine Antwort."
+
+msgctxt "#30831"
+msgid "The web server is running, but Frigate behind it is not (HTTP {0})."
+msgstr "Der Webserver läuft, Frigate dahinter aber nicht (HTTP {0})."
+
+msgctxt "#30832"
+msgid "The address redirects to {0}."
+msgstr "Die Adresse leitet weiter zu {0}."
+
+msgctxt "#30833"
+msgid "Access is denied (HTTP {0})."
+msgstr "Der Zugriff wird verweigert (HTTP {0})."
+
+msgctxt "#30834"
+msgid "Something other than Frigate answers here (HTTP {0})."
+msgstr "Hier antwortet etwas anderes als Frigate (HTTP {0})."
+
+msgctxt "#30835"
+msgid "Frigate gives an unexpected answer ({0})."
+msgstr "Frigate antwortet unerwartet ({0})."
+
+msgctxt "#30836"
+msgid "Not needed on this port."
+msgstr "Auf diesem Port nicht nötig."
+
+msgctxt "#30837"
+msgid "Logged in as \"{0}\"."
+msgstr "Angemeldet als „{0}“."
+
+msgctxt "#30838"
+msgid "Frigate requires a login, but no user name is entered."
+msgstr "Frigate verlangt eine Anmeldung, aber es ist kein Benutzername eingetragen."
+
+msgctxt "#30839"
+msgid "User name or password is wrong."
+msgstr "Benutzername oder Passwort ist falsch."
+
+msgctxt "#30840"
+msgid "Too many failed attempts. Frigate blocks the login for a short time."
+msgstr "Zu viele Fehlversuche. Frigate sperrt die Anmeldung für kurze Zeit."
+
+msgctxt "#30841"
+msgid "{0} set up: {1}"
+msgstr "{0} eingerichtet: {1}"
+
+msgctxt "#30842"
+msgid "No camera is enabled in Frigate."
+msgstr "In Frigate ist keine Kamera eingeschaltet."
+
+msgctxt "#30843"
+msgid "Frigate gets no picture from: {0}"
+msgstr "Frigate bekommt kein Bild von: {0}"
+
+msgctxt "#30844"
+msgid "Can be retrieved."
+msgstr "Lassen sich abrufen."
+
+msgctxt "#30845"
+msgid "This Frigate version is too old. 0.14 or newer is required."
+msgstr "Diese Frigate-Version ist zu alt. Nötig ist 0.14 oder neuer."
+
+msgctxt "#30846"
+msgid "Arrive without delay."
+msgstr "Kommen ohne Verzögerung an."
+
+msgctxt "#30847"
+msgid "The instant channel (WebSocket) cannot be established. The add-on polls regularly instead, tiles appear a little later."
+msgstr "Der Sofortkanal (WebSocket) kommt nicht zustande. Das Addon fragt stattdessen regelmäßig nach, Einblendungen kommen etwas später."
+
+msgctxt "#30848"
+msgid "Ready: {0}"
+msgstr "Bereit: {0}"
+
+msgctxt "#30849"
+msgid "No live stream is set up in Frigate for any camera."
+msgstr "In Frigate ist für keine Kamera ein Livestream eingerichtet."
+
+msgctxt "#30850"
+msgid "No live stream set up: {0}"
+msgstr "Kein Livestream eingerichtet: {0}"
+
+msgctxt "#30851"
+msgid "The live stream does not start: {0}"
+msgstr "Der Livestream startet nicht: {0}"
+
+msgctxt "#30852"
+msgid "The live stream requires a login."
+msgstr "Der Livestream verlangt eine Anmeldung."
+
+msgctxt "#30853"
+msgid "User name or password for the live stream is wrong."
+msgstr "Benutzername oder Passwort für den Livestream ist falsch."
+
+msgctxt "#30854"
+msgid "Misspelled? Otherwise enter the IP address instead of the name. Not every device knows names ending in .local."
+msgstr "Schreibfehler? Sonst trag statt des Namens die IP-Adresse ein. Namen mit .local kennt nicht jedes Gerät."
+
+msgctxt "#30855"
+msgid "Check Wi-Fi or the network cable of this device."
+msgstr "Prüf WLAN oder Netzwerkkabel an diesem Gerät."
+
+msgctxt "#30856"
+msgid "Check address and port in the settings."
+msgstr "Prüf Adresse und Port in den Einstellungen."
+
+msgctxt "#30857"
+msgid "Is the Frigate container running? In Docker, port {0} must also be published under \"ports\"."
+msgstr "Läuft der Frigate-Container? In Docker muss Port {0} außerdem unter „ports“ freigegeben sein."
+
+msgctxt "#30858"
+msgid "Frigate answers on port {0}. Enter {1} as the address."
+msgstr "Auf Port {0} antwortet Frigate. Trag als Adresse {1} ein."
+
+msgctxt "#30859"
+msgid "Frigate answers on port {0} and requires a login. Enter {1} as the address, plus user name and password."
+msgstr "Auf Port {0} antwortet Frigate und verlangt eine Anmeldung. Trag als Adresse {1} ein, dazu Benutzername und Passwort."
+
+msgctxt "#30860"
+msgid "A firewall probably blocks port {0}."
+msgstr "Vermutlich blockiert eine Firewall Port {0}."
+
+msgctxt "#30861"
+msgid "Is the computer running Frigate switched on, and is its IP address still correct?"
+msgstr "Ist der Rechner mit Frigate eingeschaltet, und stimmt seine IP-Adresse noch?"
+
+msgctxt "#30862"
+msgid "This device has the address {0} and is therefore probably on a different network than {1}, for example a guest Wi-Fi."
+msgstr "Dieses Gerät hat die Adresse {0} und steht damit vermutlich in einem anderen Netz als {1}, zum Beispiel in einem Gast-WLAN."
+
+msgctxt "#30863"
+msgid "If you trust the server, turn off \"Verify TLS certificate\"."
+msgstr "Vertraust du dem Server, schalte „TLS-Zertifikat prüfen“ aus."
+
+msgctxt "#30864"
+msgid "Set the date and time of this device correctly."
+msgstr "Stell Datum und Uhrzeit dieses Geräts richtig."
+
+msgctxt "#30865"
+msgid "Enter {0} as the address."
+msgstr "Trag als Adresse {0} ein."
+
+msgctxt "#30866"
+msgid "Frigate may be starting. Try again in a minute. If the error persists, check the Frigate log."
+msgstr "Vielleicht startet Frigate gerade. Versuch es in einer Minute noch einmal. Bleibt der Fehler, sieh im Protokoll von Frigate nach."
+
+msgctxt "#30867"
+msgid "This is probably a reverse proxy with its own login. Use the direct address of Frigate or exclude the path /api from it."
+msgstr "Hier meldet sich vermutlich ein Reverse-Proxy mit eigener Anmeldung. Nimm die direkte Adresse von Frigate oder den Pfad /api davon aus."
+
+msgctxt "#30868"
+msgid "Use the same credentials as in the Frigate web interface. They are case-sensitive."
+msgstr "Nimm dieselben Zugangsdaten wie in der Weboberfläche von Frigate. Groß- und Kleinschreibung zählt."
+
+msgctxt "#30869"
+msgid "Wait a few minutes and check user name and password in the meantime."
+msgstr "Warte ein paar Minuten und prüf bis dahin Benutzername und Passwort."
+
+msgctxt "#30870"
+msgid "Check in the Frigate web interface whether the camera shows a picture there."
+msgstr "Sieh in der Weboberfläche von Frigate nach, ob die Kamera dort ein Bild zeigt."
+
+msgctxt "#30871"
+msgid "A reverse proxy must let WebSocket through for the path /ws."
+msgstr "Ein Reverse-Proxy muss WebSocket für den Pfad /ws durchlassen."
+
+msgctxt "#30872"
+msgid "Add these cameras in Frigate under \"go2rtc: streams\". Until then the add-on shows still pictures."
+msgstr "Trag diese Kameras in Frigate unter „go2rtc: streams“ ein. Bis dahin zeigt das Addon Einzelbilder."
+
+msgctxt "#30873"
+msgid "Open port {0} for this device, in Docker under \"ports\". Until then the add-on shows still pictures."
+msgstr "Gib Port {0} für dieses Gerät frei, in Docker unter „ports“. Bis dahin zeigt das Addon Einzelbilder."
+
+msgctxt "#30874"
+msgid "The credentials for it are in the settings under \"Live view\"."
+msgstr "Die Zugangsdaten dafür stehen in den Einstellungen unter „Livebild“."
+
+msgctxt "#30890"
+msgid "Everything is fine"
+msgstr "Alles in Ordnung"
+
+msgctxt "#30891"
+msgid "Connected, but not everything works"
+msgstr "Verbunden, aber nicht alles funktioniert"
+
+msgctxt "#30892"
+msgid "Fails at: {}"
+msgstr "Fehler bei: {}"
+
+msgctxt "#30893"
+msgid "Hint: {}"
+msgstr "Tipp: {}"
+
+msgctxt "#30894"
+msgid "No longer checked: {}"
+msgstr "Nicht mehr geprüft: {}"
+
+msgctxt "#30895"
+msgid "Checking: {}"
+msgstr "Prüfe: {}"
+
+msgctxt "#30896"
+msgid "Check in detail"
+msgstr "Genauer prüfen"
+
+msgctxt "#30897"
+msgid "Close"
+msgstr "Schließen"
+
+msgctxt "#30898"
+msgid "Too many failed attempts. Frigate blocks the login for a short time."
+msgstr "Zu viele Fehlversuche. Frigate sperrt die Anmeldung für kurze Zeit."

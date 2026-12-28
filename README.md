@@ -14,7 +14,7 @@ Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix), der Skin ab K
 2. In Kodi unter **Einstellungen → System → Addons** die Option **Unbekannte Quellen** einschalten.
 3. **Addons → Aus ZIP-Datei installieren** wählen und die ZIP öffnen.
 4. **Addons → Aus Repository installieren → HelixX23 Repository → Programm-Addons → Frigate Overlay** installieren.
-5. In den Einstellungen des Addons die Frigate-Adresse eintragen und **Verbindung testen** wählen.
+5. In den Einstellungen des Addons die Frigate-Adresse eintragen und **Verbindung testen** wählen. Klappt etwas nicht, steht dort, [woran es liegt](#verbindung-testen).
 
 Ab dann holt Kodi neue Versionen von selbst.
 
@@ -36,6 +36,24 @@ Benötigt Frigate 0.14 oder neuer.
 Kodi speichert das Passwort unverschlüsselt. Lege dafür am besten einen eigenen Frigate-Benutzer mit der Rolle `viewer` an. Nur wer [Kameras vom Fernseher aus schalten](#kameras-schalten-und-systemstatus) möchte, braucht die Rolle `admin`.
 
 Kodi kann nur ein Video gleichzeitig abspielen. Die Kachel zeigt deshalb Einzelbilder (1 bis 5 pro Sekunde) ohne Ton.
+
+### Verbindung testen
+
+**Verbindung testen** steht in den Einstellungen und im Menü des Addons. Es prüft der Reihe nach, was für eine Verbindung nötig ist, und hört beim ersten Fehler auf. Dazu nennt es die Ursache und einen Tipp.
+
+| Schritt | Was dabei auffällt |
+| --- | --- |
+| Name | Der Rechnername ist im Netz nicht bekannt |
+| Netzwerk | Der Rechner ist aus, der Port ist zu oder von einer Firewall gesperrt, das Gerät steht in einem anderen Netz |
+| Verschlüsselung | Das Zertifikat wird nicht anerkannt, `http` und `https` sind vertauscht |
+| Frigate | Frigate startet noch, oder es antwortet etwas anderes |
+| Anmeldung | Benutzername oder Passwort fehlt oder ist falsch, Frigate sperrt nach vielen Fehlversuchen |
+| Kameras | Frigate bekommt von einer Kamera kein Bild |
+| Ereignisse | Die Frigate-Version ist zu alt |
+| Sofortmeldungen | Ein Reverse-Proxy lässt den WebSocket nicht durch |
+| Livebild | Port `8554` ist zu, einer Kamera fehlt der Livestream oder er startet nicht |
+
+Kameras, Sofortmeldungen und Livebild sind bei einem Problem gelb markiert, denn der Rest funktioniert trotzdem. Antwortet Frigate auf seinem anderen Port, nennt der Tipp gleich die passende Adresse. Auch die Fehlermeldungen in den Listen und Menüs führen über **Genauer prüfen** hierher, ebenso der Befehl `RunScript(script.service.frigate.overlay,check)`. Technische Einzelheiten stehen in Kodis Protokoll unter `Verbindungstest`.
 
 ### Das Addon öffnen
 

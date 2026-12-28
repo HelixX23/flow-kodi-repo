@@ -9,6 +9,7 @@ mit CSRF-Kopfzeile an, und Schalter über /ws nur von der Rolle „admin“.
 import base64
 import hashlib
 import json
+import socketserver
 import struct
 import threading
 import time
@@ -69,6 +70,7 @@ class FakeFrigate:
         self.stats = {}
         self.logins = 0
         self.close_after_each = False
+        self.canned = {}            # Pfad -> (Status, Inhalt, Kopfzeilen)
         self._cache = {}
         self.config = {
             'cameras': {
@@ -338,6 +340,9 @@ class FakeFrigate:
             command = json.loads(body)
             getattr(self, command.pop('do'))(**command)
             return self.answer(request, 200, b'ok')
+        if parts.path in self.canned:
+            status, content, headers = self.canned[parts.path]
+            return self.answer(request, status, content, headers=headers)
         if parts.path == '/api/login':
             return self.login(request, body)
         if self.credentials and not self.allowed(request):
@@ -505,12 +510,15 @@ class FakeFrigate:
                 return True
         return False
 
-    def answer(self, request, status, body, kind='application/json', cookie=None):
+    def answer(self, request, status, body, kind='application/json', cookie=None,
+               headers=None):
         request.send_response(status)
         request.send_header('Content-Type', kind)
         request.send_header('Content-Length', str(len(body)))
         if cookie:
             request.send_header('Set-Cookie', cookie)
+        for name, value in (headers or {}).items():
+            request.send_header(name, value)
         if self.close_after_each:
             # Verbindung ohne Ankündigung schließen, wie es Webserver nach
             # einer Leerlaufzeit tun
@@ -527,3 +535,32 @@ def frame(opcode, payload, final=True):
     if len(payload) < 65536:
         return struct.pack('!BBH', head, 126, len(payload)) + payload
     return struct.pack('!BBQ', head, 127, len(payload)) + payload
+
+
+class FakeStreams:
+    """Beantwortet DESCRIBE wie go2rtc: 200, 404 oder 401."""
+
+    def __init__(self, names, login=None):
+        owner = self
+        self.names = names
+        self.login = login and base64.b64encode(':'.join(login).encode()).decode()
+
+        class Handler(socketserver.BaseRequestHandler):
+            def handle(self):
+                request = self.request.recv(4096).decode()
+                if not request:     # nur geschaut, ob der Port offen ist
+                    return
+                name = unquote(request.split(' ')[1].rsplit('/', 1)[1])
+                status = '200 OK' if name in owner.names else '404 Not Found'
+                if owner.login and 'Basic {}\r\n'.format(owner.login) not in request:
+                    status = '401 Unauthorized'
+                self.request.sendall('RTSP/1.0 {}\r\nCSeq: 1\r\n\r\n'.format(status).encode())
+
+        self.server = socketserver.ThreadingTCPServer(('127.0.0.1', 0), Handler)
+        self.server.daemon_threads = True
+        self.address = '127.0.0.1:{}'.format(self.server.server_address[1])
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def stop(self):
+        self.server.shutdown()
+        self.server.server_close()

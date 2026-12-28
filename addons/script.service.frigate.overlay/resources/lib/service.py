@@ -12,6 +12,7 @@ from .client import (BIRDSEYE, FrigateError, abilities, birdseye_shared, camera_
 from .overlay import Overlay
 from .ptz import PtzControl
 from .push import PushChannel
+from .rtsp import StreamError, stream_address
 from .rules import longest_presence
 from .tracker import EventTracker
 
@@ -279,7 +280,7 @@ class Service:
             kodi.notify(kodi.addon().getAddonInfo('name'), kodi.error_text(error), True)
         # Falsche Zugangsdaten nicht im Sekundentakt wiederholen, Frigate
         # sperrt sonst die Anmeldung.
-        if error.reason == FrigateError.AUTH:
+        if error.reason in (FrigateError.AUTH, FrigateError.TOO_MANY):
             return MAX_BACKOFF
         return min(MAX_BACKOFF, self._settings.poll_seconds * 2 ** min(self._failures, 5))
 
@@ -434,16 +435,16 @@ class Service:
             self._overlay.show_large(camera, title)
             return
         if not stream:
-            self._live_unavailable(camera, title, live.StreamError.MISSING)
+            self._live_unavailable(camera, title, StreamError.MISSING)
             return
         settings = self._settings
         self._live.open(
-            camera, title, live.stream_address(settings.url, settings.live_address),
+            camera, title, stream_address(settings.url, settings.live_address),
             stream, settings.live_username, settings.live_password)
 
     def _live_unavailable(self, camera, title, reason):
         """Ohne Livestream gibt es wenigstens Einzelbilder."""
-        texts = {live.StreamError.AUTH: 30444, live.StreamError.MISSING: 30443}
+        texts = {StreamError.AUTH: 30444, StreamError.MISSING: 30443}
         number = texts.get(reason, 30441)
         shared = bool(self._streams.get(camera))
         if camera == BIRDSEYE and not shared:
