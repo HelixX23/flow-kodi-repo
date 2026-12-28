@@ -50,7 +50,7 @@
             </assets>
         </extension>
     </addon>
-    <addon id="script.service.frigate.overlay" name="Frigate Overlay" version="1.8.4" provider-name="HelixX23">
+    <addon id="script.service.frigate.overlay" name="Frigate Overlay" version="1.9.0" provider-name="HelixX23">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
         </requires>
@@ -71,7 +71,12 @@
             <platform>all</platform>
             <license>MIT</license>
             <source>https://github.com/HelixX23/flow-kodi-repo</source>
-            <news>v1.8.4
+            <news>v1.9.0
+- „Verbindung testen“ prüft Schritt für Schritt: Name, Netzwerk, Verschlüsselung, Frigate, Anmeldung, Kameras, Ereignisse, Sofortmeldungen und Livebild. Beim Fehler steht dabei, was genau nicht geht und was hilft
+- Antwortet Frigate auf einem anderen Port, wird die passende Adresse vorgeschlagen
+- Fehlermeldungen des Addons bieten „Genauer prüfen“ an
+
+v1.8.4
 - Kein zweiter Kamera-Knopf in Oberflächen, die schon einen haben, zum Beispiel Nachtblau
 - Ist Frigate nicht erreichbar, stört auf der Startseite solcher Oberflächen kein Dialog
 
