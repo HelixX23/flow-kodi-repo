@@ -1,0 +1,300 @@
+# Kodi Media Center language file
+# Addon Name: Fotorahmen für Immich
+# Addon id: screensaver.immich.photos
+# Addon Provider: HelixX23
+msgid ""
+msgstr ""
+"Project-Id-Version: screensaver.immich.photos\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30100"
+msgid "Connection"
+msgstr "Verbindung"
+
+msgctxt "#30101"
+msgid "Photos"
+msgstr "Fotos"
+
+msgctxt "#30102"
+msgid "Display"
+msgstr "Anzeige"
+
+msgctxt "#30110"
+msgid "Immich address"
+msgstr "Adresse von Immich"
+
+msgctxt "#30111"
+msgid "Sign in …"
+msgstr "Anmelden …"
+
+msgctxt "#30112"
+msgid "API key"
+msgstr "API-Schlüssel"
+
+msgctxt "#30113"
+msgid "Verify TLS certificate"
+msgstr "TLS-Zertifikat prüfen"
+
+msgctxt "#30114"
+msgid "Test connection"
+msgstr "Verbindung testen"
+
+msgctxt "#30120"
+msgid "Choose album …"
+msgstr "Album wählen …"
+
+msgctxt "#30121"
+msgid "Selected"
+msgstr "Ausgewählt"
+
+msgctxt "#30122"
+msgid "Order"
+msgstr "Reihenfolge"
+
+msgctxt "#30130"
+msgid "Time per photo"
+msgstr "Zeit pro Foto"
+
+msgctxt "#30131"
+msgid "Landscape photos fill the screen"
+msgstr "Querformat füllt den Bildschirm"
+
+msgctxt "#30132"
+msgid "Show time and date"
+msgstr "Uhrzeit und Datum zeigen"
+
+msgctxt "#30133"
+msgid "Show date taken"
+msgstr "Aufnahmedatum zeigen"
+
+msgctxt "#30134"
+msgid "Show place"
+msgstr "Aufnahmeort zeigen"
+
+msgctxt "#30135"
+msgid "Use as screensaver"
+msgstr "Als Bildschirmschoner einstellen"
+
+msgctxt "#30136"
+msgid "Start now"
+msgstr "Jetzt starten"
+
+msgctxt "#30210"
+msgid "For example 192.168.1.10. Without a port, 2283 is used. Enter https:// as well if Immich is reached that way."
+msgstr "Zum Beispiel 192.168.1.10. Ohne Port gilt 2283. Ist Immich über https erreichbar, gib https:// mit an."
+
+msgctxt "#30211"
+msgid "Creates a read-only API key using your email and password. Only the key is stored, never the password."
+msgstr "Legt mit E-Mail und Passwort einen API-Schlüssel an, der nur lesen darf. Gespeichert wird nur der Schlüssel, nicht das Passwort."
+
+msgctxt "#30212"
+msgid "Filled in by signing in. A key created in Immich works too, it needs the permissions album.read, asset.read and asset.view."
+msgstr "Wird beim Anmelden ausgefüllt. Auch ein in Immich erstellter Schlüssel geht, er braucht die Rechte album.read, asset.read und asset.view."
+
+msgctxt "#30213"
+msgid "Turn off only if Immich uses a certificate you issued yourself."
+msgstr "Nur ausschalten, wenn Immich ein selbst ausgestelltes Zertifikat verwendet."
+
+msgctxt "#30214"
+msgid "Checks address, key and album and loads one photo."
+msgstr "Prüft Adresse, Schlüssel und Album und lädt ein Foto."
+
+msgctxt "#30220"
+msgid "Create an album in Immich, for example \"TV\", and add the photos you want to see here. Several albums can be selected."
+msgstr "Lege in Immich ein Album an, zum Beispiel „Fernseher“, und füge die Fotos hinzu, die hier erscheinen sollen. Mehrere Alben sind möglich."
+
+msgctxt "#30221"
+msgid "Changes made to the album in Immich show up here after 15 minutes at the latest."
+msgstr "Änderungen am Album in Immich erscheinen hier nach spätestens 15 Minuten."
+
+msgctxt "#30222"
+msgid "By date taken, the next start continues where the last one ended."
+msgstr "Nach Aufnahmedatum geht es beim nächsten Mal dort weiter, wo es zuletzt aufgehört hat."
+
+msgctxt "#30230"
+msgid "How long each photo stays on screen."
+msgstr "Wie lange jedes Foto zu sehen ist."
+
+msgctxt "#30231"
+msgid "Crops landscape photos at the edges. Off: every photo is shown completely, in front of a blurred background."
+msgstr "Schneidet Fotos im Querformat an den Rändern ab. Aus: Jedes Foto ist ganz zu sehen, vor einem unscharfen Hintergrund."
+
+msgctxt "#30232"
+msgid "Time, date and text change sides every few minutes so that nothing burns in."
+msgstr "Uhrzeit, Datum und Text wechseln alle paar Minuten die Seite, damit nichts einbrennt."
+
+msgctxt "#30233"
+msgid "When the photo was taken."
+msgstr "Wann das Foto aufgenommen wurde."
+
+msgctxt "#30234"
+msgid "City and country, if Immich knows the location of the photo."
+msgstr "Stadt und Land, falls Immich den Ort des Fotos kennt."
+
+msgctxt "#30235"
+msgid "Selects the add-on in Kodi. When it starts is set under Settings, Interface, Screensaver."
+msgstr "Wählt das Addon in Kodi aus. Wann es anspringt, steht unter Einstellungen, Benutzeroberfläche, Bildschirmschoner."
+
+msgctxt "#30236"
+msgid "Shows the photos right away. Any key ends it."
+msgstr "Zeigt die Fotos sofort. Jede Taste beendet sie."
+
+msgctxt "#30310"
+msgid "Random"
+msgstr "Zufällig"
+
+msgctxt "#30311"
+msgid "Oldest first"
+msgstr "Älteste zuerst"
+
+msgctxt "#30312"
+msgid "Newest first"
+msgstr "Neueste zuerst"
+
+msgctxt "#30320"
+msgid "10 seconds"
+msgstr "10 Sekunden"
+
+msgctxt "#30321"
+msgid "15 seconds"
+msgstr "15 Sekunden"
+
+msgctxt "#30322"
+msgid "20 seconds"
+msgstr "20 Sekunden"
+
+msgctxt "#30323"
+msgid "30 seconds"
+msgstr "30 Sekunden"
+
+msgctxt "#30324"
+msgid "1 minute"
+msgstr "1 Minute"
+
+msgctxt "#30325"
+msgid "2 minutes"
+msgstr "2 Minuten"
+
+msgctxt "#30326"
+msgid "5 minutes"
+msgstr "5 Minuten"
+
+msgctxt "#30327"
+msgid "10 minutes"
+msgstr "10 Minuten"
+
+msgctxt "#30410"
+msgid "Start now"
+msgstr "Jetzt starten"
+
+msgctxt "#30411"
+msgid "Choose album"
+msgstr "Album wählen"
+
+msgctxt "#30412"
+msgid "Test connection"
+msgstr "Verbindung testen"
+
+msgctxt "#30413"
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgctxt "#30420"
+msgid "Kodi currently uses a different screensaver. Switch to the photo frame?"
+msgstr "Kodi verwendet gerade einen anderen Bildschirmschoner. Auf den Fotorahmen umstellen?"
+
+msgctxt "#30421"
+msgid "Kodi now uses the photo frame as its screensaver."
+msgstr "Kodi verwendet jetzt den Fotorahmen als Bildschirmschoner."
+
+msgctxt "#30422"
+msgid "Please enter the address of Immich first."
+msgstr "Bitte zuerst die Adresse von Immich eintragen."
+
+msgctxt "#30423"
+msgid "The address is not valid. Example: 192.168.1.10"
+msgstr "Die Adresse ist ungültig. Beispiel: 192.168.1.10"
+
+msgctxt "#30424"
+msgid "Please sign in or enter an API key first."
+msgstr "Bitte zuerst anmelden oder einen API-Schlüssel eintragen."
+
+msgctxt "#30425"
+msgid "Asking Immich …"
+msgstr "Immich wird gefragt …"
+
+msgctxt "#30426"
+msgid "Signed in"
+msgstr "Angemeldet"
+
+msgctxt "#30427"
+msgid "There is no album yet. Create one in Immich, for example \"TV\", and add photos to it."
+msgstr "Es gibt noch kein Album. Lege in Immich eines an, zum Beispiel „Fernseher“, und füge Fotos hinzu."
+
+msgctxt "#30428"
+msgid "Use the photo frame as Kodi's screensaver from now on?"
+msgstr "Den Fotorahmen ab jetzt als Bildschirmschoner von Kodi verwenden?"
+
+msgctxt "#30429"
+msgid "The connection works.[CR]Immich {0}, albums: {1}, photos in your selection: {2}"
+msgstr "Die Verbindung steht.[CR]Immich {0}, Alben: {1}, Fotos in deiner Auswahl: {2}"
+
+msgctxt "#30430"
+msgid "Immich cannot be reached. Is the address correct and the server running?"
+msgstr "Immich ist nicht erreichbar. Stimmt die Adresse, und läuft der Server?"
+
+msgctxt "#30431"
+msgid "The certificate of Immich is not trusted. If you issued it yourself, turn off \"Verify TLS certificate\"."
+msgstr "Das Zertifikat von Immich wird nicht anerkannt. Hast du es selbst ausgestellt, schalte „TLS-Zertifikat prüfen“ aus."
+
+msgctxt "#30432"
+msgid "Immich rejects the API key. Please sign in again."
+msgstr "Immich lehnt den API-Schlüssel ab. Bitte neu anmelden."
+
+msgctxt "#30433"
+msgid "Email or password is wrong, or signing in with a password is turned off in Immich."
+msgstr "E-Mail oder Passwort ist falsch, oder die Anmeldung mit Passwort ist in Immich ausgeschaltet."
+
+msgctxt "#30434"
+msgid "The API key lacks a permission. It needs album.read, asset.read and asset.view."
+msgstr "Dem API-Schlüssel fehlt ein Recht. Er braucht album.read, asset.read und asset.view."
+
+msgctxt "#30435"
+msgid "The selected album no longer exists or is not shared with you. Please choose an album again."
+msgstr "Das gewählte Album gibt es nicht mehr, oder es ist nicht für dich freigegeben. Bitte wähle das Album neu."
+
+msgctxt "#30436"
+msgid "This Immich version is too old. Version 2 or newer is required."
+msgstr "Diese Immich-Version ist zu alt. Nötig ist Version 2 oder neuer."
+
+msgctxt "#30437"
+msgid "Immich sent an unexpected answer. Is the address correct? Details are in the Kodi log."
+msgstr "Immich antwortet anders als erwartet. Stimmt die Adresse? Einzelheiten stehen im Kodi-Protokoll."
+
+msgctxt "#30438"
+msgid "The album contains no photos yet. Add some in Immich."
+msgstr "Im Album sind noch keine Fotos. Füge in Immich welche hinzu."
+
+msgctxt "#30439"
+msgid "Please enter the Immich address, sign in and choose an album in the add-on settings."
+msgstr "Bitte in den Einstellungen des Addons die Immich-Adresse eintragen, anmelden und ein Album wählen."
+
+msgctxt "#30440"
+msgid "{day} {month} {year}"
+msgstr "{day}. {month} {year}"
+
+msgctxt "#30441"
+msgid "Email address in Immich"
+msgstr "E-Mail-Adresse in Immich"
+
+msgctxt "#30442"
+msgid "Password"
+msgstr "Passwort"
+
+msgctxt "#30443"
+msgid "D MMMM"
+msgstr "D. MMMM"

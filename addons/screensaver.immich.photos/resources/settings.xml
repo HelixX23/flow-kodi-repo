@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings version="1">
+    <section id="screensaver.immich.photos">
+        <category id="connection" label="30100">
+            <group id="1">
+                <setting id="url" type="string" label="30110" help="30210">
+                    <level>0</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>30110</heading>
+                    </control>
+                </setting>
+                <setting id="login" type="action" label="30111" help="30211">
+                    <level>0</level>
+                    <data>RunScript($ID,login)</data>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
+                </setting>
+            </group>
+            <group id="2">
+                <setting id="api_key" type="string" label="30112" help="30212">
+                    <level>0</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>30112</heading>
+                        <hidden>true</hidden>
+                    </control>
+                </setting>
+                <setting id="verify_tls" type="boolean" label="30113" help="30213">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+            </group>
+            <group id="3">
+                <setting id="test" type="action" label="30114" help="30214">
+                    <level>0</level>
+                    <data>RunScript($ID,test)</data>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
+                </setting>
+            </group>
+        </category>
+        <category id="photos" label="30101">
+            <group id="1">
+                <setting id="choose" type="action" label="30120" help="30220">
+                    <level>0</level>
+                    <data>RunScript($ID,choose)</data>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
+                </setting>
+                <setting id="album_names" type="string" label="30121" help="30221">
+                    <level>0</level>
+                    <enable>false</enable>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>30121</heading>
+                    </control>
+                </setting>
+                <setting id="album_ids" type="string">
+                    <level>4</level>
+                    <visible>false</visible>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string"/>
+                </setting>
+            </group>
+            <group id="2">
+                <setting id="order" type="integer" label="30122" help="30222">
+                    <level>0</level>
+                    <default>0</default>
+                    <constraints>
+                        <options>
+                            <option label="30310">0</option>
+                            <option label="30311">1</option>
+                            <option label="30312">2</option>
+                        </options>
+                    </constraints>
+                    <control type="list" format="string">
+                        <heading>30122</heading>
+                    </control>
+                </setting>
+            </group>
+        </category>
+        <category id="display" label="30102">
+            <group id="1">
+                <setting id="seconds" type="integer" label="30130" help="30230">
+                    <level>0</level>
+                    <default>20</default>
+                    <constraints>
+                        <options>
+                            <option label="30320">10</option>
+                            <option label="30321">15</option>
+                            <option label="30322">20</option>
+                            <option label="30323">30</option>
+                            <option label="30324">60</option>
+                            <option label="30325">120</option>
+                            <option label="30326">300</option>
+                            <option label="30327">600</option>
+                        </options>
+                    </constraints>
+                    <control type="list" format="string">
+                        <heading>30130</heading>
+                    </control>
+                </setting>
+                <setting id="fill" type="boolean" label="30131" help="30231">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"/>
+                </setting>
+            </group>
+            <group id="2">
+                <setting id="show_clock" type="boolean" label="30132" help="30232">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="show_taken" type="boolean" label="30133" help="30233">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="show_place" type="boolean" label="30134" help="30234">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+            </group>
+            <group id="3">
+                <setting id="use" type="action" label="30135" help="30235">
+                    <level>0</level>
+                    <data>RunScript($ID,use)</data>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
+                </setting>
+                <setting id="start" type="action" label="30136" help="30236">
+                    <level>0</level>
+                    <data>RunScript($ID,start)</data>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
+                </setting>
+            </group>
+        </category>
+    </section>
+</settings>

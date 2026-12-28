@@ -6,6 +6,7 @@ Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix), der Skin ab K
 | --- | --- |
 | **Frigate Overlay** | Blendet Überwachungskameras ein, sobald [Frigate](https://frigate.video) etwas erkennt |
 | **Home Assistant Szenen** | Aktiviert eine Kino-Szene in [Home Assistant](https://www.home-assistant.io) mit einem langen Tastendruck |
+| **Fotorahmen für Immich** | Bildschirmschoner mit den Fotos aus einem Album in [Immich](https://immich.app) |
 | **Nachtblau** | Skin mit dem Wetter auf der Startseite, ab Kodi 21 |
 
 ## In Kodi installieren
@@ -323,6 +324,41 @@ RunScript(script.homeassistant.scene,normal)
 
 Ohne Zusatz entscheidet das Addon wie bei der Taste.
 
+## Fotorahmen für Immich
+
+![Der Bildschirmschoner zeigt ein Foto, unten stehen Uhrzeit, Datum, Aufnahmeort und Aufnahmedatum](addons/screensaver.immich.photos/resources/screenshot-01.jpg)
+
+Benötigt Immich 2 oder neuer. Welche Fotos auf dem Fernseher erscheinen, bestimmst du in Immich mit einem Album.
+
+### Einrichten
+
+1. In Immich ein Album anlegen, zum Beispiel **Fernseher**, und die gewünschten Fotos hinzufügen.
+2. **Addons → Aus Repository installieren → HelixX23 Repository → Aussehen und Verhalten → Bildschirmschoner → Fotorahmen für Immich** installieren und die Einstellungen des Addons öffnen.
+3. **Adresse von Immich** eintragen, zum Beispiel `192.168.1.10`. Ohne Port gilt `2283`.
+4. **Anmelden …** wählen und E-Mail und Passwort aus Immich eingeben. Danach erscheint die Liste der Alben.
+5. Das Album auswählen und die Frage nach dem Bildschirmschoner mit **Ja** beantworten.
+
+Wann er anspringt, steht in Kodi unter **Einstellungen → Benutzeroberfläche → Bildschirmschoner**. Zum Ausprobieren gibt es im Addon **Jetzt starten**. Jede Taste beendet ihn.
+
+### Fotos auswählen
+
+- Fotos, die du in Immich in das Album legst oder daraus entfernst, übernimmt der Bildschirmschoner spätestens nach 15 Minuten und bei jedem Start.
+- Mehrere Alben lassen sich zusammen auswählen, auch solche, die andere mit dir geteilt haben. Videos werden übersprungen.
+- Die **Reihenfolge** ist zufällig oder nach Aufnahmedatum. Zufällig heißt: Jedes Foto kommt einmal, bevor sich eines wiederholt.
+
+### Anzeige
+
+- Jedes Foto ist ganz zu sehen, vor einem unscharfen Hintergrund in seinen Farben. Mit **Querformat füllt den Bildschirm** werden Fotos im Querformat stattdessen am Rand beschnitten.
+- Uhrzeit und Datum, Aufnahmedatum und Aufnahmeort lassen sich einzeln ausschalten. Sie wechseln alle paar Minuten die Seite, damit nichts einbrennt.
+- Geladen werden die verkleinerten Vorschaubilder von Immich, nicht die Originale. Auf dem Gerät liegen höchstens die letzten 12, und nach dem Beenden werden sie gelöscht.
+- Fällt der Server aus, laufen die zuletzt gezeigten Fotos weiter.
+
+### Zugang
+
+Beim Anmelden legt das Addon in Immich einen eigenen API-Schlüssel an, der nur Alben und Fotos lesen darf. Gespeichert wird nur dieser Schlüssel, unverschlüsselt, das Passwort nicht. In Immich lässt er sich in den Kontoeinstellungen unter **API-Schlüssel** jederzeit löschen.
+
+Ist die Anmeldung mit Passwort in Immich ausgeschaltet, lege den Schlüssel dort selbst an und trage ihn ein. Er braucht die Rechte `album.read`, `asset.read` und `asset.view`.
+
 ## Nachtblau (Skin)
 
 ![Startseite mit Wetter, schwarzem Sportwagen vor verschneiten Bergen, Kameras und Lichtszenen](addons/skin.nachtblau/resources/screenshot-01.jpg)
@@ -371,4 +407,4 @@ python3 tools/build_repo.py
 
 ## Lizenz
 
-MIT, ausgenommen der Skin Nachtblau: Er beruht auf Estuary und steht unter CC BY-SA 4.0 und GPL 2.0, siehe [LICENSE.md](addons/skin.nachtblau/LICENSE.md). Inoffizielle Erweiterungen, weder mit Frigate noch mit Home Assistant, Kodi oder Nissan verbunden.
+MIT, ausgenommen der Skin Nachtblau: Er beruht auf Estuary und steht unter CC BY-SA 4.0 und GPL 2.0, siehe [LICENSE.md](addons/skin.nachtblau/LICENSE.md). Inoffizielle Erweiterungen, weder mit Frigate noch mit Home Assistant, Immich, Kodi oder Nissan verbunden.

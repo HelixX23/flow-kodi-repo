@@ -1,0 +1,300 @@
+# Kodi Media Center language file
+# Addon Name: Fotorahmen für Immich
+# Addon id: screensaver.immich.photos
+# Addon Provider: HelixX23
+msgid ""
+msgstr ""
+"Project-Id-Version: screensaver.immich.photos\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30100"
+msgid "Connection"
+msgstr ""
+
+msgctxt "#30101"
+msgid "Photos"
+msgstr ""
+
+msgctxt "#30102"
+msgid "Display"
+msgstr ""
+
+msgctxt "#30110"
+msgid "Immich address"
+msgstr ""
+
+msgctxt "#30111"
+msgid "Sign in …"
+msgstr ""
+
+msgctxt "#30112"
+msgid "API key"
+msgstr ""
+
+msgctxt "#30113"
+msgid "Verify TLS certificate"
+msgstr ""
+
+msgctxt "#30114"
+msgid "Test connection"
+msgstr ""
+
+msgctxt "#30120"
+msgid "Choose album …"
+msgstr ""
+
+msgctxt "#30121"
+msgid "Selected"
+msgstr ""
+
+msgctxt "#30122"
+msgid "Order"
+msgstr ""
+
+msgctxt "#30130"
+msgid "Time per photo"
+msgstr ""
+
+msgctxt "#30131"
+msgid "Landscape photos fill the screen"
+msgstr ""
+
+msgctxt "#30132"
+msgid "Show time and date"
+msgstr ""
+
+msgctxt "#30133"
+msgid "Show date taken"
+msgstr ""
+
+msgctxt "#30134"
+msgid "Show place"
+msgstr ""
+
+msgctxt "#30135"
+msgid "Use as screensaver"
+msgstr ""
+
+msgctxt "#30136"
+msgid "Start now"
+msgstr ""
+
+msgctxt "#30210"
+msgid "For example 192.168.1.10. Without a port, 2283 is used. Enter https:// as well if Immich is reached that way."
+msgstr ""
+
+msgctxt "#30211"
+msgid "Creates a read-only API key using your email and password. Only the key is stored, never the password."
+msgstr ""
+
+msgctxt "#30212"
+msgid "Filled in by signing in. A key created in Immich works too, it needs the permissions album.read, asset.read and asset.view."
+msgstr ""
+
+msgctxt "#30213"
+msgid "Turn off only if Immich uses a certificate you issued yourself."
+msgstr ""
+
+msgctxt "#30214"
+msgid "Checks address, key and album and loads one photo."
+msgstr ""
+
+msgctxt "#30220"
+msgid "Create an album in Immich, for example \"TV\", and add the photos you want to see here. Several albums can be selected."
+msgstr ""
+
+msgctxt "#30221"
+msgid "Changes made to the album in Immich show up here after 15 minutes at the latest."
+msgstr ""
+
+msgctxt "#30222"
+msgid "By date taken, the next start continues where the last one ended."
+msgstr ""
+
+msgctxt "#30230"
+msgid "How long each photo stays on screen."
+msgstr ""
+
+msgctxt "#30231"
+msgid "Crops landscape photos at the edges. Off: every photo is shown completely, in front of a blurred background."
+msgstr ""
+
+msgctxt "#30232"
+msgid "Time, date and text change sides every few minutes so that nothing burns in."
+msgstr ""
+
+msgctxt "#30233"
+msgid "When the photo was taken."
+msgstr ""
+
+msgctxt "#30234"
+msgid "City and country, if Immich knows the location of the photo."
+msgstr ""
+
+msgctxt "#30235"
+msgid "Selects the add-on in Kodi. When it starts is set under Settings, Interface, Screensaver."
+msgstr ""
+
+msgctxt "#30236"
+msgid "Shows the photos right away. Any key ends it."
+msgstr ""
+
+msgctxt "#30310"
+msgid "Random"
+msgstr ""
+
+msgctxt "#30311"
+msgid "Oldest first"
+msgstr ""
+
+msgctxt "#30312"
+msgid "Newest first"
+msgstr ""
+
+msgctxt "#30320"
+msgid "10 seconds"
+msgstr ""
+
+msgctxt "#30321"
+msgid "15 seconds"
+msgstr ""
+
+msgctxt "#30322"
+msgid "20 seconds"
+msgstr ""
+
+msgctxt "#30323"
+msgid "30 seconds"
+msgstr ""
+
+msgctxt "#30324"
+msgid "1 minute"
+msgstr ""
+
+msgctxt "#30325"
+msgid "2 minutes"
+msgstr ""
+
+msgctxt "#30326"
+msgid "5 minutes"
+msgstr ""
+
+msgctxt "#30327"
+msgid "10 minutes"
+msgstr ""
+
+msgctxt "#30410"
+msgid "Start now"
+msgstr ""
+
+msgctxt "#30411"
+msgid "Choose album"
+msgstr ""
+
+msgctxt "#30412"
+msgid "Test connection"
+msgstr ""
+
+msgctxt "#30413"
+msgid "Settings"
+msgstr ""
+
+msgctxt "#30420"
+msgid "Kodi currently uses a different screensaver. Switch to the photo frame?"
+msgstr ""
+
+msgctxt "#30421"
+msgid "Kodi now uses the photo frame as its screensaver."
+msgstr ""
+
+msgctxt "#30422"
+msgid "Please enter the address of Immich first."
+msgstr ""
+
+msgctxt "#30423"
+msgid "The address is not valid. Example: 192.168.1.10"
+msgstr ""
+
+msgctxt "#30424"
+msgid "Please sign in or enter an API key first."
+msgstr ""
+
+msgctxt "#30425"
+msgid "Asking Immich …"
+msgstr ""
+
+msgctxt "#30426"
+msgid "Signed in"
+msgstr ""
+
+msgctxt "#30427"
+msgid "There is no album yet. Create one in Immich, for example \"TV\", and add photos to it."
+msgstr ""
+
+msgctxt "#30428"
+msgid "Use the photo frame as Kodi's screensaver from now on?"
+msgstr ""
+
+msgctxt "#30429"
+msgid "The connection works.[CR]Immich {0}, albums: {1}, photos in your selection: {2}"
+msgstr ""
+
+msgctxt "#30430"
+msgid "Immich cannot be reached. Is the address correct and the server running?"
+msgstr ""
+
+msgctxt "#30431"
+msgid "The certificate of Immich is not trusted. If you issued it yourself, turn off \"Verify TLS certificate\"."
+msgstr ""
+
+msgctxt "#30432"
+msgid "Immich rejects the API key. Please sign in again."
+msgstr ""
+
+msgctxt "#30433"
+msgid "Email or password is wrong, or signing in with a password is turned off in Immich."
+msgstr ""
+
+msgctxt "#30434"
+msgid "The API key lacks a permission. It needs album.read, asset.read and asset.view."
+msgstr ""
+
+msgctxt "#30435"
+msgid "The selected album no longer exists or is not shared with you. Please choose an album again."
+msgstr ""
+
+msgctxt "#30436"
+msgid "This Immich version is too old. Version 2 or newer is required."
+msgstr ""
+
+msgctxt "#30437"
+msgid "Immich sent an unexpected answer. Is the address correct? Details are in the Kodi log."
+msgstr ""
+
+msgctxt "#30438"
+msgid "The album contains no photos yet. Add some in Immich."
+msgstr ""
+
+msgctxt "#30439"
+msgid "Please enter the Immich address, sign in and choose an album in the add-on settings."
+msgstr ""
+
+msgctxt "#30440"
+msgid "{day} {month} {year}"
+msgstr ""
+
+msgctxt "#30441"
+msgid "Email address in Immich"
+msgstr ""
+
+msgctxt "#30442"
+msgid "Password"
+msgstr ""
+
+msgctxt "#30443"
+msgid "D MMMM"
+msgstr ""
