@@ -318,7 +318,7 @@ Zurück zum bisherigen Skin geht es jederzeit unter **Einstellungen → Benutzer
 
 ### Startseite
 
-- Das Hintergrundbild richtet sich nach Wetter und Tageszeit: Schnee, Regen, Gewitter, Nebel, Wolken, Sonne, Abendrot und klare Nacht.
+- Das Hintergrundbild richtet sich nach Wetter und Tageszeit. Für klar, leicht und stark bewölkt, Regen, Schnee, Nebel und Gewitter gibt es je ein Bild für Tag, Abend und Nacht. Das Abendbild erscheint in der Stunde des Sonnenaufgangs und des Sonnenuntergangs.
 - **Weiterschauen** zeigt den zuletzt angefangenen Film und die zuletzt angefangene Folge.
 - **Kameras** erscheinen, wenn Frigate Overlay eingerichtet ist. OK öffnet das Livebild. Sonst stehen dort neu hinzugefügte Filme.
 - **Licht** erscheint, wenn Home Assistant Szenen installiert ist.

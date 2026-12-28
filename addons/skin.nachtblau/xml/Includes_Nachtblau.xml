@@ -9,22 +9,33 @@
 	<!-- Nacht nach Sonnenauf- und -untergang des Wetter-Add-ons, sonst nach der Uhr -->
 	<expression name="nb_sun_known">String.Contains(Window(weather).Property(Today.Sunrise),:) + String.Contains(Window(weather).Property(Today.Sunset),:)</expression>
 	<expression name="nb_night">[$EXP[nb_sun_known] + [Integer.IsGreater(System.Time(hh:mm),Window(weather).Property(Today.Sunset)) | !Integer.IsGreater(System.Time(hh:mm),Window(weather).Property(Today.Sunrise))]] | [!$EXP[nb_sun_known] + System.Time(20:00,06:30)]</expression>
-	<!-- Die Stunde, in der die Sonne untergeht -->
-	<expression name="nb_dusk">$EXP[nb_sun_known] + String.StartsWith(Window(weather).Property(Today.Sunset),System.Time(hh))</expression>
+	<!-- Die Stunden, in denen die Sonne auf- und untergeht -->
+	<expression name="nb_dusk">[$EXP[nb_sun_known] + [String.StartsWith(Window(weather).Property(Today.Sunset),System.Time(hh)) | String.StartsWith(Window(weather).Property(Today.Sunrise),System.Time(hh))]] | [!$EXP[nb_sun_known] + [System.Time(19:00,20:00) | System.Time(06:30,07:30)]]</expression>
 	<expression name="nb_weather">Weather.IsFetched + !String.IsEmpty(Weather.Plugin) + !String.IsEmpty(Window(weather).Property(Current.Temperature))</expression>
 	<expression name="nb_cameras">!Skin.HasSetting(nb_no_cameras) + System.AddonIsEnabled(script.service.frigate.overlay) + !String.IsEmpty(Window(home).Property(frigate.overlay.abilities))</expression>
 	<expression name="nb_light">!Skin.HasSetting(nb_no_light) + System.AddonIsEnabled(script.homeassistant.scene)</expression>
 	<variable name="NB_WeatherBackground">
-		<value condition="$EXP[nb_snow]">nachtblau/bg/schnee.jpg</value>
-		<value condition="$EXP[nb_storm]">nachtblau/bg/gewitter.jpg</value>
+		<value condition="$EXP[nb_snow] + $EXP[nb_dusk]">nachtblau/bg/schnee-abend.jpg</value>
+		<value condition="$EXP[nb_snow] + $EXP[nb_night]">nachtblau/bg/schnee-nacht.jpg</value>
+		<value condition="$EXP[nb_snow]">nachtblau/bg/schnee-tag.jpg</value>
+		<value condition="$EXP[nb_storm] + $EXP[nb_dusk]">nachtblau/bg/gewitter-abend.jpg</value>
+		<value condition="$EXP[nb_storm] + $EXP[nb_night]">nachtblau/bg/gewitter-nacht.jpg</value>
+		<value condition="$EXP[nb_storm]">nachtblau/bg/gewitter-tag.jpg</value>
+		<value condition="$EXP[nb_rain] + $EXP[nb_dusk]">nachtblau/bg/regen-abend.jpg</value>
 		<value condition="$EXP[nb_rain] + $EXP[nb_night]">nachtblau/bg/regen-nacht.jpg</value>
-		<value condition="$EXP[nb_rain]">nachtblau/bg/regen.jpg</value>
-		<value condition="$EXP[nb_fog]">nachtblau/bg/nebel.jpg</value>
-		<value condition="$EXP[nb_dusk] + !$EXP[nb_overcast]">nachtblau/bg/abendrot.jpg</value>
-		<value condition="$EXP[nb_cloudy] + $EXP[nb_night]">nachtblau/bg/wolken-nacht.jpg</value>
-		<value condition="$EXP[nb_cloudy]">nachtblau/bg/wolken.jpg</value>
-		<value condition="$EXP[nb_night]">nachtblau/bg/klare-nacht.jpg</value>
-		<value>nachtblau/bg/sonne.jpg</value>
+		<value condition="$EXP[nb_rain]">nachtblau/bg/regen-tag.jpg</value>
+		<value condition="$EXP[nb_fog] + $EXP[nb_dusk]">nachtblau/bg/nebel-abend.jpg</value>
+		<value condition="$EXP[nb_fog] + $EXP[nb_night]">nachtblau/bg/nebel-nacht.jpg</value>
+		<value condition="$EXP[nb_fog]">nachtblau/bg/nebel-tag.jpg</value>
+		<value condition="$EXP[nb_overcast] + $EXP[nb_dusk]">nachtblau/bg/stark-abend.jpg</value>
+		<value condition="$EXP[nb_overcast] + $EXP[nb_night]">nachtblau/bg/stark-nacht.jpg</value>
+		<value condition="$EXP[nb_overcast]">nachtblau/bg/stark-tag.jpg</value>
+		<value condition="$EXP[nb_cloudy] + $EXP[nb_dusk]">nachtblau/bg/leicht-abend.jpg</value>
+		<value condition="$EXP[nb_cloudy] + $EXP[nb_night]">nachtblau/bg/leicht-nacht.jpg</value>
+		<value condition="$EXP[nb_cloudy]">nachtblau/bg/leicht-tag.jpg</value>
+		<value condition="$EXP[nb_dusk]">nachtblau/bg/klar-abend.jpg</value>
+		<value condition="$EXP[nb_night]">nachtblau/bg/klar-nacht.jpg</value>
+		<value>nachtblau/bg/klar-tag.jpg</value>
 	</variable>
 	<variable name="NB_CurrentIcon">
 		<value condition="!String.IsEmpty(Window(weather).Property(Current.FanartCode))">nachtblau/weather/$INFO[Window(weather).Property(Current.FanartCode)].png</value>

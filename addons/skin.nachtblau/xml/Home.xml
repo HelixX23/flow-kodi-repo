@@ -19,7 +19,7 @@
 			</control>
 			<control type="group">
 				<top>0</top>
-				<visible>$EXP[nb_snow]</visible>
+				<visible>Skin.HasSetting(nb_motion) + [$EXP[nb_snow]]</visible>
 				<animation effect="slide" start="0,0" end="0,1080" time="16000" loop="true" condition="Skin.HasSetting(nb_motion)">Conditional</animation>
 				<control type="image">
 					<left>0</left>
@@ -38,7 +38,7 @@
 			</control>
 			<control type="group">
 				<top>0</top>
-				<visible>$EXP[nb_rain] | $EXP[nb_storm]</visible>
+				<visible>Skin.HasSetting(nb_motion) + [$EXP[nb_rain] | $EXP[nb_storm]]</visible>
 				<animation effect="slide" start="0,0" end="0,1080" time="1100" loop="true" condition="Skin.HasSetting(nb_motion)">Conditional</animation>
 				<control type="image">
 					<left>0</left>
@@ -61,7 +61,7 @@
 				<width>1920</width>
 				<height>620</height>
 				<texture>nachtblau/ui/lower.png</texture>
-				<visible>$EXP[nb_snow] | $EXP[nb_rain] | $EXP[nb_storm]</visible>
+				<visible>Skin.HasSetting(nb_motion) + [$EXP[nb_snow] | $EXP[nb_rain] | $EXP[nb_storm]]</visible>
 			</control>
 		</control>
 		<control type="group">
