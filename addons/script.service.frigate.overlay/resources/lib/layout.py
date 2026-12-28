@@ -194,6 +194,9 @@ BUTTON_PLACES = {
     'skin.embuary': (0.375, 0.958),
 }
 BUTTON_ANYWHERE = (0.5, 0.78)   # über der Leiste, da ist meistens Platz
+# Diese Oberflächen haben in ihrer Leiste schon einen Knopf für die Kameras. Er
+# ruft RunScript(script.service.frigate.overlay,bar) auf.
+OWN_BUTTON = ('skin.nachtblau',)
 
 
 def button_place(skin, saved):

@@ -1191,6 +1191,10 @@ msgctxt "#30672"
 msgid "The button is back to its defaults."
 msgstr "Der Knopf ist wieder wie am Anfang."
 
+msgctxt "#30673"
+msgid "This skin brings its own camera button. It cannot be moved."
+msgstr "Diese Oberfläche bringt ihren eigenen Kamera-Knopf mit. Er lässt sich nicht verschieben."
+
 msgctxt "#30659"
 msgid "Mark as reviewed in Frigate"
 msgstr "In Frigate als gesehen markieren"

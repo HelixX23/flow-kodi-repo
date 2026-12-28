@@ -48,9 +48,10 @@ class BarButton:
 
     def tick(self, settings):
         """Hält den Knopf bereit. Rückgabe: ob er gerade gedrückt wurde."""
-        signature = (settings.bar_button, xbmc.getSkinDir(), settings.bar_size,
-                     settings.bar_reach,
-                     layout.button_place(xbmc.getSkinDir(), settings.bar_places))
+        skin = xbmc.getSkinDir()
+        wanted = settings.bar_button and skin not in layout.OWN_BUTTON
+        signature = (wanted, skin, settings.bar_size, settings.bar_reach,
+                     layout.button_place(skin, settings.bar_places))
         if signature != self._signature and self._now:
             self._remove()
         if not xbmc.getCondVisibility(OPEN):
@@ -58,7 +59,7 @@ class BarButton:
             self._echo.forget()
             return False
         if not self._was_open or signature != self._signature:
-            if settings.bar_button and not self._is_there():
+            if wanted and not self._is_there():
                 if not self._echo.heard():
                     return False
                 self._add(signature)

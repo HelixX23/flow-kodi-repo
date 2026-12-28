@@ -27,6 +27,8 @@ def main(arguments):
         _toggle()
     elif command == 'live':
         _live(arguments[1:])
+    elif command == 'bar':
+        kodi.tell_service('bar')
     elif command == 'ptz':
         ptz.run_remote()
     elif command == 'events':

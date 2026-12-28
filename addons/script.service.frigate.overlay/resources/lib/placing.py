@@ -177,6 +177,9 @@ class _Placing:
 
 
 def place():
+    if xbmc.getSkinDir() in layout.OWN_BUTTON:
+        xbmcgui.Dialog().ok(kodi.addon().getAddonInfo('name'), kodi.text(30673))
+        return
     _Placing(kodi.Settings()).run()
 
 

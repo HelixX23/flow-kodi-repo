@@ -42,8 +42,10 @@ def main(arguments):
         view.leave()
         kodi.open_settings()
         return
+    # Auf der Startseite einer Oberfläche soll kein Dialog aufgehen
+    quiet = query.get('quiet') == '1'
     if not settings.url:
-        _fail(handle, kodi.text(30421 if not settings.url_valid else 30420))
+        _fail(handle, kodi.text(30421 if not settings.url_valid else 30420), quiet=quiet)
         return
     try:
         if 'play' in query:
@@ -64,7 +66,7 @@ def main(arguments):
             view.leave()
             kodi.tell_service('open', {'camera': query['open']})
         elif 'live' in query:
-            view.live()
+            view.live(quiet)
         elif 'record' in query and 'at' in query:
             view.leave()
             lists.show_recordings(query['record'], float(query['at']))
@@ -93,11 +95,12 @@ def main(arguments):
             view.cameras()
     except FrigateError as error:
         kodi.log('Video-Add-ons: {}'.format(error))
-        _fail(handle, kodi.error_text(error), 'play' in query or 'export' in query)
+        _fail(handle, kodi.error_text(error), 'play' in query or 'export' in query, quiet)
 
 
-def _fail(handle, message, playing=False):
-    xbmcgui.Dialog().ok(kodi.addon().getAddonInfo('name'), message)
+def _fail(handle, message, playing=False, quiet=False):
+    if not quiet:
+        xbmcgui.Dialog().ok(kodi.addon().getAddonInfo('name'), message)
     if playing:
         xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
     else:
@@ -169,12 +172,12 @@ class _View:
         finally:
             client.close()
 
-    def live(self):
+    def live(self, quiet=False):
         config = self._client.config()
         names = camera_names(config)
         if birdseye_shared(config):
             names[BIRDSEYE] = kodi.text(30643)
-        if not names:
+        if not names and not quiet:
             kodi.notify(kodi.addon().getAddonInfo('name'), kodi.text(30424))
         pictures = self._live_pictures(names)
         for name, title in names.items():
