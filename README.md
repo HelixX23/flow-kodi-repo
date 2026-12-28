@@ -1,11 +1,12 @@
 # HelixX23 Kodi-Repository
 
-Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix).
+Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix), der Skin ab Kodi 21 (Omega).
 
 | Addon | Zweck |
 | --- | --- |
 | **Frigate Overlay** | Blendet Überwachungskameras ein, sobald [Frigate](https://frigate.video) etwas erkennt |
 | **Home Assistant Szenen** | Aktiviert eine Kino-Szene in [Home Assistant](https://www.home-assistant.io) mit einem langen Tastendruck |
+| **Nachtblau** | Skin mit dem Wetter auf der Startseite, ab Kodi 21 |
 
 ## In Kodi installieren
 
@@ -302,6 +303,33 @@ RunScript(script.homeassistant.scene,normal)
 
 Ohne Zusatz entscheidet das Addon wie bei der Taste.
 
+## Nachtblau (Skin)
+
+![Startseite mit Wetter, schwarzem Sportwagen vor verschneiten Bergen, Kameras und Lichtszenen](addons/skin.nachtblau/resources/screenshot-01.jpg)
+
+Benötigt Kodi 21 (Omega) oder neuer. Startseite, Filmansicht und Playerleiste sind neu gestaltet, alles andere funktioniert wie in Kodis Standard-Skin Estuary.
+
+### Einrichten
+
+1. **Addons → Aus Repository installieren → HelixX23 Repository → Skin → Nachtblau** installieren und die Frage nach dem Umschalten bestätigen.
+2. Unter **Einstellungen → Dienste → Wetter** ein Wetter-Addon wählen, zum Beispiel Gismeteo. Ohne Wetter-Addon zeigt die Startseite eine große Uhr.
+
+Zurück zum bisherigen Skin geht es jederzeit unter **Einstellungen → Benutzeroberfläche → Skin**.
+
+### Startseite
+
+- Das Hintergrundbild richtet sich nach Wetter und Tageszeit: Schnee, Regen, Gewitter, Nebel, Wolken, Sonne, Abendrot und klare Nacht.
+- **Weiterschauen** zeigt den zuletzt angefangenen Film und die zuletzt angefangene Folge.
+- **Kameras** erscheinen, wenn Frigate Overlay eingerichtet ist. OK öffnet das Livebild. Sonst stehen dort neu hinzugefügte Filme.
+- **Licht** erscheint, wenn Home Assistant Szenen installiert ist.
+- OK auf der Vorhersage öffnet die ausführliche Wetterseite.
+
+In der Playerleiste gibt es Knöpfe für Kameras und Licht.
+
+### Einstellungen
+
+Unter **Einstellungen → Benutzeroberfläche → Skin → Skin konfigurieren** lassen sich Kameras und Licht ausblenden, Videos und Bilder ins Menü aufnehmen und Schnee und Regen bewegen. Die Bewegung ist ab Werk aus, damit auch kleine Geräte flüssig bleiben.
+
 ## Eine neue Version veröffentlichen
 
 1. Dateien unter `addons/<addon-id>/` ändern.
@@ -323,4 +351,4 @@ python3 tools/build_repo.py
 
 ## Lizenz
 
-MIT. Inoffizielle Erweiterungen, weder mit dem Frigate- noch mit dem Home-Assistant-Projekt verbunden.
+MIT, ausgenommen der Skin Nachtblau: Er beruht auf Estuary und steht unter CC BY-SA 4.0 und GPL 2.0, siehe [LICENSE.md](addons/skin.nachtblau/LICENSE.md). Inoffizielle Erweiterungen, weder mit Frigate noch mit Home Assistant, Kodi oder Nissan verbunden.
