@@ -50,7 +50,7 @@
             </assets>
         </extension>
     </addon>
-    <addon id="script.service.frigate.overlay" name="Frigate Overlay" version="1.8.2" provider-name="HelixX23">
+    <addon id="script.service.frigate.overlay" name="Frigate Overlay" version="1.8.3" provider-name="HelixX23">
         <requires>
             <import addon="xbmc.python" version="3.0.0" />
         </requires>
@@ -71,7 +71,10 @@
             <platform>all</platform>
             <license>MIT</license>
             <source>https://github.com/HelixX23/flow-kodi-repo</source>
-            <news>v1.8.2
+            <news>v1.8.3
+- Neues Symbol und neuer Hintergrund in Türkis, passend zum Vorschaubild
+
+v1.8.2
 - Das Addon heißt jetzt Frigate Overlay, Einstellungen bleiben erhalten
 - Vorschaubild auf der Infoseite des Addons
 
