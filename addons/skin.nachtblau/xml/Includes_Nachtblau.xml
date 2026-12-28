@@ -11,6 +11,9 @@
 	<expression name="nb_night">[$EXP[nb_sun_known] + [Integer.IsGreater(System.Time(hh:mm),Window(weather).Property(Today.Sunset)) | !Integer.IsGreater(System.Time(hh:mm),Window(weather).Property(Today.Sunrise))]] | [!$EXP[nb_sun_known] + System.Time(20:00,06:30)]</expression>
 	<!-- Die Stunden, in denen die Sonne auf- und untergeht -->
 	<expression name="nb_dusk">[$EXP[nb_sun_known] + [String.StartsWith(Window(weather).Property(Today.Sunset),System.Time(hh)) | String.StartsWith(Window(weather).Property(Today.Sunrise),System.Time(hh))]] | [!$EXP[nb_sun_known] + [System.Time(19:00,20:00) | System.Time(06:30,07:30)]]</expression>
+	<expression name="nb_continue">Integer.IsGreater(Container(5101).NumItems,0) | Integer.IsGreater(Container(5102).NumItems,0)</expression>
+	<!-- Keine Kamerareihe, oder sie ist leer, weil Frigate nicht erreichbar ist -->
+	<expression name="nb_no_pictures">!$EXP[nb_cameras] | [!Integer.IsGreater(Container(5201).NumItems,0) + !Container(5201).IsUpdating]</expression>
 	<!-- Beim Spulen steht die Angabe zum Spulen über der Playerleiste, sonst der Name des Knopfes -->
 	<expression name="nb_seek_label">!String.IsEmpty(Player.SeekStepSize) | Player.HasPerformedSeek(3) | Player.Forwarding | Player.Rewinding</expression>
 	<expression name="nb_weather">Weather.IsFetched + !String.IsEmpty(Weather.Plugin) + !String.IsEmpty(Window(weather).Property(Current.Temperature))</expression>
@@ -155,6 +158,11 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
+	<variable name="NB_FavIcon">
+		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="!String.IsEmpty(ListItem.Icon)">$INFO[ListItem.Icon]</value>
+		<value>nachtblau/icons/star-filled.png</value>
+	</variable>
 	<variable name="NB_OSDHelp">
 		<value condition="Control.HasFocus(70060)">$LOCALIZE[31700]</value>
 		<value condition="Control.HasFocus(70061)">$LOCALIZE[31701]</value>
@@ -215,7 +223,7 @@
 			<radioheight>44</radioheight>
 		</definition>
 	</include>
-	<include name="NB_WideCard">
+	<include name="NB_FavouriteCard">
 		<definition>
 			<control type="image">
 				<left>0</left>
@@ -224,30 +232,58 @@
 				<height>169</height>
 				<texture colordiffuse="nb_card" border="16">nachtblau/ui/card.png</texture>
 			</control><control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>300</width>
-			<height>169</height>
-			<texture diffuse="nachtblau/ui/mask-wide.png" background="true">$VAR[NB_Wide]</texture>
-			<aspectratio>scale</aspectratio>
-			<fadetime>200</fadetime>
-		</control><control type="image">
+			<left>14</left>
+			<top>14</top>
+			<width>272</width>
+			<height>100</height>
+			<texture fallback="nachtblau/icons/star-filled.png" background="true">$VAR[NB_FavIcon]</texture>
+			<aspectratio>keep</aspectratio>
+		</control><control type="label">
+		<left>14</left>
+		<top>126</top>
+		<width>272</width>
+		<height>30</height>
+		<align>center</align>
+		<aligny>center</aligny>
+		<font>nb_text24</font>
+		<textcolor>nb_text</textcolor>
+		<label>$INFO[ListItem.Label]</label>
+	</control>
+</definition>
+</include>
+<include name="NB_WideCard">
+<definition>
+	<control type="image">
 		<left>0</left>
-		<top>69</top>
+		<top>0</top>
 		<width>300</width>
-		<height>100</height>
-		<texture diffuse="nachtblau/ui/mask-low.png">nachtblau/ui/fade.png</texture>
-	</control><control type="label">
-	<left>14</left>
-	<top>108</top>
-	<width>272</width>
-	<height>30</height>
-	<align>left</align>
-	<aligny>center</aligny>
-	<font>nb_text24</font>
-	<textcolor>nb_text</textcolor>
-	<label>$VAR[NB_WideLabel]</label>
-	<animation effect="slide" end="0,18" time="0" condition="!ListItem.IsResumable">Conditional</animation>
+		<height>169</height>
+		<texture colordiffuse="nb_card" border="16">nachtblau/ui/card.png</texture>
+	</control><control type="image">
+	<left>0</left>
+	<top>0</top>
+	<width>300</width>
+	<height>169</height>
+	<texture diffuse="nachtblau/ui/mask-wide.png" background="true">$VAR[NB_Wide]</texture>
+	<aspectratio>scale</aspectratio>
+	<fadetime>200</fadetime>
+</control><control type="image">
+<left>0</left>
+<top>69</top>
+<width>300</width>
+<height>100</height>
+<texture diffuse="nachtblau/ui/mask-low.png">nachtblau/ui/fade.png</texture>
+</control><control type="label">
+<left>14</left>
+<top>108</top>
+<width>272</width>
+<height>30</height>
+<align>left</align>
+<aligny>center</aligny>
+<font>nb_text24</font>
+<textcolor>nb_text</textcolor>
+<label>$VAR[NB_WideLabel]</label>
+<animation effect="slide" end="0,18" time="0" condition="!ListItem.IsResumable">Conditional</animation>
 </control><control type="progress">
 <left>14</left>
 <top>146</top>
@@ -266,6 +302,7 @@
 <param name="visible">true</param>
 <param name="target">videos</param>
 <param name="limit">1</param>
+<param name="card">NB_WideCard</param>
 <param name="width">312</param>
 <definition>
 <control type="list" id="$PARAM[id]">
@@ -281,26 +318,26 @@
 <ondown>noop</ondown>
 <visible>$PARAM[visible]</visible>
 <itemlayout width="324" height="181">
-	<control type="group">
-		<left>6</left>
-		<top>6</top>
-		<include>NB_WideCard</include>
-	</control>
+<control type="group">
+<left>6</left>
+<top>6</top>
+<include>$PARAM[card]</include>
+</control>
 </itemlayout>
 <focusedlayout width="324" height="181">
-	<control type="group">
-		<left>6</left>
-		<top>6</top>
-		<include>NB_WideCard</include>
-		<control type="image">
-			<left>-6</left>
-			<top>-6</top>
-			<width>312</width>
-			<height>181</height>
-			<texture colordiffuse="nb_accent" border="24">nachtblau/ui/frame.png</texture>
-			<visible>Control.HasFocus($PARAM[id])</visible>
-		</control>
-	</control>
+<control type="group">
+<left>6</left>
+<top>6</top>
+<include>$PARAM[card]</include>
+<control type="image">
+	<left>-6</left>
+	<top>-6</top>
+	<width>312</width>
+	<height>181</height>
+	<texture colordiffuse="nb_accent" border="24">nachtblau/ui/frame.png</texture>
+	<visible>Control.HasFocus($PARAM[id])</visible>
+</control>
+</control>
 </focusedlayout>
 <content target="$PARAM[target]" limit="$PARAM[limit]">$PARAM[content]</content>
 </control>
@@ -311,407 +348,407 @@
 <control type="group">
 <visible>!String.IsEmpty(Window(weather).Property(Hourly.1.Temperature))</visible>
 <control type="label">
-	<left>178</left>
-	<top>592</top>
-	<width>128</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text28</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.1.Time)]</label>
+<left>178</left>
+<top>592</top>
+<width>128</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.1.Time)]</label>
 </control>
 <control type="image">
-	<left>212</left>
-	<top>640</top>
-	<width>60</width>
-	<height>60</height>
-	<texture>$VAR[NB_Hour1Icon]</texture>
+<left>212</left>
+<top>640</top>
+<width>60</width>
+<height>60</height>
+<texture>$VAR[NB_Hour1Icon]</texture>
 </control>
 <control type="label">
-	<left>178</left>
-	<top>724</top>
-	<width>128</width>
-	<height>44</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text32</font>
-	<textcolor>nb_text</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.1.Temperature)]</label>
+<left>178</left>
+<top>724</top>
+<width>128</width>
+<height>44</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text32</font>
+<textcolor>nb_text</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.1.Temperature)]</label>
 </control>
 <control type="label">
-	<left>306</left>
-	<top>592</top>
-	<width>128</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text28</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.2.Time)]</label>
+<left>306</left>
+<top>592</top>
+<width>128</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.2.Time)]</label>
 </control>
 <control type="image">
-	<left>340</left>
-	<top>640</top>
-	<width>60</width>
-	<height>60</height>
-	<texture>$VAR[NB_Hour2Icon]</texture>
+<left>340</left>
+<top>640</top>
+<width>60</width>
+<height>60</height>
+<texture>$VAR[NB_Hour2Icon]</texture>
 </control>
 <control type="label">
-	<left>306</left>
-	<top>724</top>
-	<width>128</width>
-	<height>44</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text32</font>
-	<textcolor>nb_text</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.2.Temperature)]</label>
+<left>306</left>
+<top>724</top>
+<width>128</width>
+<height>44</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text32</font>
+<textcolor>nb_text</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.2.Temperature)]</label>
 </control>
 <control type="label">
-	<left>434</left>
-	<top>592</top>
-	<width>128</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text28</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.3.Time)]</label>
+<left>434</left>
+<top>592</top>
+<width>128</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.3.Time)]</label>
 </control>
 <control type="image">
-	<left>468</left>
-	<top>640</top>
-	<width>60</width>
-	<height>60</height>
-	<texture>$VAR[NB_Hour3Icon]</texture>
+<left>468</left>
+<top>640</top>
+<width>60</width>
+<height>60</height>
+<texture>$VAR[NB_Hour3Icon]</texture>
 </control>
 <control type="label">
-	<left>434</left>
-	<top>724</top>
-	<width>128</width>
-	<height>44</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text32</font>
-	<textcolor>nb_text</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.3.Temperature)]</label>
+<left>434</left>
+<top>724</top>
+<width>128</width>
+<height>44</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text32</font>
+<textcolor>nb_text</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.3.Temperature)]</label>
 </control>
 <control type="label">
-	<left>562</left>
-	<top>592</top>
-	<width>128</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text28</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.4.Time)]</label>
+<left>562</left>
+<top>592</top>
+<width>128</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.4.Time)]</label>
 </control>
 <control type="image">
-	<left>596</left>
-	<top>640</top>
-	<width>60</width>
-	<height>60</height>
-	<texture>$VAR[NB_Hour4Icon]</texture>
+<left>596</left>
+<top>640</top>
+<width>60</width>
+<height>60</height>
+<texture>$VAR[NB_Hour4Icon]</texture>
 </control>
 <control type="label">
-	<left>562</left>
-	<top>724</top>
-	<width>128</width>
-	<height>44</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text32</font>
-	<textcolor>nb_text</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.4.Temperature)]</label>
+<left>562</left>
+<top>724</top>
+<width>128</width>
+<height>44</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text32</font>
+<textcolor>nb_text</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.4.Temperature)]</label>
 </control>
 <control type="label">
-	<left>690</left>
-	<top>592</top>
-	<width>128</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text28</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.5.Time)]</label>
+<left>690</left>
+<top>592</top>
+<width>128</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.5.Time)]</label>
 </control>
 <control type="image">
-	<left>724</left>
-	<top>640</top>
-	<width>60</width>
-	<height>60</height>
-	<texture>$VAR[NB_Hour5Icon]</texture>
+<left>724</left>
+<top>640</top>
+<width>60</width>
+<height>60</height>
+<texture>$VAR[NB_Hour5Icon]</texture>
 </control>
 <control type="label">
-	<left>690</left>
-	<top>724</top>
-	<width>128</width>
-	<height>44</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text32</font>
-	<textcolor>nb_text</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.5.Temperature)]</label>
+<left>690</left>
+<top>724</top>
+<width>128</width>
+<height>44</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text32</font>
+<textcolor>nb_text</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.5.Temperature)]</label>
 </control>
 <control type="label">
-	<left>818</left>
-	<top>592</top>
-	<width>128</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text28</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.6.Time)]</label>
+<left>818</left>
+<top>592</top>
+<width>128</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.6.Time)]</label>
 </control>
 <control type="image">
-	<left>852</left>
-	<top>640</top>
-	<width>60</width>
-	<height>60</height>
-	<texture>$VAR[NB_Hour6Icon]</texture>
+<left>852</left>
+<top>640</top>
+<width>60</width>
+<height>60</height>
+<texture>$VAR[NB_Hour6Icon]</texture>
 </control>
 <control type="label">
-	<left>818</left>
-	<top>724</top>
-	<width>128</width>
-	<height>44</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text32</font>
-	<textcolor>nb_text</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.6.Temperature)]</label>
+<left>818</left>
+<top>724</top>
+<width>128</width>
+<height>44</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text32</font>
+<textcolor>nb_text</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.6.Temperature)]</label>
 </control>
 <control type="label">
-	<left>946</left>
-	<top>592</top>
-	<width>128</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text28</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.7.Time)]</label>
+<left>946</left>
+<top>592</top>
+<width>128</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.7.Time)]</label>
 </control>
 <control type="image">
-	<left>980</left>
-	<top>640</top>
-	<width>60</width>
-	<height>60</height>
-	<texture>$VAR[NB_Hour7Icon]</texture>
+<left>980</left>
+<top>640</top>
+<width>60</width>
+<height>60</height>
+<texture>$VAR[NB_Hour7Icon]</texture>
 </control>
 <control type="label">
-	<left>946</left>
-	<top>724</top>
-	<width>128</width>
-	<height>44</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text32</font>
-	<textcolor>nb_text</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.7.Temperature)]</label>
+<left>946</left>
+<top>724</top>
+<width>128</width>
+<height>44</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text32</font>
+<textcolor>nb_text</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.7.Temperature)]</label>
 </control>
 <control type="label">
-	<left>1074</left>
-	<top>592</top>
-	<width>128</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text28</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.8.Time)]</label>
+<left>1074</left>
+<top>592</top>
+<width>128</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.8.Time)]</label>
 </control>
 <control type="image">
-	<left>1108</left>
-	<top>640</top>
-	<width>60</width>
-	<height>60</height>
-	<texture>$VAR[NB_Hour8Icon]</texture>
+<left>1108</left>
+<top>640</top>
+<width>60</width>
+<height>60</height>
+<texture>$VAR[NB_Hour8Icon]</texture>
 </control>
 <control type="label">
-	<left>1074</left>
-	<top>724</top>
-	<width>128</width>
-	<height>44</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text32</font>
-	<textcolor>nb_text</textcolor>
-	<label>$INFO[Window(weather).Property(Hourly.8.Temperature)]</label>
+<left>1074</left>
+<top>724</top>
+<width>128</width>
+<height>44</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text32</font>
+<textcolor>nb_text</textcolor>
+<label>$INFO[Window(weather).Property(Hourly.8.Temperature)]</label>
 </control>
 <control type="image">
-	<left>1230</left>
-	<top>600</top>
-	<width>2</width>
-	<height>160</height>
-	<texture colordiffuse="nb_line">colors/white.png</texture>
+<left>1230</left>
+<top>600</top>
+<width>2</width>
+<height>160</height>
+<texture colordiffuse="nb_line">colors/white.png</texture>
 </control>
 </control>
 <control type="group">
 <visible>!String.IsEmpty(Window(weather).Property(Daily.2.HighTemperature)) | !String.IsEmpty(Window(weather).Property(Day1.HighTemp))</visible>
 <animation effect="slide" end="-1080,0" time="0" condition="String.IsEmpty(Window(weather).Property(Hourly.1.Temperature))">Conditional</animation>
 <control type="label">
-	<left>1258</left>
-	<top>592</top>
-	<width>146</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text28</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$VAR[NB_Day1Name]</label>
+<left>1258</left>
+<top>592</top>
+<width>146</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$VAR[NB_Day1Name]</label>
 </control>
 <control type="image">
-	<left>1301</left>
-	<top>640</top>
-	<width>60</width>
-	<height>60</height>
-	<texture>$VAR[NB_Day1Icon]</texture>
+<left>1301</left>
+<top>640</top>
+<width>60</width>
+<height>60</height>
+<texture>$VAR[NB_Day1Icon]</texture>
 </control>
 <control type="label">
-	<left>1258</left>
-	<top>708</top>
-	<width>146</width>
-	<height>40</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text30</font>
-	<textcolor>nb_text</textcolor>
-	<label>$VAR[NB_Day1High]</label>
+<left>1258</left>
+<top>708</top>
+<width>146</width>
+<height>40</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text30</font>
+<textcolor>nb_text</textcolor>
+<label>$VAR[NB_Day1High]</label>
 </control>
 <control type="label">
-	<left>1258</left>
-	<top>744</top>
-	<width>146</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text24</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$VAR[NB_Day1Low]</label>
+<left>1258</left>
+<top>744</top>
+<width>146</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text24</font>
+<textcolor>nb_muted</textcolor>
+<label>$VAR[NB_Day1Low]</label>
 </control>
 <control type="label">
-	<left>1408</left>
-	<top>592</top>
-	<width>146</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text28</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$VAR[NB_Day2Name]</label>
+<left>1408</left>
+<top>592</top>
+<width>146</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$VAR[NB_Day2Name]</label>
 </control>
 <control type="image">
-	<left>1451</left>
-	<top>640</top>
-	<width>60</width>
-	<height>60</height>
-	<texture>$VAR[NB_Day2Icon]</texture>
+<left>1451</left>
+<top>640</top>
+<width>60</width>
+<height>60</height>
+<texture>$VAR[NB_Day2Icon]</texture>
 </control>
 <control type="label">
-	<left>1408</left>
-	<top>708</top>
-	<width>146</width>
-	<height>40</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text30</font>
-	<textcolor>nb_text</textcolor>
-	<label>$VAR[NB_Day2High]</label>
+<left>1408</left>
+<top>708</top>
+<width>146</width>
+<height>40</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text30</font>
+<textcolor>nb_text</textcolor>
+<label>$VAR[NB_Day2High]</label>
 </control>
 <control type="label">
-	<left>1408</left>
-	<top>744</top>
-	<width>146</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text24</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$VAR[NB_Day2Low]</label>
+<left>1408</left>
+<top>744</top>
+<width>146</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text24</font>
+<textcolor>nb_muted</textcolor>
+<label>$VAR[NB_Day2Low]</label>
 </control>
 <control type="label">
-	<left>1558</left>
-	<top>592</top>
-	<width>146</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text28</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$VAR[NB_Day3Name]</label>
+<left>1558</left>
+<top>592</top>
+<width>146</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$VAR[NB_Day3Name]</label>
 </control>
 <control type="image">
-	<left>1601</left>
-	<top>640</top>
-	<width>60</width>
-	<height>60</height>
-	<texture>$VAR[NB_Day3Icon]</texture>
+<left>1601</left>
+<top>640</top>
+<width>60</width>
+<height>60</height>
+<texture>$VAR[NB_Day3Icon]</texture>
 </control>
 <control type="label">
-	<left>1558</left>
-	<top>708</top>
-	<width>146</width>
-	<height>40</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text30</font>
-	<textcolor>nb_text</textcolor>
-	<label>$VAR[NB_Day3High]</label>
+<left>1558</left>
+<top>708</top>
+<width>146</width>
+<height>40</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text30</font>
+<textcolor>nb_text</textcolor>
+<label>$VAR[NB_Day3High]</label>
 </control>
 <control type="label">
-	<left>1558</left>
-	<top>744</top>
-	<width>146</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text24</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$VAR[NB_Day3Low]</label>
+<left>1558</left>
+<top>744</top>
+<width>146</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text24</font>
+<textcolor>nb_muted</textcolor>
+<label>$VAR[NB_Day3Low]</label>
 </control>
 <control type="label">
-	<left>1708</left>
-	<top>592</top>
-	<width>146</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text28</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$VAR[NB_Day4Name]</label>
+<left>1708</left>
+<top>592</top>
+<width>146</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$VAR[NB_Day4Name]</label>
 </control>
 <control type="image">
-	<left>1751</left>
-	<top>640</top>
-	<width>60</width>
-	<height>60</height>
-	<texture>$VAR[NB_Day4Icon]</texture>
+<left>1751</left>
+<top>640</top>
+<width>60</width>
+<height>60</height>
+<texture>$VAR[NB_Day4Icon]</texture>
 </control>
 <control type="label">
-	<left>1708</left>
-	<top>708</top>
-	<width>146</width>
-	<height>40</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text30</font>
-	<textcolor>nb_text</textcolor>
-	<label>$VAR[NB_Day4High]</label>
+<left>1708</left>
+<top>708</top>
+<width>146</width>
+<height>40</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text30</font>
+<textcolor>nb_text</textcolor>
+<label>$VAR[NB_Day4High]</label>
 </control>
 <control type="label">
-	<left>1708</left>
-	<top>744</top>
-	<width>146</width>
-	<height>34</height>
-	<align>center</align>
-	<aligny>center</aligny>
-	<font>nb_text24</font>
-	<textcolor>nb_muted</textcolor>
-	<label>$VAR[NB_Day4Low]</label>
+<left>1708</left>
+<top>744</top>
+<width>146</width>
+<height>34</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text24</font>
+<textcolor>nb_muted</textcolor>
+<label>$VAR[NB_Day4Low]</label>
 </control>
 </control>
 </definition>
