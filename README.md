@@ -95,6 +95,7 @@ Unter **Einstellungen → Kamera-Knopf** legst du fest:
 Die **Kameraübersicht** zeigt alle Kameras mit laufend aktualisierten Bildern, bis zu 12 je Seite. OK öffnet das Livebild. Gibt es keines, erscheint die Kamera als großes Bild, Links und Rechts blättern dann weiter. Du findest die Übersicht auch im Menü des Addons, unter **Video-Add-ons** und im Menü des Livebilds.
 
 - Andere Oberflächen: In Estuary MOD V2 und Embuary sitzt der Knopf ebenfalls fertig in der Leiste. Bei allen übrigen steht er zunächst darüber, dann bitte einmal platzieren. Kodi merkt sich den Platz je Oberfläche.
+- Der Skin **Nachtblau** bringt seinen eigenen Kamera-Knopf mit. Das Addon setzt dort keinen zweiten ein.
 - Belegt eine Oberfläche die Taste Runter in der Leiste selbst, wähle **Pfeil nach oben**.
 - **Birdseye** ist die Gesamtansicht von Frigate. Dafür muss dort unter `birdseye` die Zeile `restream: true` stehen. Ab Werk zeigt Birdseye nur Kameras, auf denen gerade etwas passiert, mit `mode: continuous` immer alle.
 - Fehlt für die gewählte Kamera oder Birdseye das Livebild, sagt das Addon Bescheid und öffnet die Übersicht.
@@ -212,6 +213,7 @@ RunScript(script.service.frigate.overlay,show,einfahrt,20)
 RunScript(script.service.frigate.overlay,hide)
 RunScript(script.service.frigate.overlay,live,einfahrt)
 RunScript(script.service.frigate.overlay,overview)
+RunScript(script.service.frigate.overlay,bar)
 RunScript(script.service.frigate.overlay,events)
 RunScript(script.service.frigate.overlay,events,einfahrt)
 RunScript(script.service.frigate.overlay,recordings,einfahrt)

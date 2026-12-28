@@ -324,6 +324,8 @@ class Service:
             self._live.release()
         elif command == 'open' and self._client and data.get('camera'):
             self._open_camera(str(data['camera']))
+        elif command == 'bar':
+            self._open_view()
         elif command == 'tile_open':
             self._open_tile()
         elif command == 'tile_close':
@@ -390,7 +392,8 @@ class Service:
             self._open_camera(camera)
 
     def _open_view(self):
-        """Der Kamera-Knopf in der Playerleiste wurde gedrückt."""
+        """Der Kamera-Knopf in der Playerleiste wurde gedrückt, unserer oder der einer
+        Oberfläche."""
         xbmc.executebuiltin('Dialog.Close(videoosd)')
         name = kodi.addon().getAddonInfo('name')
         view, camera = self._settings.bar_view, self._settings.bar_camera
