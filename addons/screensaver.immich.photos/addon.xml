@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="screensaver.immich.photos" name="Fotorahmen für Immich" version="1.0.0" provider-name="HelixX23">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+    </requires>
+    <extension point="xbmc.ui.screensaver" library="screensaver.py"/>
+    <extension point="xbmc.python.script" library="default.py">
+        <provides>executable</provides>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="de_DE">Bildschirmschoner mit den Fotos aus einem Immich-Album</summary>
+        <summary lang="en_GB">Screensaver showing the photos of an Immich album</summary>
+        <description lang="de_DE">Macht den Fernseher in Pausen zum Bilderrahmen. Welche Fotos erscheinen, bestimmst du in Immich: Lege dort ein Album an, zum Beispiel „Fernseher“, und wähle es hier aus. Was du später in das Album legst oder daraus entfernst, übernimmt der Bildschirmschoner von selbst. Uhrzeit, Aufnahmedatum und Ort lassen sich einblenden. Das Addon liest nur und ändert in Immich keine Fotos und Alben.</description>
+        <description lang="en_GB">Turns your TV into a picture frame while it is idle. You decide in Immich which photos appear: create an album there, for example "TV", and select it here. Whatever you add to or remove from the album later is picked up automatically. Time, date taken and place can be shown. The add-on only reads and never changes photos or albums in Immich.</description>
+        <disclaimer lang="de_DE">Inoffizielle Erweiterung, nicht mit dem Immich-Projekt verbunden.</disclaimer>
+        <disclaimer lang="en_GB">Unofficial add-on, not affiliated with the Immich project.</disclaimer>
+        <platform>all</platform>
+        <license>MIT</license>
+        <source>https://github.com/HelixX23/flow-kodi-repo</source>
+        <news>v1.0.0
+- Erste Version</news>
+        <assets>
+            <icon>resources/icon.png</icon>
+            <fanart>resources/fanart.jpg</fanart>
+            <screenshot>resources/screenshot-01.jpg</screenshot>
+        </assets>
+    </extension>
+</addon>
