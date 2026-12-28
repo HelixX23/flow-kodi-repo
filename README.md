@@ -313,7 +313,7 @@ Benötigt Kodi 21 (Omega) oder neuer. Startseite, Filmansicht und Playerleiste s
 
 ### Einrichten
 
-1. **Addons → Aus Repository installieren → HelixX23 Repository → Skin → Nachtblau** installieren und die Frage nach dem Umschalten bestätigen.
+1. **Addons → Aus Repository installieren → HelixX23 Repository → Aussehen und Verhalten → Skins → Nachtblau** installieren und die Frage nach dem Umschalten bestätigen.
 2. Unter **Einstellungen → Dienste → Wetter** ein Wetter-Addon wählen, zum Beispiel Gismeteo. Ohne Wetter-Addon zeigt die Startseite eine große Uhr.
 
 Zurück zum bisherigen Skin geht es jederzeit unter **Einstellungen → Benutzeroberfläche → Skin**.
@@ -322,7 +322,7 @@ Zurück zum bisherigen Skin geht es jederzeit unter **Einstellungen → Benutzer
 
 - Das Hintergrundbild richtet sich nach Wetter und Tageszeit. Für klar, leicht und stark bewölkt, Regen, Schnee, Nebel und Gewitter gibt es je ein Bild für Tag, Abend und Nacht. Das Abendbild erscheint in der Stunde des Sonnenaufgangs und des Sonnenuntergangs.
 - **Weiterschauen** zeigt den zuletzt angefangenen Film und die zuletzt angefangene Folge.
-- **Kameras** erscheinen, wenn Frigate Overlay eingerichtet ist. OK öffnet das Livebild. Sonst stehen dort neu hinzugefügte Filme.
+- **Kameras** erscheinen, wenn Frigate Overlay ab Version 1.8.4 eingerichtet ist. OK öffnet das Livebild. Sonst stehen dort neu hinzugefügte Filme.
 - **Licht** erscheint, wenn Home Assistant Szenen installiert ist.
 - OK auf der Vorhersage öffnet die ausführliche Wetterseite.
 

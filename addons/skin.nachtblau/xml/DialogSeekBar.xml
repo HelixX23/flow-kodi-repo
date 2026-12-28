@@ -234,6 +234,7 @@
 				<align>center</align>
 				<aligny>top</aligny>
 				<label>$VAR[SeekLabel]</label>
+				<visible>!Window.IsActive(videoosd) | $EXP[nb_seek_label]</visible>
 				<font>nb_text28</font>
 				<shadowcolor>black</shadowcolor>
 			</control>
