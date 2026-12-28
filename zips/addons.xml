@@ -131,7 +131,7 @@ v1.3.0
             </assets>
         </extension>
     </addon>
-    <addon id="skin.nachtblau" version="1.0.0" name="Nachtblau" provider-name="HelixX23">
+    <addon id="skin.nachtblau" version="1.0.1" name="Nachtblau" provider-name="HelixX23">
         <requires>
             <import addon="xbmc.gui" version="5.17.0" />
         </requires>
@@ -155,7 +155,8 @@ v1.3.0
             <disclaimer lang="en_GB">Based on Estuary 4.0.0 by phil65 and Ichabod Fletchman (Team Kodi). Not an official Kodi product, not affiliated with Nissan.</disclaimer>
             <license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0</license>
             <source>https://github.com/HelixX23/flow-kodi-repo</source>
-            <news>1.0.0: Erste Version</news>
+            <news>1.0.1: Der Kamera-Knopf in der Playerleiste öffnet, was in Frigate Overlay unter „Knopf öffnet“ eingestellt ist. Ist Frigate nicht erreichbar, erscheint auf der Startseite keine Fehlermeldung mehr. Bei Pause überlappen sich in der Playerleiste keine Beschriftungen mehr.
+1.0.0: Erste Version</news>
             <assets>
                 <icon>resources/icon.png</icon>
                 <fanart>resources/fanart.jpg</fanart>
