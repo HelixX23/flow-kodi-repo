@@ -1,0 +1,103 @@
+# Kodi language file
+# Addon Name: Solcast
+# Addon id: script.solcast
+msgid ""
+msgstr ""
+"Project-Id-Version: script.solcast\n"
+"Language: en_GB\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#32000"
+msgid "Account and sites"
+msgstr ""
+
+msgctxt "#32001"
+msgid "Hobby plan · up to 10 requests per account per UTC day"
+msgstr ""
+
+msgctxt "#32002"
+msgid "Solcast API key"
+msgstr ""
+
+msgctxt "#32003"
+msgid "One request per site for each forecast or history update"
+msgstr ""
+
+msgctxt "#32004"
+msgid "Site 1 · Resource ID"
+msgstr ""
+
+msgctxt "#32005"
+msgid "Site 1 · Display name"
+msgstr ""
+
+msgctxt "#32006"
+msgid "Site 2 · Resource ID (optional)"
+msgstr ""
+
+msgctxt "#32007"
+msgid "Site 2 · Display name"
+msgstr ""
+
+msgctxt "#32008"
+msgid "API limit"
+msgstr ""
+
+msgctxt "#32009"
+msgid "All apps share up to 10 requests per UTC day"
+msgstr ""
+
+msgctxt "#32010"
+msgid "Daily limit on this device (0 pauses requests)"
+msgstr ""
+
+msgctxt "#32011"
+msgid "Two sites · two requests per round · up to five rounds"
+msgstr ""
+
+msgctxt "#32012"
+msgid "Update automatically while Kodi is running"
+msgstr ""
+
+msgctxt "#32013"
+msgid "Include estimates for earlier today"
+msgstr ""
+
+msgctxt "#32100"
+msgid "Enter your key and one or two Resource IDs from the Solcast Toolkit. If other apps use this account, lower the API limit before saving."
+msgstr ""
+
+msgctxt "#32102"
+msgid "Copy the key from the account menu in the Solcast Toolkit. Kodi masks it on screen but may save it as plain text in your profile."
+msgstr ""
+
+msgctxt "#32104"
+msgid "Copy the Resource ID from the first site’s details in the Solcast Toolkit. Enter just the ID without the URL."
+msgstr ""
+
+msgctxt "#32105"
+msgid "Choose a short name for this roof in the dashboard."
+msgstr ""
+
+msgctxt "#32106"
+msgid "Leave blank for one site. For a second roof, enter its own Resource ID. Each update then takes two requests."
+msgstr ""
+
+msgctxt "#32108"
+msgid "The Solcast Hobby limit resets at midnight UTC. Allow for all devices and apps using this account. Kodi only counts its own requests."
+msgstr ""
+
+msgctxt "#32110"
+msgid "Reduce this limit if other devices or apps use the same account. Each round must cover all sites. Set 0 to pause all requests."
+msgstr ""
+
+msgctxt "#32112"
+msgid "Kodi spreads updates across the day. Manual updates count towards the same limit. Turn this off to update manually only."
+msgstr ""
+
+msgctxt "#32113"
+msgid "If enough requests remain, one round a day fetches past estimates instead of forecasts. With two sites and 10 requests, this leaves four forecast rounds."
+msgstr ""

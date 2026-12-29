@@ -6,6 +6,7 @@ Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix), die Skins ab 
 | --- | --- |
 | **Frigate Overlay** | Blendet Überwachungskameras ein, sobald [Frigate](https://frigate.video) etwas erkennt |
 | **Home Assistant Szenen** | Aktiviert eine Kino-Szene in [Home Assistant](https://www.home-assistant.io) mit einem langen Tastendruck |
+| **Solcast · Solarprognose** | Zeigt die PV-Prognose für eine oder zwei Dachflächen im Tagesverlauf und für sieben Tage, ab Kodi 20 |
 | **Fotorahmen für Immich** | Bildschirmschoner mit den Fotos aus einem Album in [Immich](https://immich.app) |
 | **Nachtblau** | Skin mit dem Wetter auf der Startseite, ab Kodi 21 |
 | **Zuhause** | Skin mit Hausansichten und eigenen Bildern für die vier Jahreszeiten, ab Kodi 21 |
@@ -326,6 +327,16 @@ RunScript(script.homeassistant.scene,normal)
 
 Ohne Zusatz entscheidet das Addon wie bei der Taste.
 
+## Solcast · Solarprognose
+
+![Beispieldaten für Südost und Südwest mit Tageskurven und Sieben-Tage-Prognose](addons/script.solcast/resources/screenshot.jpg)
+
+Ab Kodi 20 unter **HelixX23 Repository → Programm-Addons → Solcast · Solarprognose**. Trage den API-Schlüssel und die Resource ID jeder Dachfläche aus dem [Solcast Toolkit](https://toolkit.solcast.com.au/) in die Einstellungen ein. Für eine einzelne Anlage bleibt die zweite ID leer. Kodi kann den Schlüssel im lokalen Profil im Klartext speichern.
+
+Das [Solcast-Hobbykonto](https://docs.solcast.com.au/docs/section/rooftop-sites-hobbyist) erlaubt bis zu zehn Anfragen je UTC-Tag für alle Geräte und Apps zusammen. Unter **API-Limit** legst du fest, wie viele davon dieses Kodi-Profil nutzen darf. Die Vorgabe ist 10, bei 0 pausieren alle Abrufe. Mit zwei Dachflächen kostet eine Runde zwei Anfragen. Bei der Ersteinrichtung können Prognose und Rückblick zusammen vier Anfragen verbrauchen.
+
+**Links und rechts** wechseln den Tag, **hoch und runter** die Dachfläche. **OK** öffnet das Menü mit Datenstand, manuellem Abruf und Einstellungen. Die Werte sind Solcast-Schätzungen. [Einrichtung, Zeitplan und Bedienung](addons/script.solcast/README.md)
+
 ## Fotorahmen für Immich
 
 ![Der Bildschirmschoner zeigt ein Foto, unten stehen Uhrzeit, Datum, Aufnahmeort und Aufnahmedatum](addons/screensaver.immich.photos/resources/screenshot-01.jpg)
@@ -433,4 +444,4 @@ python3 tools/build_repo.py
 
 ## Lizenz
 
-MIT mit Ausnahme der Skins. [Nachtblau](addons/skin.nachtblau/LICENSE.md), [Zuhause](addons/skin.zuhause/LICENSE.md) und [Zuhause – Vorschau](addons/skin.zuhause.vorschau/LICENSE.md) beruhen auf Estuary und stehen unter CC BY-SA 4.0 und GPL 2.0. Inoffizielle Erweiterungen, weder mit Frigate noch mit Home Assistant, Immich, Kodi oder Nissan verbunden.
+MIT mit Ausnahme der Skins und der in Solcast verwendeten Schriften [DM Sans](addons/script.solcast/resources/OFL-DM-Sans.txt) und [Inter](addons/script.solcast/resources/OFL-Inter.txt) unter der SIL Open Font License. [Nachtblau](addons/skin.nachtblau/LICENSE.md), [Zuhause](addons/skin.zuhause/LICENSE.md) und [Zuhause – Vorschau](addons/skin.zuhause.vorschau/LICENSE.md) beruhen auf Estuary und stehen unter CC BY-SA 4.0 und GPL 2.0. Inoffizielle Erweiterungen, weder mit Frigate noch mit Home Assistant, Immich, Solcast, Kodi oder Nissan verbunden.

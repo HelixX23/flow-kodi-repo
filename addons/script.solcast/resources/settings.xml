@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings version="1">
+  <section id="script.solcast">
+    <category id="account" label="32000" help="32100">
+      <group id="1" label="32001">
+        <setting id="api_key" type="string" label="32002" help="32102">
+          <level>0</level>
+          <default/>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32002</heading>
+            <hidden>true</hidden>
+          </control>
+        </setting>
+      </group>
+      <group id="2" label="32003">
+        <setting id="site1" type="string" label="32004" help="32104">
+          <level>0</level>
+          <default/>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32004</heading>
+          </control>
+        </setting>
+        <setting id="name1" type="string" label="32005" help="32105">
+          <level>0</level>
+          <default>Südost</default>
+          <control type="edit" format="string">
+            <heading>32005</heading>
+          </control>
+        </setting>
+        <setting id="site2" type="string" label="32006" help="32106">
+          <level>0</level>
+          <default/>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32006</heading>
+          </control>
+        </setting>
+        <setting id="name2" type="string" label="32007" help="32105">
+          <level>0</level>
+          <default>Südwest</default>
+          <control type="edit" format="string">
+            <heading>32007</heading>
+          </control>
+        </setting>
+      </group>
+    </category>
+    <category id="requests" label="32008" help="32108">
+      <group id="1" label="32009">
+        <setting id="limit" type="integer" label="32010" help="32110">
+          <level>0</level>
+          <default>10</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>1</step>
+            <maximum>10</maximum>
+          </constraints>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+      </group>
+      <group id="2" label="32011">
+        <setting id="automatic" type="boolean" label="32012" help="32112">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="history" type="boolean" label="32013" help="32113">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable" setting="automatic">true</dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+      </group>
+    </category>
+  </section>
+</settings>

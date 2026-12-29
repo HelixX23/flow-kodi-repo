@@ -1,0 +1,73 @@
+"""Static checks for Kodi's settings and their German/English catalogues."""
+import ast
+import unittest
+from xml.etree import ElementTree
+
+
+from . import RESOURCES
+
+
+def catalogue(locale):
+    path = RESOURCES / 'language' / ('resource.language.' + locale) / 'strings.po'
+    entries = {}
+    blocks = path.read_text(encoding='utf-8').strip().split('\n\n')
+    for block in blocks[1:]:
+        entry = {}
+        for line in block.splitlines():
+            field, value = line.split(' ', 1)
+            entry[field] = ast.literal_eval(value)
+        label = entry['msgctxt'].lstrip('#')
+        if label in entries:
+            raise ValueError('Repeated message in {}: {}'.format(locale, label))
+        entries[label] = (entry['msgid'], entry['msgstr'])
+    return entries
+
+
+class SettingsTest(unittest.TestCase):
+    def setUp(self):
+        self.xml = ElementTree.parse(RESOURCES / 'settings.xml').getroot()
+        self.controls = {item.attrib['id']: item for item in self.xml.iter('setting')}
+
+    def test_version_and_defaults(self):
+        self.assertEqual(self.xml.get('version'), '1')
+        self.assertEqual([s.get('id') for s in self.xml.findall('section')], ['script.solcast'])
+        self.assertEqual({key: node.findtext('default') for key, node in self.controls.items()}, {
+            'api_key': '', 'site1': '', 'site2': '', 'name1': 'Südost', 'name2': 'Südwest',
+            'limit': '10', 'automatic': 'true', 'history': 'true',
+        })
+        self.assertEqual(self.controls['api_key'].findtext('control/hidden'), 'true')
+        for field in ('api_key', 'site1', 'site2'):
+            self.assertEqual(self.controls[field].findtext('constraints/allowempty'), 'true')
+        for node in self.controls.values():
+            self.assertEqual(node.findtext('level'), '0')
+
+    def test_quota(self):
+        limit = self.controls['limit']
+        self.assertEqual(limit.get('type'), 'integer')
+        self.assertEqual(limit.find('control').get('format'), 'integer')
+        bounds = limit.find('constraints')
+        self.assertEqual([bounds.findtext(k) for k in ('minimum', 'step', 'maximum')], ['0', '1', '10'])
+        for key in ('automatic', 'history'):
+            self.assertEqual(self.controls[key].get('type'), 'boolean')
+            self.assertEqual(self.controls[key].find('control').get('type'), 'toggle')
+        for dependency in self.xml.iter('dependency'):
+            self.assertIn(dependency.attrib['setting'], self.controls)
+
+    def test_labels_and_help_are_translated(self):
+        ids = {n.get(k) for n in self.xml.iter() for k in ('label', 'help') if n.get(k)}
+        ids.update(h.text for h in self.xml.iter('heading'))
+        english, german = catalogue('en_gb'), catalogue('de_de')
+        for label in ids:
+            with self.subTest(label=label):
+                self.assertTrue(english[label][0])
+                self.assertEqual(german[label][0], english[label][0])
+                self.assertTrue(german[label][1])
+        for locale, index in [(english, 0), (german, 1)]:
+            group = self.xml.find('section/category[@id="requests"]/group')
+            limit_notice = locale[group.get('label')][index]
+            self.assertIn('10', limit_notice)
+            self.assertIn('UTC', limit_notice)
+
+
+if __name__ == '__main__':
+    unittest.main()

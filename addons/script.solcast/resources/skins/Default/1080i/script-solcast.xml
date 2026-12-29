@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog">
+  <coordinates>
+    <system>1</system>
+    <left>0</left>
+    <top>0</top>
+  </coordinates>
+  <controls>
+    <control type="image" id="300">
+      <left>0</left><top>0</top><width>1920</width><height>1080</height>
+      <aspectratio>keep</aspectratio>
+      <texture>solar-base.jpg</texture>
+    </control>
+    <control type="image" id="301">
+      <left>0</left><top>0</top><width>1920</width><height>1080</height>
+      <aspectratio>keep</aspectratio>
+      <texture></texture>
+    </control>
+  </controls>
+</window>
