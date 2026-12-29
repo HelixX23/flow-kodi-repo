@@ -229,8 +229,24 @@ def _snapshot(data, config, count, limit, automatic, history, now, invalid=''):
         error = 'Das Tagesbudget ist kleiner als die Anzahl der Anlagen.'
     tasks, wake = [], 0
     if automatic and not invalid and not busy and count:
-        tasks, wake = _plan(data if same else {'blocked': data.get('blocked', 0)},
-                            cache, now, limit // count, (limit - used) // count, history)
+        planned, wake = _plan(data if same else {'blocked': data.get('blocked', 0)},
+                              cache, now, limit // count, (limit - used) // count, history)
+        tasks = [(kind, 0) for kind in planned]
+        # If Kodi stopped mid-round, resume at the next missing site. Do not
+        # replay already billed requests or continue across a quota reset.
+        pending = data.get('pending') if same else None
+        if (pending and not error and pending['at'] // DAY == now // DAY
+                and 0 <= now - pending['at'] < STEP):
+            free = limit - used
+            resume = []
+            for kind, first in pending['tasks']:
+                if (kind not in (FORECAST, HISTORY) or not 0 <= first < count
+                        or (kind == HISTORY and not history) or free < count - first):
+                    break
+                resume.append((kind, first))
+                free -= count - first
+            if resume:
+                tasks = resume
     series = [sorted((int(t), values[0]) for t, values in site['points'].items()
                      if int(t) > now - 2 * DAY) for site in cache]
     updated = min((item.get('updated', 0) for item in cache), default=0)
@@ -253,7 +269,7 @@ def _run(db, config, key, sites, limit, automatic, history, mode, clock, stoppin
             if info['used'] + count > limit:
                 info['error'] = _CAP if limit else 'Das Tagesbudget ist auf 0 gesetzt.'
                 return info
-            tasks = [FORECAST]
+            tasks = [(FORECAST, 0)]
         if not tasks:
             return info
         if config != data.get('config'):
@@ -262,11 +278,17 @@ def _run(db, config, key, sites, limit, automatic, history, mode, clock, stoppin
                         invalid=False, failures=0,
                         cache=[{'points': {}} for _ in sites])
         data['usage'] = {k: v for k, v in data['usage'].items() if int(k) >= int(day) - 30}
+        data.pop('pending', None)
         data.update(owner=token, expires=now + 120)
     try:
-        for kind in tasks:
-            for index, site in enumerate(sites):
+        for pos, (kind, first) in enumerate(tasks):
+            for index in range(first, count):
                 if stopping is not None and stopping():
+                    if mode == 'auto':
+                        with _transaction(db) as data:
+                            if data.get('owner') == token:
+                                rest = [(kind, index)] + tasks[pos + 1:]
+                                data['pending'] = dict(at=now, tasks=rest)
                     break
                 with _transaction(db) as data:
                     now = clock()
@@ -280,7 +302,7 @@ def _run(db, config, key, sites, limit, automatic, history, mode, clock, stoppin
                     data.update(expires=now + 120, last=now)
                     if kind == HISTORY:
                         data['history'] = now
-                points = _fetch(key, site, kind)
+                points = _fetch(key, sites[index], kind)
                 with _transaction(db) as data:
                     if data.get('owner') != token:
                         break

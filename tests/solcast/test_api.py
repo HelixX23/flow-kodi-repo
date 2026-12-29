@@ -399,6 +399,39 @@ class Client(unittest.TestCase):
             self.assertTrue(info['error'])
             self.assertFalse(self.calls)
 
+    def test_key_only_resume_from_each_interruption(self):
+        raw = json.dumps({"sites": [{"resource_id": rid} for rid in ROOFS]})
+        expected = [(s, k) for k in (api.FORECAST, api.HISTORY) for s in ROOFS]
+        for stop in range(5):
+            with self.subTest(stop=stop), tempfile.TemporaryDirectory() as profile, \
+                    patch.object(api, "_fetch", self.data), patch.object(api, "_request", return_value=raw) as lookup:
+                self.calls.clear()
+                cutoff = lambda: lookup.called and len(self.calls) >= stop
+                api.refresh(profile, KEY, None, now=self.now, stopping=cutoff)
+                self.assertEqual(len(self.calls),stop)
+                result = api.refresh(profile, KEY, None, now=self.now+2)
+                self.assertEqual([(site, kind) for _, site, kind in self.calls], expected)
+                self.assertEqual(result["used"],4)
+                self.assertEqual(lookup.call_count,1)
+
+    def test_interrupted_pair_can_finish_with_one_request_left(self):
+        with patch.object(api, "_fetch", self.data):
+            self.pull(limit=2, stopping=lambda: len(self.calls) == 1)
+            self.assertEqual(self.pull(limit=0)["used"],1)
+            self.assertEqual(self.pull(limit=2, automatic=False)["used"],1)
+            done = self.pull(limit=2)
+            self.assertEqual([site for _,site,_ in self.calls],ROOFS)
+            self.assertTrue(all(done['series']))
+            self.assertEqual(done["used"],2)
+            self.assertEqual(self.pull(limit=2)["used"],2)
+
+    def test_interrupted_autostart_rechecks_settings(self):
+        with patch.object(api, "_fetch", self.data):
+            self.pull(stopping=lambda: len(self.calls) == 1)
+            done = self.pull(history=False)
+            self.assertEqual([kind for _,_,kind in self.calls],[api.FORECAST]*2)
+            self.assertEqual(done["used"],2)
+
     def test_quit_between_two_requests(self):
         with patch.object(api, '_fetch', self.data):
             out = self.pull(stopping=lambda: bool(self.calls))
