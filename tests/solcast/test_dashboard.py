@@ -102,12 +102,20 @@ class Integration(unittest.TestCase):
         self.home.getProperty.side_effect = lambda name: self.properties.get(name, "")
         self.addon.getSettings.return_value = self.config
         self.addon.getAddonInfo.side_effect = dict(path=str(ADDON), profile=temp.name).__getitem__
+        self.progress = Mock()
+        self.progress.iscanceled.return_value = False
         self.gui = types.SimpleNamespace(WindowXMLDialog=Window, Window=lambda _:self.home,
-                                         Dialog=lambda:self.dialog)
+                                         Dialog=lambda:self.dialog, DialogProgress=lambda:self.progress)
         self.monitor = Mock()
         self.monitor.abortRequested.return_value = False
         self.monitor.waitForAbort.return_value = True
-        self.xbmc = types.SimpleNamespace(log=Mock(), LOGERROR=4, Monitor=lambda:self.monitor)
+        class Monitor:
+            def __init__(instance):
+                instance.abortRequested = self.monitor.abortRequested
+                instance.waitForAbort = self.monitor.waitForAbort
+                self.running_monitor = instance
+
+        self.xbmc = types.SimpleNamespace(log=Mock(), LOGERROR=4, Monitor=Monitor)
         libs = dict(xbmc=self.xbmc, xbmcgui=self.gui,
                     xbmcvfs=types.SimpleNamespace(translatePath=str),
                     xbmcaddon=types.SimpleNamespace(Addon=lambda:self.addon))
@@ -334,6 +342,108 @@ class Integration(unittest.TestCase):
         self.site_rows = [dict(resource_id="y-southwest", azimuth=135),
                           dict(resource_id="example", tags=["-solcast-sample-site"]),
                           dict(resource_id="x-southeast", azimuth=-135)]
+
+    def button(self, field):
+        xml = ET.parse(ADDON/'resources/settings.xml')
+        node = xml.find(".//setting[@id='{}']".format(field))
+        command = node.findtext('data') or node.findtext('control/data')
+        self.dialog.reset_mock()
+        with patch.object(sys, 'argv', command[len("RunScript("):-1].split(',')):
+            self.app.main()
+        self.addon.openSettings.assert_not_called()
+        if self.dialog.textviewer.called:
+            return self.dialog.textviewer.call_args.args[1]
+        return self.dialog.ok.call_args.args[1]
+
+    def test_settings_assignment_shows_directions_even_with_custom_labels(self):
+        self.key_only()
+        self.site_rows[0].update(name="Gartenseite")
+        self.site_rows[2].update(name="Straßenseite", azimuth=-132.5, latitude=51.123456)
+        self.config.data.update(name1="Meine Fläche", name2="[B]West[/B]")
+        dash = self.dashboard()
+        self.assertEqual(self.properties["Solcast.Sites"], "1 Südost  ·  2 Südwest")
+        before = list(self.calls)
+        text = self.button("sites_info")
+        first, second = text.split("Anlage 2")
+        for expected in ("Anlage 1", "Meine Fläche", "Straßenseite", "Südost", "-132,5°", "…east"):
+            self.assertIn(expected, first)
+        for expected in ("Gartenseite", "Südwest", "+135°", "…west"):
+            self.assertIn(expected, second)
+        self.assertNotIn("[B]West", text)
+        report = self.button("diagnosis")
+        self.assertIn("4 von 10", report)
+        self.assertEqual(report.count("Erfolgreich"), 5)
+        self.dialog.select.return_value = 4
+        dash.handle(7)
+        self.assertEqual(self.dialog.textviewer.call_args.args[1], report)
+        self.assertEqual(before, self.calls)
+        for secret in ("my-test-key", "51.123456", "x-southeast", "y-southwest"):
+            self.assertNotIn(secret, text + report + str(self.properties))
+        self.assertNotIn("Straßenseite", str(self.properties))
+
+    def test_settings_check_only_loads_sites_and_preserves_known_good_list_on_error(self):
+        self.key_only()
+        self.config.data.update(automatic="false")
+        self.assertIn("Noch keine", self.button("sites_info"))
+        self.assertFalse(self.calls)
+        self.assertIn("Südwest", self.button("check"))
+        self.progress.close.assert_called_once()
+        self.assertEqual(self.calls, ["/rooftop_sites?format=json"])
+        self.assertIn("0 von 10", self.button("diagnosis"))
+        with patch.object(solar_api, "_request", side_effect=solar_api._Failure("Fehlende Berechtigung", 403)):
+            self.assertIn("HTTP 403", self.button("check"))
+        text = self.button("sites_info")
+        self.assertIn("HTTP 403", text)
+        self.assertIn("Südost", text)
+        self.assertIn("Zuletzt erfolgreich", self.button("diagnosis"))
+        self.config.data.update(api_key="different-key")
+        self.assertNotIn("Südost", self.button("sites_info"))
+        self.assertNotIn("403", self.button("diagnosis"))
+        self.assertNotIn("Südost", self.properties["Solcast.Sites"])
+        self.assertEqual(len(self.calls), 1)
+
+    def test_settings_check_honours_pause_missing_key_and_invalid_manual_ids(self):
+        self.assertIn("Schlüssel", self.button("check"))
+        self.key_only()
+        self.config.data.update(limit="0")
+        for field in ("sites_info", "check", "diagnosis"):
+            self.assertIn("Tageslimit 0", self.button(field))
+        self.config.data.update(limit="10", site2="y-southwest")
+        self.assertIn("erste Anlagen-ID", self.button("check"))
+        self.assertFalse(self.calls)
+
+    def test_settings_manual_ids_stay_in_order_and_unmatched_ids_are_flagged(self):
+        self.key_only()
+        self.config.data.update(site1="y-southwest", site2="other-site", name1="Mein Dach")
+        self.assertIn("Manuelle Auswahl", self.button("sites_info"))
+        self.assertFalse(self.calls)
+        text = self.button("check")
+        first, second = text.split("Anlage 2")
+        self.assertIn("Mein Dach", first)
+        self.assertIn("Südwest", first)
+        self.assertIn("ID fehlt", second)
+        self.assertEqual(self.app.Config().sites, ["y-southwest", "other-site"])
+        self.assertEqual(self.button("sites_info"), text)
+        self.assertEqual(len(self.calls), 1)
+
+    def test_service_clears_summary_on_external_settings_change_without_request(self):
+        self.key_only()
+        step = []
+
+        def wait(seconds):
+            step.append(self.properties.get("Solcast.Sites"))
+            if len(step) == 1:
+                self.config.data.update(api_key="different-key")
+                self.running_monitor.onSettingsChanged()
+                self.assertNotIn("Solcast.Sites", self.properties)
+                return False
+            return True
+
+        self.monitor.waitForAbort.side_effect = wait
+        self.svc.main()
+        self.assertEqual(step, ["1 Südost  ·  2 Südwest", "Noch keine Anlagen"])
+        self.assertNotIn("Solcast.Sites", self.properties)
+        self.assertEqual(len(self.calls), 5)
 
     def test_key_only_first_run_dashboard_then_service(self):
         self.addon.openSettings.side_effect = self.key_only

@@ -74,6 +74,18 @@ msgctxt "#32015"
 msgid "Manual site IDs (optional)"
 msgstr ""
 
+msgctxt "#32016"
+msgid "Show sites"
+msgstr ""
+
+msgctxt "#32017"
+msgid "Connection diagnostics"
+msgstr ""
+
+msgctxt "#32018"
+msgid "Test connection"
+msgstr ""
+
 msgctxt "#32100"
 msgid "Enter your Solcast API key and leave both IDs blank to detect your sites. If other apps use this account, lower the API limit before saving."
 msgstr ""
@@ -112,4 +124,16 @@ msgstr ""
 
 msgctxt "#32115"
 msgid "Manual IDs take priority. Clear both fields to detect the sites associated with your API key automatically."
+msgstr ""
+
+msgctxt "#32116"
+msgid "Compare the dashboard order with Solcast site names, directions, azimuths and the last four characters of each ID. Uses saved data only."
+msgstr ""
+
+msgctxt "#32117"
+msgid "View the latest result for site discovery, forecasts and past estimates, with troubleshooting tips. No network request."
+msgstr ""
+
+msgctxt "#32118"
+msgid "Save changes with OK first. Reloads the site list from Solcast without fetching power data. Manual IDs keep their order."
 msgstr ""

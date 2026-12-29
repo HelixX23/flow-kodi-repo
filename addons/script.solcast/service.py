@@ -2,12 +2,19 @@
 import time
 import xbmc
 
-from resources.lib.runtime import Config, HomePanel, PANEL_REFRESH, publish
+from resources.lib.runtime import Config, HomePanel, PANEL_REFRESH, publish, refresh_panel
 from resources.lib.solar_model import build
 
 
+class SolcastMonitor(xbmc.Monitor):
+    def onSettingsChanged(self):
+        # Also invalidate the assignment when Kodi's add-on manager saves a
+        # different key or switches to manual IDs outside the dashboard.
+        refresh_panel(settings_changed=True)
+
+
 def main():
-    monitor = xbmc.Monitor()
+    monitor = SolcastMonitor()
     panel = HomePanel()
     next_check = 0
     last_error = None

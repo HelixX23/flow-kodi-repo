@@ -2,6 +2,7 @@
 import copy
 import os
 import queue
+import sys
 import threading
 import time
 
@@ -10,12 +11,52 @@ import xbmcaddon
 import xbmcgui
 
 from resources.lib.dashboard import render
-from resources.lib.runtime import Config, TITLE, publish, refresh_panel, status_text
+from resources.lib.diagnostics import diagnosis_text, sites_text
+from resources.lib.runtime import Config, TITLE, publish, publish_sites, refresh_panel, status_text
 from resources.lib.solar_model import build
 
 LEFT, RIGHT, UP, DOWN = 1, 2, 3, 4
 OK = (7, 11, 100, 117, 135)
 EXIT = (9, 10, 92, 101)
+
+
+def settings_action(action):
+    """RunScript action from Kodi settings, independent of the dashboard loop."""
+    config = Config()
+    dialog = xbmcgui.Dialog()
+    if action == "check":
+        if not config.ready():
+            dialog.ok(TITLE, "Trage den API-Schlüssel ein und speichere zuerst mit OK.")
+            return
+        if not config.limit:
+            dialog.ok(TITLE, "Tageslimit 0 pausiert auch den Verbindungstest.")
+            return
+        progress = xbmcgui.DialogProgress()
+        progress.create(TITLE, "Verbindung zu Solcast wird geprüft …")
+        try:
+            info = config.refresh("scan", stopping=progress.iscanceled)
+            canceled = progress.iscanceled()
+        finally:
+            progress.close()
+        if info.get("scan_ok"):
+            publish_sites(info)
+            refresh_panel()
+        if canceled:
+            return
+        if info.get("busy"):
+            dialog.ok(TITLE, "Ein Abruf läuft bereits. Bitte warte, bis er abgeschlossen ist.")
+            return
+        if info.get("scan_ok"):
+            dialog.textviewer("Solcast · Anlagenliste erfolgreich abgerufen", sites_text(config, info))
+        else:
+            dialog.textviewer("Solcast · Verbindungstest", diagnosis_text(config, info))
+        return
+    info = config.refresh("read")
+    if action == "sites":
+        publish_sites(info)
+        dialog.textviewer("Solcast · Zuordnung im Dashboard", sites_text(config, info))
+    else:
+        dialog.textviewer("Solcast · Verbindungsdiagnose", diagnosis_text(config, info))
 
 
 class SolarWindow(xbmcgui.WindowXMLDialog):
@@ -181,6 +222,7 @@ class Dashboard:
             "Prognose jetzt abrufen",
             "Einstellungen und API-Limit",
             "Anlagen neu einlesen",
+            "Verbindungsdiagnose",
             "Heute anzeigen",
             "Dashboard schließen"])
         if choice == 0:
@@ -192,9 +234,11 @@ class Dashboard:
         elif choice == 3:
             self.scan()
         elif choice == 4:
+            settings_action("diagnosis")
+        elif choice == 5:
             self.day = 0
             self.dirty = True
-        elif choice == 5:
+        elif choice == 6:
             self.exit = True
 
     def handle(self, key):
@@ -234,6 +278,9 @@ class Dashboard:
 
 
 def main():
+    if sys.argv[1:] in (["sites"], ["diagnosis"], ["check"]):
+        settings_action(sys.argv[1])
+        return
     monitor = xbmc.Monitor()
     config = Config()
     if not config.ready():

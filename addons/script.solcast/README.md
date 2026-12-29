@@ -1,4 +1,4 @@
-# Solcast · Solarprognose 1.2.0
+# Solcast · Solarprognose 1.3.0
 
 Inoffizielles Programm-Add-on für private Solcast-Hobbykonten. Das deutschsprachige Dashboard ist für Kodi 20 und neuer ausgelegt. Die ZIP-Datei enthält das Add-on mit Python-Quelltext, Hintergrunddienst und Grafiken. Es gibt keine zusätzlichen Add-on-Abhängigkeiten.
 
@@ -14,9 +14,17 @@ Inoffizielles Programm-Add-on für private Solcast-Hobbykonten. Das deutschsprac
 
 Kodi liest die Liste deiner Anlagen einmal pro API-Schlüssel über HTTPS ein. Das Add-on berücksichtigt bis zu zwei eigene PV-Anlagen und filtert gekennzeichnete Solcast-Beispielanlagen heraus. Es ordnet die Dachflächen anhand ihrer Ausrichtung zu. Bei Südost und Südwest steht Südost an erster Stelle. Fehlt die Ausrichtung, verwendet Kodi nach Möglichkeit den Anlagennamen. Eigene Anzeigenamen haben Vorrang.
 
-Das Add-on speichert für die Erkennung die zugehörigen IDs und kurzen Bezeichnungen im lokalen Kodi-Profil. Es speichert weder die vollständige Listenantwort noch die Standortkoordinaten. Mit **OK → Anlagen neu einlesen** übernimmst du Änderungen aus dem Solcast Toolkit. Bei ausgeschalteter Automatik startet die erste Suche erst über diesen Menüpunkt oder zusammen mit **Prognose jetzt abrufen**. Das Tageslimit 0 pausiert auch die Suche.
+Das Add-on speichert im lokalen Kodi-Profil die IDs, kurze Solcast-Namen, Ausrichtungen, Winkel und den Stand der letzten Suche. Es speichert weder die vollständige Listenantwort noch die Standortkoordinaten. Mit **OK → Anlagen neu einlesen** übernimmst du Änderungen aus dem Solcast Toolkit. Bei ausgeschalteter Automatik startest du die Suche selbst über diesen Menüpunkt, über **Verbindung testen** oder zusammen mit **Prognose jetzt abrufen**. Das Tageslimit 0 pausiert auch die Suche.
 
-**Umstieg von älteren Versionen** – Vorhandene manuelle IDs werden weiterverwendet. Lösche beide IDs und speichere die Einstellungen, wenn du zur Erkennung wechseln möchtest. Um nur eine bestimmte Anlage zu nutzen, trage ausschließlich ihre Resource ID im ersten Feld ein. Die IDs findest du im Toolkit in den jeweiligen Anlagendetails.
+### Zuordnung prüfen
+
+Öffne **Einstellungen → Konto und Anlagen**. Speichere Änderungen am Schlüssel oder an den IDs zuerst mit **OK**. Wenn du von Version 1.2.0 kommst, wähle einmal **Verbindung testen**. So ergänzt Kodi die bislang fehlenden Namen und Winkel. Die bisherigen Prognosen bleiben bei unveränderter Zuordnung erhalten.
+
+- **Anlagen anzeigen** zeigt die Reihenfolge im Dashboard. Vergleiche je Dachfläche Anzeigename, Solcast-Name, Ausrichtung, Azimut und die letzten vier Zeichen der ID mit dem Toolkit. Bei Solcast entspricht beispielsweise −135° Südost und +135° Südwest. Ohne Winkelangabe bleibt die Richtung ungeprüft. Ein eigener Anzeigename ändert nur die Beschriftung.
+- **Verbindungsdiagnose** zeigt die letzten Ergebnisse aus dem lokalen Speicher. Beide Ansichten lassen sich ohne Netzwerkzugriff öffnen.
+- **Verbindung testen** ruft nur die Anlagenliste ab. Dabei werden keine Prognosen oder Rückblicke angefordert. Das Ergebnis belegt den Zugriff auf die Liste. Der Zugriff auf Leistungsdaten kann eigenen Beschränkungen unterliegen. Bei manueller Auswahl gleicht Kodi die IDs mit der Liste ab und behält deine Reihenfolge bei.
+
+**Manuelle Auswahl** – Vorhandene manuelle IDs werden weiterverwendet. Lösche beide IDs und speichere die Einstellungen, wenn du zur Erkennung wechseln möchtest. Um nur eine bestimmte Anlage zu nutzen, trage ausschließlich ihre Resource ID im ersten Feld ein. Die IDs findest du im Toolkit in den jeweiligen Anlagendetails.
 
 Das Schlüsselfeld ist maskiert. Kodi kann Einstellungen im lokalen Profil im Klartext speichern. Schütze deshalb auch deine Profilkopien und Backups. Veröffentliche keine Einstellungsdateien. Das Add-on übermittelt den Schlüssel nur im Autorisierungsheader an die Solcast-API über HTTPS.
 
@@ -59,9 +67,13 @@ Ein Strich zeigt fehlende Daten an. Summen setzen vollständige Werte aller bete
 
 ## Fehlerbehebung
 
+Öffne **Verbindungsdiagnose** über die Einstellungen oder mit **OK** im Dashboard. Kodi speichert für die Anlagensuche und je Dachfläche für Prognose und Rückblick das letzte Ergebnis mit Uhrzeit und den letzten Erfolg. Im Fehlerfall siehst du einen Hinweis und, falls vorhanden, den HTTP-Status. Die Diagnose speichert keine Serverantworten und zeigt keinen API-Schlüssel. Wenn die erneute Suche scheitert, bleibt die letzte erfolgreiche Zuordnung mit ihrem bisherigen Stand sichtbar.
+
+- **DNS oder Zeitüberschreitung** – Prüfe den Internetzugang des Kodi-Geräts und die DNS-Einstellungen im Netzwerk. Bei einem Fehler am TLS-Zertifikat prüfe zuerst Datum und Uhrzeit.
+- **HTTP 401 oder 403** – Prüfe bei 401 den API-Schlüssel und bei 403 den Zugriff des Kontos auf die angeforderte Funktion. Speichere Änderungen mit OK und wiederhole den Verbindungstest. Wurde ein Prognoseabruf angehalten, starte ihn nach der Korrektur einmal manuell.
+- **HTTP 404** – Prüfe die Anlagenliste und manuelle IDs.
+- **HTTP 402 oder 429** – Bei einem Tarif- oder Anfragelimit pausiert Kodi bis zum nächsten UTC-Tag. Prüfe deinen Tarif und welche Geräte das Konto nutzen. Weitere Hinweise zu [Solcast-Fehlercodes](https://docs.solcast.com.au/docs/errors).
 - **Keine Daten** – Prüfe Schlüssel, Gerätezeit, Internetzugang und Tagesbudget. Versuche **OK → Anlagen neu einlesen**. Prüfe bei manueller Auswahl die eingegebenen IDs. Mit ausgeschalteter Automatik wähle **OK → Prognose jetzt abrufen**.
-- **Zugriff verweigert** – Prüfe den Schlüssel und gegebenenfalls manuell eingetragene Anlagen-IDs. Korrigiere die Einstellungen oder versuche nach der Korrektur einen manuellen Abruf.
-- **Anfragelimit bei Solcast** – Kodi pausiert weitere Abrufe bis zum nächsten UTC-Tag. Prüfe, welche Geräte das Konto nutzen.
 - **Veraltete Werte** – Öffne den Datenstand im Menü. Bei einem Verbindungsfehler bleiben vorhandene Werte mit ihrem ursprünglichen Zeitstempel im Speicher.
 
 ## Für Kodi-Skins

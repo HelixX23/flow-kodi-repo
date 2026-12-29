@@ -34,6 +34,8 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual({key: node.findtext('default') for key, node in self.controls.items()}, {
             'api_key': '', 'site1': '', 'site2': '', 'name1': '', 'name2': '',
             'limit': '10', 'automatic': 'true', 'history': 'true',
+            'sites_info': '$INFO[Window(Home).Property(Solcast.Sites)]',
+            'diagnosis': None, 'check': None,
         })
         self.assertEqual(self.controls['api_key'].findtext('control/hidden'), 'true')
         for field in ('api_key', 'site1', 'site2', 'name1', 'name2'):
@@ -44,13 +46,23 @@ class SettingsTest(unittest.TestCase):
     def test_key_only_setup_and_manual_override(self):
         account = self.xml.find('section/category')
         self.assertEqual(account.get('id'), 'account')
-        self.assertEqual([x.get('id') for x in account.iter('setting')], ['api_key', 'name1', 'name2'])
+        self.assertEqual([x.get('id') for x in account.iter('setting')],
+                         ['api_key', 'sites_info', 'diagnosis', 'check', 'name1', 'name2'])
         manual = self.xml.find('section/category[@id="manual"]')
         self.assertEqual([x.get('id') for x in manual.iter('setting')], ['site1', 'site2'])
         german = catalogue('de_de')
         self.assertIn('genügt der API-Schlüssel', german[account.find('group').get('label')][1])
         self.assertIn('beide Felder', german[manual.get('help')][1])
         self.assertIn('Anlagenliste', german[self.xml.find('section/category[@id="requests"]').get('help')][1])
+
+    def test_account_buttons_are_actions_without_credentials(self):
+        for field, action in [('sites_info', 'sites'), ('diagnosis', 'diagnosis'), ('check', 'check')]:
+            node = self.controls[field]
+            self.assertEqual(node.find('control').attrib, {'type': 'button', 'format': 'action'})
+            self.assertIsNone(node.find('control/close'))
+            path = 'control/data' if field == 'sites_info' else 'data'
+            self.assertEqual(node.findtext(path), 'RunScript(script.solcast,{})'.format(action))
+            self.assertEqual(node.get('type'), 'string' if field == 'sites_info' else 'action')
 
     def test_quota(self):
         limit = self.controls['limit']

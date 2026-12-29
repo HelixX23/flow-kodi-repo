@@ -14,11 +14,12 @@ import json
 import math
 import os
 import re
+import socket
 import sqlite3
 import ssl
 import time
 
-from .solar_sites import parse_sites
+from .solar_sites import parse_site_details
 
 FORECAST = 'forecasts'
 HISTORY = 'estimated_actuals'
@@ -26,9 +27,11 @@ DAY = 86400
 STEP = 1800
 _BAD = 'Solcast hat keine gültigen Halbstundenwerte geliefert.'
 _LIMIT = 'Solcast meldet ein Anfragelimit. Pause bis 00:00 UTC.'
+_LIMITS = {429: _LIMIT, 402: 'Tariflimit erreicht. Pause bis 00:00 UTC. Tarif im Toolkit prüfen.'}
 _STORAGE = 'Solcast-Speicher nicht verfügbar. Zum Schutz des Tageslimits pausiert der Abruf.'
 _CAP = 'Das Tagesbudget reicht nicht für eine weitere Aktualisierung.'
 _MAX_BYTES = 1024 * 1024
+_CORRECT_FIRST = (400, 401, 403, 404, 422)
 
 
 class _Failure(Exception):
@@ -37,6 +40,34 @@ class _Failure(Exception):
     def __init__(self, message, status=0):
         super().__init__(message)
         self.status = status
+
+
+def _attempt(previous, now, failure=None):
+    """Keep the last outcome and the most recent success, never raw exceptions."""
+    if failure is None:
+        return dict(at=now, success=now, error='', status=200)
+    return dict(at=now, success=previous.get('success', 0), error=str(failure),
+                status=failure.status if isinstance(failure.status, int) else 0)
+
+
+def _http_error(status, listing):
+    if status == 401:
+        return 'API-Schlüssel abgelehnt. Im Solcast Toolkit prüfen.'
+    if status == 403:
+        return 'Zugriff verweigert. Berechtigung und Solcast-Tarif prüfen.'
+    if status in _LIMITS:
+        return _LIMITS[status]
+    if status in (400, 404, 422):
+        if listing:
+            return 'Anlagenliste nicht verfügbar. PV-Anlagen im Toolkit prüfen.'
+        if status == 404:
+            return 'Anlage nicht gefunden. Liste neu einlesen oder manuelle ID prüfen.'
+        return 'Anfrage abgelehnt. Anlagen-ID und Solcast-Einstellungen prüfen.'
+    if 300 <= status < 400:
+        return 'Unerwartete Weiterleitung. WLAN-Anmeldung und Netzwerk prüfen.'
+    if 500 <= status < 600:
+        return 'Serverfehler bei Solcast. Später erneut versuchen.'
+    return 'Unerwartete Antwort von Solcast. Verbindungsdiagnose öffnen.'
 
 
 def _parse(raw, kind):
@@ -71,7 +102,7 @@ def _parse(raw, kind):
 def _request(key, path):
     # Fixed host, no redirects and no key in URL. Never return error bodies.
     headers = {'Authorization': 'Bearer ' + key, 'Accept': 'application/json',
-               'User-Agent': 'Kodi-Solcast/1.2'}
+               'User-Agent': 'Kodi-Solcast/1.3'}
     try:
         ctx = ssl.create_default_context()
         with closing(http.client.HTTPSConnection('api.solcast.com.au', timeout=3.5,
@@ -80,22 +111,24 @@ def _request(key, path):
             response = conn.getresponse()
             status = response.status
             if status != 200:
-                if status in (401, 403):
-                    message = 'Solcast verweigert den Zugriff. API-Schlüssel und Tarif prüfen.'
-                elif status in (400, 404, 422):
-                    message = 'Solcast lehnt die Anfrage ab. Bitte Anlagen-IDs prüfen.'
-                elif status == 429:
-                    message = _LIMIT
-                else:
-                    message = 'Solcast ist vorübergehend nicht verfügbar (HTTP {}).'.format(status)
-                raise _Failure(message, status)
+                raise _Failure(_http_error(status, path.startswith('/rooftop_sites?')), status)
             raw = response.read(_MAX_BYTES + 1)
             if len(raw) > _MAX_BYTES:
                 raise _Failure('Die Antwort von Solcast ist zu groß.')
             return raw
+    except ssl.SSLCertVerificationError:
+        raise _Failure('TLS-Zertifikat ungültig. Gerätezeit und Zertifikate prüfen.') from None
     except ssl.SSLError:
-        raise _Failure('Sichere Verbindung zu Solcast fehlgeschlagen. Gerätezeit prüfen.') from None
-    except (OSError, http.client.HTTPException, ValueError):
+        raise _Failure('TLS-Verbindung fehlgeschlagen. System und Netzwerk prüfen.') from None
+    except socket.gaierror:
+        raise _Failure('DNS-Auflösung fehlgeschlagen. DNS und Internetzugang prüfen.') from None
+    except (socket.timeout, TimeoutError):
+        raise _Failure('Zeitüberschreitung. Internetzugang prüfen und erneut versuchen.') from None
+    except ConnectionRefusedError:
+        raise _Failure('Verbindung abgelehnt. Firewall und Netzwerk prüfen.') from None
+    except (ConnectionError, http.client.HTTPException):
+        raise _Failure('Verbindung unterbrochen. Netzwerk prüfen und erneut versuchen.') from None
+    except (OSError, ValueError):
         raise _Failure('Solcast nicht erreichbar. Internetverbindung prüfen.') from None
 
 
@@ -144,7 +177,7 @@ def _plan(data, cache, now, rounds, available, history):
         wake = reset if cold else min([s for s in slots if s >= reset] + [tomorrow])
         return [], max(reset, wake, data.get('blocked', 0) + 60)
     if data.get('blocked', 0) + 60 > now:
-        # Give Solcast a minute to roll over its own counters after a 429.
+        # Give Solcast a minute to roll over its own counters after a limit.
         return [], data['blocked'] + 60
     if data.get('pause', 0) > now:
         return [], data['pause']
@@ -222,8 +255,8 @@ def _snapshot(data, config, count, limit, automatic, history, now, invalid=''):
     error = invalid or (data.get('error', '') if same else '')
     busy = data.get('expires', 0) > now
     if data.get('blocked', 0) > now:
-        error = _LIMIT
-    elif error == _LIMIT:
+        error = _LIMITS.get(data.get('blocked_status'), _LIMIT)
+    elif error in _LIMITS.values():
         error = ''
     elif limit and limit < count and not invalid:
         error = 'Das Tagesbudget ist kleiner als die Anzahl der Anlagen.'
@@ -251,7 +284,9 @@ def _snapshot(data, config, count, limit, automatic, history, now, invalid=''):
                      if int(t) > now - 2 * DAY) for site in cache]
     updated = min((item.get('updated', 0) for item in cache), default=0)
     info = dict(series=series or [[] for _ in range(count)], used=used, limit=limit,
-                updated=updated, error=error, busy=busy, next=now if tasks else wake)
+                updated=updated, error=error, busy=busy, next=now if tasks else wake,
+                checks=[item.get('checks', {}) for item in cache],
+                invalid=bool(same and data.get('invalid')))
     return info, tasks
 
 
@@ -306,7 +341,9 @@ def _run(db, config, key, sites, limit, automatic, history, mode, clock, stoppin
                 with _transaction(db) as data:
                     if data.get('owner') != token:
                         break
-                    _merge(data['cache'][index], kind, points, now)
+                    item = data['cache'][index]
+                    _merge(item, kind, points, now)
+                    item.setdefault('checks', {})[kind] = _attempt({}, now)
                     data.update(error='', pause=0, invalid=False, failures=0)
             else:
                 continue
@@ -314,10 +351,14 @@ def _run(db, config, key, sites, limit, automatic, history, mode, clock, stoppin
     except _Failure as exc:
         with _transaction(db) as data:
             if data.get('owner') == token:
+                item = data['cache'][index]
+                checks = item.setdefault('checks', {})
+                previous = item.get('updated', 0) if kind == FORECAST else 0
+                checks[kind] = _attempt(checks.get(kind, {'success': previous}), now, exc)
                 data['error'] = str(exc)
-                if exc.status == 429:
-                    data['blocked'] = (now // DAY + 1) * DAY
-                elif exc.status in (400, 401, 403, 404, 422):
+                if exc.status in _LIMITS:
+                    data.update(blocked=(now // DAY + 1) * DAY, blocked_status=exc.status)
+                elif exc.status in _CORRECT_FIRST:
                     # Do not spend one attempt every day with bad credentials.
                     # Corrected settings or an explicit manual retry unblock it.
                     data['invalid'] = True
@@ -334,7 +375,7 @@ def _run(db, config, key, sites, limit, automatic, history, mode, clock, stoppin
 
 
 def _discover(db, key, limit, automatic, mode, clock, stopping):
-    """Cache only the ID and label pairs for this key, separately from forecast usage.
+    """Cache the selected display fields for this key separately from forecast usage.
 
     Reuse the profile's network lease so a simultaneous dashboard and service
     startup can never both request the list. A failed rescan keeps the last list.
@@ -350,17 +391,19 @@ def _discover(db, key, limit, automatic, mode, clock, stopping):
         used = data['usage'].get(str(now // DAY), 0)
         busy = data.get('expires', 0) > now
         error = _key_error(key)
-        result = dict(rows=rows, used=used, busy=busy, error=error, next=0, scanned=False)
+        result = dict(rows=rows, used=used, busy=busy, error=error, next=0, scanned=False,
+                      scan=entry.get('scan', {}), details=entry.get('details', []))
         if error or busy or not limit or (stopping and stopping()):
             return result
         if data.get('blocked', 0) > now:
-            result.update(error=_LIMIT, next=data['blocked']+60 if automatic else 0)
+            result.update(error=_LIMITS.get(data.get('blocked_status'), _LIMIT),
+                          next=data['blocked'] + 60 if automatic else 0)
             return result
         if rows and mode != 'scan':
             return result
         if mode in ('read', 'auto'):
             wait = entry.get('retry', 0)
-            if entry.get('error') and entry['error'] != _LIMIT:
+            if entry.get('error') and entry['error'] not in _LIMITS.values():
                 result['error'] = entry['error']
             if not automatic or entry.get('invalid'):
                 return result
@@ -372,18 +415,20 @@ def _discover(db, key, limit, automatic, mode, clock, stopping):
     try:
         raw = _request(key, '/rooftop_sites?format=json')
         try:
-            rows = parse_sites(raw)
+            sites = parse_site_details(raw)
         except ValueError as exc:
             # Empty or ambiguous lists require an explicit scan or manual IDs.
             raise _Failure(str(exc), 'invalid_list') from None
-        entry = {'account': tag, 'rows': rows}
-        result.update(rows=rows, scanned=True, error='')
+        rows = [(s['id'], s['label']) for s in sites]
+        details = [dict(name=s['name'], azimuth=s['azimuth'], direction=s['direction'])
+                   for s in sites]
+        entry = dict(account=tag, rows=rows, details=details, scan=_attempt({}, now))
+        result.update(rows=rows, details=details, scanned=True, error='')
     except _Failure as exc:
         error = str(exc)
-        if exc.status in (400, 404, 422):
-            error = 'Anlagenliste nicht verfügbar. IDs können manuell eingetragen werden.'
-        retry = ((now // DAY + 1) * DAY + 60 if exc.status == 429 else now + STEP)
-        invalid = exc.status in (400, 401, 403, 404, 422, 'invalid_list')
+        entry['scan'] = _attempt(result['scan'], now, exc)
+        retry = ((now // DAY + 1) * DAY + 60 if exc.status in _LIMITS else now + STEP)
+        invalid = exc.status in _CORRECT_FIRST or exc.status == 'invalid_list'
         if not rows:
             entry.update(error=error, retry=retry, invalid=invalid)
         result.update(error=error, next=retry if automatic and not invalid else 0)
@@ -393,8 +438,10 @@ def _discover(db, key, limit, automatic, mode, clock, stopping):
                 result.update(rows=[], busy=True, scanned=False)
             else:
                 data.update(directory=entry, expires=0, owner='')
-                if result['error'] == _LIMIT:
-                    data['blocked'] = (now // DAY + 1) * DAY
+                result['scan'] = entry.get('scan', {})
+                status = result['scan'].get('status')
+                if status in _LIMITS:
+                    data.update(blocked=(now // DAY + 1) * DAY, blocked_status=status)
     return result
 
 
@@ -428,17 +475,33 @@ def refresh(profile, key, sites, limit=10, automatic=True, history=True,
                     # Keep one empty chart lane while the list is unavailable.
                     return dict(series=[[]], used=directory['used'], limit=limit,
                                 updated=0, busy=directory['busy'], error=directory['error'],
-                                next=directory['next'], detected=[])
+                                next=directory['next'], detected=[], scan=directory['scan'])
+            elif mode in ('read', 'scan') and not _settings(key, sites):
+                # The settings check may verify manually selected IDs too. Never
+                # change their order or start discovery during a manual forecast.
+                directory = _discover(db, key, limit, automatic, mode, clock, stopping)
             # Preserve the v1.1 cache and schedule if the same IDs were entered by hand.
             config = hashlib.sha256(json.dumps([key, sites]).encode('utf-8')).hexdigest()
-            if mode == 'scan' or (directory and directory['error']):
+            scanning = mode == 'scan'
+            if scanning or (directory and not manual and directory['error']):
                 mode = 'read'
             info = _run(db, config, key, sites, limit, automatic, history, mode, clock, stopping)
             if directory:
-                info['detected'] = [entry[1] for entry in directory['rows']]
-                if directory['error']:
+                if manual:
+                    by_id = {row[0].lower(): detail for row, detail in
+                             zip(directory['rows'], directory['details'])}
+                    if by_id:
+                        info['site_details'] = [by_id.get(site.lower(), {}) for site in sites]
+                else:
+                    info['detected'] = [entry[1] for entry in directory['rows']]
+                    info['site_details'] = directory['details']
+                info['scan'] = directory['scan']
+                if directory['error'] and (not manual or scanning):
                     info.update(error=directory['error'], next=directory['next'])
                 info['scan_ok'] = directory['scanned']
+            # Only show the last characters for comparison with the Toolkit.
+            if not _settings(key, sites):
+                info['suffixes'] = ['…' + s[-4:] if len(s) > 4 else '…' for s in sites]
             return info
     except (OSError, sqlite3.Error, KeyError, ValueError, TypeError, IndexError,
             AttributeError, OverflowError):

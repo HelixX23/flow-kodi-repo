@@ -45,7 +45,7 @@ def _label(site):
         label = name or "Anlage"
         normal = re.sub(r"[ ._\-]", "", label).lower()
         order = next((i for i, d in enumerate(_DIRECTIONS) if d.lower() == normal), 8)
-        return order, label, name
+        return order, label, name, None
     try:
         angle = float(azimuth)
     except (TypeError, ValueError, OverflowError):
@@ -54,11 +54,11 @@ def _label(site):
         raise ValueError(_INVALID)
     # Solcast counts positive degrees towards the west, counter to a compass.
     order = int((22.5 - angle) // 45) % 8
-    return order, _DIRECTIONS[order], name
+    return order, _DIRECTIONS[order], name, angle
 
 
-def parse_sites(raw):
-    """Return one or two (resource ID, display name) pairs in stable compass order."""
+def parse_site_details(raw):
+    """Return only the metadata needed to check the dashboard's site assignment."""
     try:
         data = json.loads(raw)
     except (TypeError, ValueError, RecursionError):
@@ -80,8 +80,8 @@ def parse_sites(raw):
         if not isinstance(rid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", rid):
             raise ValueError(_INVALID)
         key = rid.lower()
-        order, label, name = _label(site)
-        record = (order, rid, label, name)
+        order, label, name, angle = _label(site)
+        record = (order, rid, label, name, angle)
         if key in found and found[key] != record:
             raise ValueError(_INVALID)
         found[key] = record
@@ -89,11 +89,18 @@ def parse_sites(raw):
         raise ValueError("Keine eigene PV-Anlage im Solcast-Konto gefunden.")
     if len(found) > 2:
         raise ValueError(_MANUAL)
-    sites = sorted(found.values())
-    if len(sites) == 2 and sites[0][2].casefold() == sites[1][2].casefold():
+    sites = [dict(id=rid, label=label, name=name, azimuth=angle,
+                  direction=label if angle is not None else "")
+             for _, rid, label, name, angle in sorted(found.values())]
+    if len(sites) == 2 and sites[0]["label"].casefold() == sites[1]["label"].casefold():
         # Two arrays facing the same way must still be distinguishable.
-        names = [entry[3] for entry in sites]
-        if all(names) and names[0].casefold() != names[1].casefold():
-            return [(entry[1], entry[3]) for entry in sites]
-        return [(entry[1], "{} {}".format(entry[2][:34], i)) for i, entry in enumerate(sites, 1)]
-    return [(entry[1], entry[2]) for entry in sites]
+        names = [site["name"] for site in sites]
+        distinct = all(names) and names[0].casefold() != names[1].casefold()
+        for i, site in enumerate(sites, 1):
+            site["label"] = site["name"] if distinct else "{} {}".format(site["label"][:34], i)
+    return sites
+
+
+def parse_sites(raw):
+    """Return one or two (resource ID, display name) pairs in stable compass order."""
+    return [(site["id"], site["label"]) for site in parse_site_details(raw)]

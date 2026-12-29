@@ -14,6 +14,23 @@
             <hidden>true</hidden>
           </control>
         </setting>
+        <setting id="sites_info" type="string" label="32016" help="32116">
+          <level>0</level>
+          <default>$INFO[Window(Home).Property(Solcast.Sites)]</default>
+          <control type="button" format="action">
+            <data>RunScript(script.solcast,sites)</data>
+          </control>
+        </setting>
+        <setting id="diagnosis" type="action" label="32017" help="32117">
+          <level>0</level>
+          <data>RunScript(script.solcast,diagnosis)</data>
+          <control type="button" format="action"/>
+        </setting>
+        <setting id="check" type="action" label="32018" help="32118">
+          <level>0</level>
+          <data>RunScript(script.solcast,check)</data>
+          <control type="button" format="action"/>
+        </setting>
       </group>
       <group id="2" label="32001">
         <setting id="name1" type="string" label="32005" help="32105">

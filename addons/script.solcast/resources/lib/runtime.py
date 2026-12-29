@@ -1,12 +1,12 @@
 """Small boundary between Kodi, the local profile and the Solcast client."""
 import os
-from datetime import datetime
 
 import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
 from . import solar_api
+from .diagnostics import site_summary, stamp as _stamp
 
 TITLE = "Solcast · Solarprognose"
 PANEL = "Solcast.Panel"
@@ -54,10 +54,6 @@ class Config:
         return os.path.join(self.path, "resources", "skins", "Default", "media", "solar-base.jpg")
 
 
-def _stamp(timestamp):
-    return datetime.fromtimestamp(timestamp).strftime("%d.%m. %H:%M") if timestamp else "–"
-
-
 def status_text(config, info):
     count = len(config.names)
     free = max(0, info["limit"]-info["used"])
@@ -80,7 +76,7 @@ def status_text(config, info):
         labels = " und ".join(config.names).replace("[", "(").replace("]", ")")
         lines.append(source + "   " + labels)
     if info.get("error"):
-        lines += ["", "[B]Hinweis[/B]", info["error"]]
+        lines += ["", "[B]Hinweis[/B]", info["error"], "Details unter OK → Verbindungsdiagnose."]
     if info.get("busy"):
         lines += ["Ein Abruf läuft bereits."]
     lines += ["", "[B]Solcast-Hobbykonto[/B]",
@@ -99,8 +95,18 @@ def status_text(config, info):
     return "\n".join(lines)
 
 
+def publish_sites(info=None):
+    """Keep the live settings label independent of edits to the settings file."""
+    home = xbmcgui.Window(10000)
+    if info is not None:
+        home.setProperty("Solcast.Sites", site_summary(info))
+    else:
+        home.clearProperty("Solcast.Sites")
+
+
 def publish(info=None, week=None):
-    """Skin properties contain only aggregate numbers or timestamps, never credentials."""
+    """Publish aggregate numbers, timestamps and directions, never credentials."""
+    publish_sites(info)
     values = {}
     if info and week:
         today = week[0][0]
@@ -125,6 +131,7 @@ def refresh_panel(settings_changed=False):
     if settings_changed:
         # Do not keep showing the previous installation while switching sites.
         home.clearProperty(PANEL)
+        publish_sites()
     home.setProperty(PANEL_REFRESH, "1")
 
 

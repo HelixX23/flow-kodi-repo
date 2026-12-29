@@ -74,6 +74,18 @@ msgctxt "#32015"
 msgid "Manual site IDs (optional)"
 msgstr "Manuelle Anlagen-IDs (optional)"
 
+msgctxt "#32016"
+msgid "Show sites"
+msgstr "Anlagen anzeigen"
+
+msgctxt "#32017"
+msgid "Connection diagnostics"
+msgstr "Verbindungsdiagnose"
+
+msgctxt "#32018"
+msgid "Test connection"
+msgstr "Verbindung testen"
+
 msgctxt "#32100"
 msgid "Enter your Solcast API key and leave both IDs blank to detect your sites. If other apps use this account, lower the API limit before saving."
 msgstr "Trage den API-Schlüssel ein und lass beide IDs für die automatische Erkennung leer. Nutzt du weitere Apps, senke vor dem Speichern das API-Limit."
@@ -113,3 +125,15 @@ msgstr "Reicht das Budget, nutzt Kodi eine Runde pro Tag für den Rückblick. Be
 msgctxt "#32115"
 msgid "Manual IDs take priority. Clear both fields to detect the sites associated with your API key automatically."
 msgstr "Manuelle IDs haben Vorrang. Leere beide Felder, damit Kodi die Anlagen zu deinem API-Schlüssel automatisch erkennt."
+
+msgctxt "#32116"
+msgid "Compare the dashboard order with Solcast site names, directions, azimuths and the last four characters of each ID. Uses saved data only."
+msgstr "Vergleiche die Reihenfolge im Dashboard mit Solcast-Name, Ausrichtung, Azimut und den letzten vier Zeichen der ID. Die Anzeige nutzt gespeicherte Daten."
+
+msgctxt "#32117"
+msgid "View the latest result for site discovery, forecasts and past estimates, with troubleshooting tips. No network request."
+msgstr "Zeigt die letzten Ergebnisse für Anlagensuche, Prognose und Rückblick mit Hinweisen zur Fehlerbehebung. Keine Netzwerkabfrage."
+
+msgctxt "#32118"
+msgid "Save changes with OK first. Reloads the site list from Solcast without fetching power data. Manual IDs keep their order."
+msgstr "Speichere Änderungen zuerst mit OK. Der Test liest die Anlagenliste bei Solcast neu ein. Er lädt keine Leistungsdaten und behält die Reihenfolge manueller IDs bei."

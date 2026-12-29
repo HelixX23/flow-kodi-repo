@@ -332,6 +332,8 @@ Ohne Zusatz entscheidet das Addon wie bei der Taste.
 
 Ab Kodi 20 unter **HelixX23 Repository → Programm-Addons → Solcast · Solarprognose**. Seit Version 1.2.0 genügt der API-Schlüssel aus dem [Solcast Toolkit](https://toolkit.solcast.com.au/). Kodi erkennt bis zu zwei eigene PV-Anlagen. Vorhandene manuelle IDs haben Vorrang. Leere beide ID-Felder, um zur automatischen Erkennung zu wechseln. Mit **OK → Anlagen neu einlesen** aktualisierst du die Anlagenliste. Kodi kann den Schlüssel im lokalen Profil im Klartext speichern.
 
+Ab Version 1.3.0 siehst du unter **Einstellungen → Konto und Anlagen → Anlagen anzeigen**, welche Dachfläche zu welchem Solcast-Namen und Azimut gehört. Wähle nach dem Update einmal **Verbindung testen**, um die Details einzulesen. Die **Verbindungsdiagnose** zeigt die letzten Abrufe und gibt bei Fehlern konkrete Hinweise.
+
 Das [Solcast-Hobbykonto](https://docs.solcast.com.au/docs/section/rooftop-sites-hobbyist) erlaubt bis zu zehn Anfragen je UTC-Tag für alle Geräte und Apps zusammen. Unter **API-Limit** legst du fest, wie viele davon dieses Kodi-Profil nutzen darf. Die Vorgabe ist 10, bei 0 pausieren alle Abrufe. Mit zwei Dachflächen kostet eine Runde zwei Anfragen. Bei der Ersteinrichtung können Prognose und Rückblick zusammen vier Anfragen verbrauchen.
 
 **Links und rechts** wechseln den Tag, **hoch und runter** die Dachfläche. **OK** öffnet das Menü mit Datenstand, manuellem Abruf und Einstellungen. Die Werte sind Solcast-Schätzungen. [Einrichtung, Zeitplan und Bedienung](addons/script.solcast/README.md)
