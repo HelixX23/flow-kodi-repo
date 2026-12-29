@@ -15,13 +15,16 @@ def _plain(text):
 def site_summary(info):
     """For the settings button. Never put user labels, IDs or site names on Home."""
     if "detected" not in info:
+        if info.get("swapped"):
+            return "Manuell · Zuordnung getauscht"
         return "Manuelle Auswahl" if info.get("suffixes") else ""
     if not info["detected"]:
         return "Noch keine Anlagen"
     if not info.get("site_details"):
-        return "Details ansehen"
-    return "  ·  ".join("{} {}".format(i, site.get("direction") or "–")
-                        for i, site in enumerate(info["site_details"], 1))
+        return "Zuordnung getauscht" if info.get("swapped") else "Details ansehen"
+    directions = "  ·  ".join("{} {}".format(i, site.get("direction") or "–")
+                              for i, site in enumerate(info["site_details"], 1))
+    return ("Getauscht · " if info.get("swapped") else "") + directions
 
 
 def _outcome(check):
@@ -54,6 +57,11 @@ def sites_text(config, info):
     details = info.get("site_details", [])
     suffixes = info.get("suffixes", [])
     lines = ["[B]{}[/B]".format("Manuelle Auswahl" if manual else "Automatische Erkennung")]
+    if info.get("swapped"):
+        lines.append("Zuordnung getauscht. Die Anzeigenamen bleiben an ihrem Platz. "
+                     "Darunter stehen die Angaben von Solcast zur jeweils zugeordneten ID.")
+    elif config.swap_sites:
+        lines.append("Der Tausch wird erst bei zwei gültigen Anlagen wirksam.")
     if info.get("busy"):
         lines.append("Ein Abruf läuft bereits. Die Anzeige zeigt den letzten gespeicherten Stand.")
     if scan.get("error"):
@@ -74,7 +82,7 @@ def sites_text(config, info):
                 lines.append("Bisher erkannter Name   " + _plain(info["detected"][index]))
     lines.append("")
     if manual:
-        lines.append("Manuelle IDs bestimmen die Reihenfolge. Für die automatische Erkennung beide IDs leeren.")
+        lines.append("Für die automatische Erkennung beide manuellen IDs leeren.")
     if any(d.get("direction") for d in details):
         lines.append("Solcast zählt von Nord aus nach Osten negativ und nach Westen positiv.")
     if not config.limit:
@@ -96,6 +104,8 @@ def _report(title, check):
 
 def diagnosis_text(config, info):
     lines = ["[B]Verbindungsdiagnose · gespeicherter Stand[/B]"]
+    if info.get("swapped"):
+        lines.append("Zuordnung getauscht. Die Ergebnisse folgen der Reihenfolge im Dashboard.")
     if info.get("busy"):
         lines.append("Ein Abruf läuft bereits.")
     if info.get("error"):

@@ -33,8 +33,11 @@ def main():
                                               stopping=monitor.abortRequested)
                         stamp = time.time()
                         week = build(info["series"], stamp)
-                        publish(info, week)
-                        panel.update(config, info, week, stamp)
+                        # If the user changed the assignment during HTTPS, let
+                        # the pending local refresh publish the current view.
+                        if panel.home.getProperty(PANEL_REFRESH) != "1":
+                            publish(info, week)
+                            panel.update(config, info, week, stamp)
                     else:
                         publish()
                         panel.clear()

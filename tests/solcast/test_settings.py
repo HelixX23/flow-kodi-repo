@@ -35,7 +35,7 @@ class SettingsTest(unittest.TestCase):
             'api_key': '', 'site1': '', 'site2': '', 'name1': '', 'name2': '',
             'limit': '10', 'automatic': 'true', 'history': 'true',
             'sites_info': '$INFO[Window(Home).Property(Solcast.Sites)]',
-            'diagnosis': None, 'check': None,
+            'swap_sites': 'false', 'diagnosis': None, 'check': None,
         })
         self.assertEqual(self.controls['api_key'].findtext('control/hidden'), 'true')
         for field in ('api_key', 'site1', 'site2', 'name1', 'name2'):
@@ -47,13 +47,25 @@ class SettingsTest(unittest.TestCase):
         account = self.xml.find('section/category')
         self.assertEqual(account.get('id'), 'account')
         self.assertEqual([x.get('id') for x in account.iter('setting')],
-                         ['api_key', 'sites_info', 'diagnosis', 'check', 'name1', 'name2'])
+                         ['api_key', 'sites_info', 'swap_sites', 'diagnosis', 'check', 'name1', 'name2'])
         manual = self.xml.find('section/category[@id="manual"]')
         self.assertEqual([x.get('id') for x in manual.iter('setting')], ['site1', 'site2'])
         german = catalogue('de_de')
         self.assertIn('genügt der API-Schlüssel', german[account.find('group').get('label')][1])
         self.assertIn('beide Felder', german[manual.get('help')][1])
         self.assertIn('Anlagenliste', german[self.xml.find('section/category[@id="requests"]').get('help')][1])
+
+    def test_swap_is_local_toggle_and_credential_help_keeps_hyphens(self):
+        switch = self.controls['swap_sites']
+        self.assertEqual(switch.get('type'), 'boolean')
+        self.assertEqual(switch.find('control').attrib, {'type': 'toggle'})
+        self.assertIsNone(switch.find('.//data'))
+        english, german = catalogue('en_gb'), catalogue('de_de')
+        self.assertEqual(german[switch.get('label')][1], 'Anlage 1 und 2 tauschen')
+        for field in ('api_key', 'site1', 'site2'):
+            help_id = self.controls[field].get('help')
+            self.assertIn('hyphens', english[help_id][0])
+            self.assertIn('Bindestriche', german[help_id][1])
 
     def test_account_buttons_are_actions_without_credentials(self):
         for field, action in [('sites_info', 'sites'), ('diagnosis', 'diagnosis'), ('check', 'check')]:

@@ -21,6 +21,11 @@
             <data>RunScript(script.solcast,sites)</data>
           </control>
         </setting>
+        <setting id="swap_sites" type="boolean" label="32019" help="32119">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
         <setting id="diagnosis" type="action" label="32017" help="32117">
           <level>0</level>
           <data>RunScript(script.solcast,diagnosis)</data>

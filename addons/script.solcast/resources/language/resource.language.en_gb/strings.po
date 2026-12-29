@@ -86,16 +86,20 @@ msgctxt "#32018"
 msgid "Test connection"
 msgstr ""
 
+msgctxt "#32019"
+msgid "Swap sites 1 and 2"
+msgstr ""
+
 msgctxt "#32100"
 msgid "Enter your Solcast API key and leave both IDs blank to detect your sites. If other apps use this account, lower the API limit before saving."
 msgstr ""
 
 msgctxt "#32102"
-msgid "Copy the key from the account menu in the Solcast Toolkit. Kodi masks it on screen but may save it as plain text in your profile."
+msgid "Copy the key exactly as shown in the Solcast Toolkit account menu, including hyphens. Kodi masks it on screen but may save it as plain text in your profile."
 msgstr ""
 
 msgctxt "#32104"
-msgid "Leave both IDs blank for automatic detection. To select a site manually, enter just its Resource ID from the Solcast Toolkit."
+msgid "Leave both IDs blank for automatic detection. For manual selection, copy the first Resource ID exactly as shown in the Solcast Toolkit, including hyphens."
 msgstr ""
 
 msgctxt "#32105"
@@ -103,7 +107,7 @@ msgid "Leave blank to use the detected roof direction or site name. Enter a shor
 msgstr ""
 
 msgctxt "#32106"
-msgid "For two manually selected sites, fill in both IDs. For one, fill in only the first. Each update uses one request per site."
+msgid "Only for a second manually selected site. Copy its Resource ID exactly as shown in the Solcast Toolkit, including hyphens. Each update uses one request per site."
 msgstr ""
 
 msgctxt "#32108"
@@ -136,4 +140,8 @@ msgstr ""
 
 msgctxt "#32118"
 msgid "Save changes with OK first. Reloads the site list from Solcast without fetching power data. Manual IDs keep their order."
+msgstr ""
+
+msgctxt "#32119"
+msgid "With two sites, Kodi swaps the data sources locally and keeps the display names in place. Save with OK. No extra API request."
 msgstr ""

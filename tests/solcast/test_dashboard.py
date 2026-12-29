@@ -445,6 +445,158 @@ class Integration(unittest.TestCase):
         self.assertNotIn("Solcast.Sites", self.properties)
         self.assertEqual(len(self.calls), 5)
 
+    def test_swap_uses_cached_series_and_slot_names_and_can_be_undone(self):
+        self.key_only()
+        self.site_rows[0]["name"] = "Dach B"
+        self.site_rows[2]["name"] = "Dach A"
+        self.config.data.update(limit="4")
+        dash = self.dashboard()
+        original, week = dash.info, dash.week
+        self.assertEqual(original["used"], 4)
+        self.assertNotEqual(week[0][1]["points"], week[0][2]["points"])
+        requests = list(self.calls)
+        for enabled in (True, False):
+            self.config.data["swap_sites"] = str(enabled).lower()
+            dash.settings()
+            dash.poll()
+            self.assertIsNone(dash.worker)
+            self.assertEqual(dash.config.names, ["Südost", "Südwest"])
+            self.assertEqual(dash.info.get("swapped", False), enabled)
+            for key in ("used", "updated", "next", "limit"):
+                self.assertEqual(dash.info[key], original[key])
+            for key in ("series", "detected", "suffixes", "site_details", "checks"):
+                self.assertEqual(dash.info[key], original[key][::-1] if enabled else original[key])
+            for day, before in zip(dash.week, week):
+                self.assertEqual(day, [before[0], before[2], before[1]] if enabled else before)
+            self.assertEqual("Getauscht" in self.properties["Solcast.Sites"], enabled)
+            self.assertEqual(self.calls, requests)
+        self.assertEqual(self.config.data["site1"], "")
+        self.assertEqual(self.config.data["site2"], "")
+
+    def test_swap_keeps_azimuth_name_id_and_failure_together(self):
+        self.key_only()
+        self.site_rows[0]["name"] = "Garage"
+        self.site_rows[2]["name"] = "Haus"
+        self.config.data.update(name1="Vorne", name2="Hinten", automatic="false")
+        config = self.app.Config()
+        with patch.object(solar_api, "_fetch", side_effect=[
+                {self.now + 1800: 1.5}, solar_api._Failure("Berechtigung fehlt", 403)]):
+            info = config.refresh("manual")
+        self.assertEqual(info["used"], 2)
+        self.config.data.update(swap_sites="true", limit="0")
+        first, second = self.button("sites_info").split("Anlage 2")
+        for text in ("Zuordnung getauscht", "Vorne", "Garage", "…west", "+135°"):
+            self.assertIn(text, first)
+        for text in ("Hinten", "Haus", "…east", "-135°"):
+            self.assertIn(text, second)
+        report = self.button("diagnosis")
+        first, second = report.split("Anlage 2")
+        self.assertIn("Vorne", first)
+        self.assertIn("HTTP 403", first)
+        self.assertNotIn("HTTP 403", second)
+        self.assertIn("Hinten", second)
+        swapped = self.app.Config().refresh("read")
+        self.assertEqual(swapped["series"], [[], [(self.now + 1800, 1.5)]])
+        self.assertEqual(self.calls, ["/rooftop_sites?format=json"])
+        self.assertNotIn("my-test-key", report + str(self.properties))
+
+    def test_swap_manual_ids_corrects_reversed_order_without_rewriting_settings(self):
+        self.key_only()
+        self.config.data.update(site1="y-southwest", site2="x-southeast",
+                                automatic="false", swap_sites="true")
+        config = self.app.Config()
+        result = config.refresh("manual")
+        self.assertIn("y-southwest", self.calls[0])
+        self.assertIn("x-southeast", self.calls[1])
+        self.assertEqual(config.names, ["Südost", "Südwest"])
+        self.assertEqual(result["suffixes"], ["…east", "…west"])
+        first, second = self.button("check").split("Anlage 2")
+        self.assertIn("…east", first)
+        self.assertIn("-135°", first)
+        self.assertIn("…west", second)
+        self.assertIn("+135°", second)
+        self.assertEqual(self.app.Config().sites, ["y-southwest", "x-southeast"])
+        self.assertEqual(config.refresh("read")["series"], result["series"])
+        self.assertEqual(len(self.calls), 3)
+
+    def test_swap_requires_two_valid_sites_and_survives_rescan(self):
+        self.key_only()
+        self.config.data.update(swap_sites="true", automatic="false")
+        self.assertIn("erst bei zwei", self.button("sites_info"))
+        config = self.app.Config()
+        self.assertEqual(config.refresh("scan")["suffixes"], ["…west", "…east"])
+        self.site_rows.reverse()
+        self.assertEqual(config.refresh("scan")["suffixes"], ["…west", "…east"])
+        self.site_rows = self.site_rows[:1]
+        one = config.refresh("scan")
+        self.assertFalse(one.get("swapped"))
+        self.assertEqual(one["suffixes"], ["…east"])
+        self.assertEqual(config.names, ["Südost"])
+        self.config.data.update(site2="y-southwest")
+        invalid = self.app.Config().refresh("read")
+        self.assertFalse(invalid.get("swapped"))
+        self.assertIn("erste Anlagen-ID", invalid["error"])
+        self.assertEqual(self.calls, ["/rooftop_sites?format=json"] * 3)
+
+    def test_swap_between_requests_resumes_billed_pair_and_updates_home(self):
+        self.key_only()
+        self.config.data.update(limit="2", history="false")
+        first = self.app.Config().refresh("auto", stopping=lambda: len(self.calls) >= 2)
+        self.assertEqual(first["used"], 1)
+        self.assertTrue(first["series"][0])
+        self.config.data["swap_sites"] = "true"
+        cfg = self.app.Config()
+        complete = cfg.refresh("auto")
+        self.assertEqual(complete["series"][1], first["series"][0])
+        self.assertEqual(complete["used"], 2)
+        self.assertEqual(len(self.calls), 3)
+        self.assertIn("x-southeast", self.calls[1])
+        self.assertIn("y-southwest", self.calls[2])
+        frames = []
+
+        def wait(seconds):
+            frames.append(Path(self.properties["Solcast.Panel"]).read_bytes())
+            self.assertEqual(self.properties["Solcast.Used"], "2")
+            if len(frames) == 1:
+                self.assertIn("Getauscht", self.properties["Solcast.Sites"])
+                self.config.data["swap_sites"] = "false"
+                self.running_monitor.onSettingsChanged()
+                return False
+            self.assertNotIn("Getauscht", self.properties["Solcast.Sites"])
+            return True
+
+        self.monitor.waitForAbort.side_effect = wait
+        self.svc.main()
+        self.xbmc.log.assert_not_called()
+        self.assertNotEqual(frames[0], frames[1])
+        self.assertEqual(len(self.calls), 3)
+
+    def test_swap_during_service_request_skips_outdated_assignment(self):
+        self.key_only()
+        original = self.svc.Config.refresh
+        modes, states = [], []
+
+        def change_during_refresh(config, mode, **kwargs):
+            modes.append(mode)
+            info = original(config, mode, **kwargs)
+            if len(modes) == 1:
+                self.config.data["swap_sites"] = "true"
+                self.running_monitor.onSettingsChanged()
+            return info
+
+        def wait(seconds):
+            states.append(self.properties.get("Solcast.Sites"))
+            return len(states) == 2
+
+        self.monitor.waitForAbort.side_effect = wait
+        with patch.object(self.svc.Config, "refresh", change_during_refresh):
+            self.svc.main()
+        self.xbmc.log.assert_not_called()
+        self.assertEqual(modes, ["auto", "read"])
+        self.assertIsNone(states[0])
+        self.assertIn("Getauscht", states[1])
+        self.assertEqual(len(self.calls), 5)
+
     def test_key_only_first_run_dashboard_then_service(self):
         self.addon.openSettings.side_effect = self.key_only
         self.app.main()

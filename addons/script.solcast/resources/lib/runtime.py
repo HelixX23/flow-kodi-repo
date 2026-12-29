@@ -27,6 +27,7 @@ class Config:
         # Empty IDs enable discovery. Keep existing manual configurations intact.
         self.sites = [first, second] if second else ([first] if first else None)
         self.labels = [" ".join(read("name{}".format(i)).split())[:36] for i in (1, 2)]
+        self.swap_sites = boolean("swap_sites")
         self.names = self.display_names({})
         self.limit = max(0, min(integer("limit"), 10))
         self.automatic = boolean("automatic")
@@ -37,7 +38,7 @@ class Config:
 
     def display_names(self, status):
         if self.sites is None:
-            defaults = status.get("detected") or ["Anlage"]
+            defaults = status.get("slot_labels") or status.get("detected") or ["Anlage"]
         else:
             defaults = ("Südost", "Südwest")[:len(self.sites)]
         return [self.labels[i] or name for i, name in enumerate(defaults)]
@@ -46,6 +47,15 @@ class Config:
         status = solar_api.refresh(self.profile, self.key, self.sites, self.limit,
                                    self.automatic, self.history, mode=mode, stopping=stopping)
         status["automatic"] = self.automatic
+        # Swap only the two validated sources in this view. The original ID
+        # order still keys the cache, quota and any interrupted forecast round.
+        if self.swap_sites and len(status.get("suffixes", [])) == 2:
+            status["swapped"] = True
+            if "detected" in status:
+                status["slot_labels"] = status["detected"]
+            for field in ("series", "checks", "suffixes", "site_details", "detected"):
+                if field in status:
+                    status[field] = status[field][::-1]
         self.names = self.display_names(status)
         return status
 
@@ -73,6 +83,8 @@ def status_text(config, info):
             info["used"], info["limit"], mode), "Anlagen noch nicht erkannt · OK → Anlagen neu einlesen"]
     else:
         source = "Manuell ausgewählt" if config.sites else "Automatisch erkannt"
+        if info.get("swapped"):
+            source = "Dashboard · Zuordnung getauscht"
         labels = " und ".join(config.names).replace("[", "(").replace("]", ")")
         lines.append(source + "   " + labels)
     if info.get("error"):

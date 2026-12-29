@@ -1,11 +1,11 @@
-# Solcast · Solarprognose 1.3.0
+# Solcast · Solarprognose 1.4.0
 
 Inoffizielles Programm-Add-on für private Solcast-Hobbykonten. Das deutschsprachige Dashboard ist für Kodi 20 und neuer ausgelegt. Die ZIP-Datei enthält das Add-on mit Python-Quelltext, Hintergrunddienst und Grafiken. Es gibt keine zusätzlichen Add-on-Abhängigkeiten.
 
 ## Erste Einrichtung
 
 1. Installiere **Solcast · Solarprognose** unter **HelixX23 Repository → Programm-Add-ons** oder per ZIP-Datei. Öffne das Add-on. Die ältere Offline-Vorschau ist ein separater Eintrag.
-2. Kopiere im [Solcast Toolkit](https://toolkit.solcast.com.au/) den API-Schlüssel aus dem Kontomenü.
+2. Kopiere im [Solcast Toolkit](https://toolkit.solcast.com.au/) den API-Schlüssel aus dem Kontomenü. Übernimm den Schlüssel und gegebenenfalls manuell eingetragene Anlagen-IDs mit allen Bindestrichen, wie sie im Toolkit stehen.
 3. Trage unter **Konto und Anlagen** nur den Schlüssel ein. Lass die beiden Felder unter **Manuelle Anlagen-IDs (optional)** leer. Du kannst eigene kurze Anzeigenamen vergeben.
 4. Überprüfe vor dem Speichern die Kategorie **API-Limit**. Mit den Vorgaben erkennt Kodi nach dem Speichern die Anlagen und lädt die Prognose. Verwende auf dem Gerät die Zeitzone deiner Anlage.
 5. Drücke im Dashboard **OK → Abrufe und Datenstand**. Dort siehst du die erkannten Dachflächen, den letzten Prognoseabruf und das verbleibende Budget.
@@ -16,13 +16,17 @@ Kodi liest die Liste deiner Anlagen einmal pro API-Schlüssel über HTTPS ein. D
 
 Das Add-on speichert im lokalen Kodi-Profil die IDs, kurze Solcast-Namen, Ausrichtungen, Winkel und den Stand der letzten Suche. Es speichert weder die vollständige Listenantwort noch die Standortkoordinaten. Mit **OK → Anlagen neu einlesen** übernimmst du Änderungen aus dem Solcast Toolkit. Bei ausgeschalteter Automatik startest du die Suche selbst über diesen Menüpunkt, über **Verbindung testen** oder zusammen mit **Prognose jetzt abrufen**. Das Tageslimit 0 pausiert auch die Suche.
 
-### Zuordnung prüfen
+### Zuordnung prüfen und tauschen
 
 Öffne **Einstellungen → Konto und Anlagen**. Speichere Änderungen am Schlüssel oder an den IDs zuerst mit **OK**. Wenn du von Version 1.2.0 kommst, wähle einmal **Verbindung testen**. So ergänzt Kodi die bislang fehlenden Namen und Winkel. Die bisherigen Prognosen bleiben bei unveränderter Zuordnung erhalten.
 
 - **Anlagen anzeigen** zeigt die Reihenfolge im Dashboard. Vergleiche je Dachfläche Anzeigename, Solcast-Name, Ausrichtung, Azimut und die letzten vier Zeichen der ID mit dem Toolkit. Bei Solcast entspricht beispielsweise −135° Südost und +135° Südwest. Ohne Winkelangabe bleibt die Richtung ungeprüft. Ein eigener Anzeigename ändert nur die Beschriftung.
 - **Verbindungsdiagnose** zeigt die letzten Ergebnisse aus dem lokalen Speicher. Beide Ansichten lassen sich ohne Netzwerkzugriff öffnen.
-- **Verbindung testen** ruft nur die Anlagenliste ab. Dabei werden keine Prognosen oder Rückblicke angefordert. Das Ergebnis belegt den Zugriff auf die Liste. Der Zugriff auf Leistungsdaten kann eigenen Beschränkungen unterliegen. Bei manueller Auswahl gleicht Kodi die IDs mit der Liste ab und behält deine Reihenfolge bei.
+- **Verbindung testen** ruft nur die Anlagenliste ab. Dabei werden keine Prognosen oder Rückblicke angefordert. Das Ergebnis belegt den Zugriff auf die Liste. Der Zugriff auf Leistungsdaten kann eigenen Beschränkungen unterliegen. Bei manueller Auswahl gleicht Kodi die IDs mit der Liste ab und lässt die Eingabefelder unverändert.
+
+Falls Südost die Werte von Südwest zeigt und umgekehrt, aktiviere **Anlage 1 und 2 tauschen**, speichere mit **OK** und überprüfe die ID-Endungen unter **Anlagen anzeigen**. Die Anzeigenamen und Farben bleiben an ihrem Platz. Die zugehörigen Prognosen, Rückblicke und Diagnoseeinträge wechseln gemeinsam die Seite. Unter jedem Anzeigenamen siehst du weiterhin die tatsächlichen Solcast-Angaben zur zugeordneten ID.
+
+Der Schalter wirkt im Dashboard und auf der Startseite des Skins Zuhause. Er ist standardmäßig aus und gilt für zwei automatisch erkannte oder manuell gewählte Anlagen. Bei einer einzigen Anlage hat er keine Wirkung. Der Tausch verändert weder dein Solcast-Konto noch das Tagesbudget. Zum Rückgängigmachen schaltest du ihn wieder aus. Wenn der Azimut im Toolkit falsch eingetragen ist, korrigiere ihn dort und lies die Anlagen neu ein.
 
 **Manuelle Auswahl** – Vorhandene manuelle IDs werden weiterverwendet. Lösche beide IDs und speichere die Einstellungen, wenn du zur Erkennung wechseln möchtest. Um nur eine bestimmte Anlage zu nutzen, trage ausschließlich ihre Resource ID im ersten Feld ein. Die IDs findest du im Toolkit in den jeweiligen Anlagendetails.
 

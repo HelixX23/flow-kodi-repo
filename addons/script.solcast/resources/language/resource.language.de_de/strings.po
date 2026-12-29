@@ -86,25 +86,29 @@ msgctxt "#32018"
 msgid "Test connection"
 msgstr "Verbindung testen"
 
+msgctxt "#32019"
+msgid "Swap sites 1 and 2"
+msgstr "Anlage 1 und 2 tauschen"
+
 msgctxt "#32100"
 msgid "Enter your Solcast API key and leave both IDs blank to detect your sites. If other apps use this account, lower the API limit before saving."
 msgstr "Trage den API-Schlüssel ein und lass beide IDs für die automatische Erkennung leer. Nutzt du weitere Apps, senke vor dem Speichern das API-Limit."
 
 msgctxt "#32102"
-msgid "Copy the key from the account menu in the Solcast Toolkit. Kodi masks it on screen but may save it as plain text in your profile."
-msgstr "Den Schlüssel findest du im Kontomenü des Solcast Toolkits. Kodi verdeckt ihn auf dem Bildschirm, kann ihn aber im Profil im Klartext speichern."
+msgid "Copy the key exactly as shown in the Solcast Toolkit account menu, including hyphens. Kodi masks it on screen but may save it as plain text in your profile."
+msgstr "Übernimm den Schlüssel aus dem Kontomenü des Solcast Toolkits mit allen Bindestrichen. Kodi verdeckt ihn auf dem Bildschirm, kann ihn aber im Profil im Klartext speichern."
 
 msgctxt "#32104"
-msgid "Leave both IDs blank for automatic detection. To select a site manually, enter just its Resource ID from the Solcast Toolkit."
-msgstr "Lass beide IDs zur automatischen Erkennung leer. Für die manuelle Auswahl gib nur die Resource ID der ersten Anlage aus dem Solcast Toolkit ein."
+msgid "Leave both IDs blank for automatic detection. For manual selection, copy the first Resource ID exactly as shown in the Solcast Toolkit, including hyphens."
+msgstr "Lass beide IDs zur automatischen Erkennung leer. Bei manueller Auswahl übernimm die erste Resource ID wie im Solcast Toolkit mit allen Bindestrichen."
 
 msgctxt "#32105"
 msgid "Leave blank to use the detected roof direction or site name. Enter a short name to override the label on the dashboard."
 msgstr "Leer lassen, um die erkannte Ausrichtung oder den Anlagennamen zu verwenden. Mit einem kurzen eigenen Namen änderst du die Anzeige im Dashboard."
 
 msgctxt "#32106"
-msgid "For two manually selected sites, fill in both IDs. For one, fill in only the first. Each update uses one request per site."
-msgstr "Für zwei manuell gewählte Anlagen füllst du beide IDs aus, für eine nur die erste. Pro Abruf fällt je Anlage eine Anfrage an."
+msgid "Only for a second manually selected site. Copy its Resource ID exactly as shown in the Solcast Toolkit, including hyphens. Each update uses one request per site."
+msgstr "Nur für eine zweite manuell gewählte Anlage. Übernimm ihre Resource ID wie im Solcast Toolkit mit allen Bindestrichen. Pro Abruf fällt je Anlage eine Anfrage an."
 
 msgctxt "#32108"
 msgid "The account limit resets at 00:00 UTC. Kodi counts forecast and history requests for this profile. Site discovery is separate."
@@ -137,3 +141,7 @@ msgstr "Zeigt die letzten Ergebnisse für Anlagensuche, Prognose und Rückblick 
 msgctxt "#32118"
 msgid "Save changes with OK first. Reloads the site list from Solcast without fetching power data. Manual IDs keep their order."
 msgstr "Speichere Änderungen zuerst mit OK. Der Test liest die Anlagenliste bei Solcast neu ein. Er lädt keine Leistungsdaten und behält die Reihenfolge manueller IDs bei."
+
+msgctxt "#32119"
+msgid "With two sites, Kodi swaps the data sources locally and keeps the display names in place. Save with OK. No extra API request."
+msgstr "Bei zwei Anlagen tauscht Kodi die Datenquellen lokal. Die Anzeigenamen bleiben an ihrem Platz. Mit OK speichern. Der Tausch verbraucht keine API-Anfrage."
