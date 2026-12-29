@@ -9,6 +9,7 @@ Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix), die Skins ab 
 | **Fotorahmen für Immich** | Bildschirmschoner mit den Fotos aus einem Album in [Immich](https://immich.app) |
 | **Nachtblau** | Skin mit dem Wetter auf der Startseite, ab Kodi 21 |
 | **Zuhause** | Skin mit Hausansichten und eigenen Bildern für die vier Jahreszeiten, ab Kodi 21 |
+| **Zuhause – Vorschau** | Separat installierbarer Skin mit 84 Gartenmotiven für Jahreszeit, Wetter und Tageszeit, ab Kodi 21 |
 
 ## In Kodi installieren
 
@@ -401,6 +402,16 @@ Der Wechsel erfolgt am 1. März, 1. Juni, 1. September und 1. Dezember nach dem 
 
 Die beiden mitgelieferten Fotos sind für die Full-HD-Oberfläche optimiert. Kodi passt die Lichtstimmung an Wetter und Tageszeit an. Das lässt sich unter **Hausbilder** ausschalten. Bewegter Regen und Schnee sind wie bei Nachtblau optional.
 
+### Zuhause – Vorschau testen
+
+![Winterabend in der Gartenansicht mit Beispielwetter](addons/skin.zuhause.vorschau/resources/screenshot-01.jpg)
+
+Unter **HelixX23 Repository → Aussehen und Verhalten → Skins → Zuhause – Vorschau** kannst du die Vorschau ab Kodi 21 neben **Zuhause** installieren. Beide Skins speichern ihre Einstellungen getrennt. Zurück wechselst du unter **Einstellungen → Benutzeroberfläche → Skin**.
+
+Die Gartenansicht wählt automatisch eines von 84 Bildern für vier Jahreszeiten, sieben Wetterlagen und drei Tageszeiten. Für das aktuelle Wetter brauchst du ein eingerichtetes Wetter-Add-on. Fehlt der Wettercode, siehst du das Motiv für klaren Himmel zur jeweiligen Jahres- und Tageszeit.
+
+Unter **Skin konfigurieren → Hausbilder** sind **Bilder nach Jahreszeit wechseln** und **Bild an Wetter und Tageszeit anpassen** ab Werk eingeschaltet. Lass beide aktiv und das Panorama ausgeschaltet, um die Wetterbilder zu sehen. Ein eigenes Foto für die aktuelle Jahreszeit hat Vorrang.
+
 ## Eine neue Version veröffentlichen
 
 1. Dateien unter `addons/<addon-id>/` ändern.
@@ -422,4 +433,4 @@ python3 tools/build_repo.py
 
 ## Lizenz
 
-MIT mit Ausnahme der beiden Skins. [Nachtblau](addons/skin.nachtblau/LICENSE.md) und [Zuhause](addons/skin.zuhause/LICENSE.md) beruhen auf Estuary und stehen unter CC BY-SA 4.0 und GPL 2.0. Inoffizielle Erweiterungen, weder mit Frigate noch mit Home Assistant, Immich, Kodi oder Nissan verbunden.
+MIT mit Ausnahme der Skins. [Nachtblau](addons/skin.nachtblau/LICENSE.md), [Zuhause](addons/skin.zuhause/LICENSE.md) und [Zuhause – Vorschau](addons/skin.zuhause.vorschau/LICENSE.md) beruhen auf Estuary und stehen unter CC BY-SA 4.0 und GPL 2.0. Inoffizielle Erweiterungen, weder mit Frigate noch mit Home Assistant, Immich, Kodi oder Nissan verbunden.
