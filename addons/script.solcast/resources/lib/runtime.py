@@ -9,6 +9,8 @@ import xbmcvfs
 from . import solar_api
 
 TITLE = "Solcast · Solarprognose"
+PANEL = "Solcast.Panel"
+PANEL_REFRESH = "Solcast.RefreshPanel"
 
 
 class Config:
@@ -99,3 +101,53 @@ def publish(info=None, week=None):
             home.setProperty(key, _stamp(value))
         else:
             home.setProperty(key, "{:.2f}".format(value).replace(".", ",") if isinstance(value, float) else str(value))
+
+
+def refresh_panel(settings_changed=False):
+    """Ask the service to reread the local cache after a dashboard action."""
+    home = xbmcgui.Window(10000)
+    if settings_changed:
+        # Do not keep showing the previous installation while switching sites.
+        home.clearProperty(PANEL)
+    home.setProperty(PANEL_REFRESH, "1")
+
+
+class HomePanel:
+    """Only the background service writes the strip, never the foreground UI."""
+
+    def __init__(self):
+        self.home = xbmcgui.Window(10000)
+        self.sequence = 0
+        self.clear()
+
+    def clear(self):
+        self.signature = None
+        self.home.clearProperty(PANEL)
+
+    def update(self, config, info, week, stamp):
+        if not any(site["peak"] is not None for day in week[:2] for site in day[1:]):
+            self.clear()
+            return
+        # Redraw on new data or settings, otherwise move the marker every five
+        # minutes. Comparing points also detects backfilled history estimates.
+        signature = (config.profile, tuple(config.names), int(stamp // 300),
+                     info["updated"], info.get("error"), info["limit"],
+                     tuple(site["points"] for day in week[:2] for site in day))
+        if signature == self.signature and os.path.isfile(self.path):
+            if self.home.getProperty(PANEL) != self.path:
+                self.home.setProperty(PANEL, self.path)
+            return
+
+        from .home_panel import render
+        frame = render(week, config.names, stamp, info)
+        directory = os.path.join(config.profile, "home")
+        os.makedirs(directory, mode=0o700, exist_ok=True)
+        # Rotate names to invalidate Kodi's texture without accumulating files.
+        dest = os.path.join(directory, "panel-{}.png".format(self.sequence % 4))
+        with open(dest + ".new", "wb") as stream:
+            stream.write(frame)
+        os.replace(dest + ".new", dest)
+        self.sequence += 1
+        self.path = dest
+        self.signature = signature
+        self.home.setProperty(PANEL, dest)

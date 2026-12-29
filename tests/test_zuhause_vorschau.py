@@ -40,6 +40,60 @@ class ZuhauseVorschauTest(unittest.TestCase):
                 text = path.read_text(encoding='utf-8').lower()
                 self.assertIsNone(re.search(r'frigate|home ?assistant|nb_(?:no_)?(?:cameras|light)\b', text))
 
+    def test_solar_panel_replaces_media_rows(self):
+        manifest = ET.parse(SKIN / 'addon.xml')
+        self.assertIsNone(manifest.find("requires/import[@addon='script.solcast']"))
+        home = ET.parse(XML / 'Home.xml')
+        panel = home.find(".//control[texture='$INFO[Window(home).Property(Solcast.Panel)]']")
+        self.assertEqual(panel.get('type'), 'image')
+        self.assertEqual([int(panel.findtext(k)) for k in ('left', 'top', 'width', 'height')],
+                         [176, 792, 1680, 256])
+        self.assertNotEqual(panel.find('texture').get('background'), 'true')
+        self.assertEqual(panel.findtext('visible'), '$EXP[zh_solar_ready]')
+        self.assertEqual(self.includes.findtext("expression[@name='zh_solar_ready']"),
+                         'System.AddonIsEnabled(script.solcast) + !String.IsEmpty(Window(home).Property(Solcast.Panel))')
+        for path in (XML / 'Home.xml', XML / 'Includes_Zuhause.xml'):
+            self.assertNotRegex(path.read_text(encoding='utf-8').lower(),
+                                r'weiterschauen|favourites://|recentlyaddedmovies|nb_wide|nb_full_|nb_continue')
+        self.assertIsNotNone(home.find(".//param[@value='ActivateWindow(favouritesbrowser)']"))
+
+    def test_solar_navigation_and_optional_addon(self):
+        home = ET.parse(XML / 'Home.xml')
+        button = home.find(".//control[@id='5000']")
+        self.assertEqual(button.get('type'), 'button')
+        self.assertEqual(button.findtext('onup'), '8500')
+        self.assertEqual(button.findtext('onleft'), '9000')
+        self.assertEqual(home.findtext(".//control[@id='8500']/ondown"), '5000')
+        for rail in ('9100', '9200'):
+            self.assertEqual(home.findtext(f".//control[@id='{rail}']/onright"), '5000')
+        # Installation und Aktivierung dürfen erst nach dem Druck auf OK stattfinden.
+        self.assertEqual([node for node in home.iter() if 'script.solcast' in (node.text or '')],
+                         button.findall('onclick'))
+        self.assertEqual({a.text: a.get('condition') for a in button.findall('onclick')}, {
+            'RunScript(script.solcast)': 'System.AddonIsEnabled(script.solcast)',
+            'EnableAddon(script.solcast)': 'System.HasAddon(script.solcast) + !System.AddonIsEnabled(script.solcast)',
+            'InstallAddon(script.solcast)': '!System.HasAddon(script.solcast)',
+        })
+
+    def test_solar_fallback_is_localized(self):
+        home = ET.parse(XML / 'Home.xml')
+        fallback = home.find(".//control[visible='!$EXP[zh_solar_ready]']")
+        self.assertIsNotNone(fallback.find("control[label='$VAR[ZH_SolarHint]']"))
+        self.assertIsNotNone(fallback.find("control[label='$LOCALIZE[31732]']"))
+        hints = self.includes.findall("variable[@name='ZH_SolarHint']/value")
+        self.assertEqual([(h.get('condition'), h.text) for h in hints], [
+            ('!System.HasAddon(script.solcast)', '$LOCALIZE[31733]'),
+            ('!System.AddonIsEnabled(script.solcast)', '$LOCALIZE[31734]'),
+            (None, '$LOCALIZE[31735]'),
+        ])
+        for lang in ('de_de', 'en_gb'):
+            po = (SKIN / 'language' / f'resource.language.{lang}' / 'strings.po').read_text(encoding='utf-8')
+            for number in range(31732, 31736):
+                with self.subTest(lang=lang, label=number):
+                    entry = re.search(fr'msgctxt "#{number}"\nmsgid "(.+)"\nmsgstr "(.*)"', po)
+                    self.assertIsNotNone(entry)
+                    self.assertIn('Solcast', entry[2] if lang == 'de_de' else entry[1])
+
     def test_window_references(self):
         defined = {e.get('name') for path in XML.glob('*.xml')
                    for e in ET.parse(path).iter('expression')}
@@ -54,7 +108,6 @@ class ZuhauseVorschauTest(unittest.TestCase):
                 ids = {e.get('id') for e in root.iter('control')}
                 ids.update(e.get('value') for e in root.findall(".//param[@name='id']"))
                 if name == 'Home.xml':
-                    # Auch die Ausdrücke für Favoriten und neue Filme verwenden Listen-IDs.
                     expressions = '\n'.join(e.text or '' for e in self.includes.iter('expression'))
                     containers = set(re.findall(r'Container\((\d+)\)', text + '\n' + expressions))
                     self.assertFalse(containers - ids)

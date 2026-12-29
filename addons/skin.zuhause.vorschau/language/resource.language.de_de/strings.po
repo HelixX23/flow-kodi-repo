@@ -18,12 +18,12 @@ msgstr ""
 "X-Generator: Weblate 5.2.1\n"
 
 msgctxt "Addon Summary"
-msgid "84 garden scenes for the seasons, weather and time of day"
-msgstr "84 Gartenmotive nach Jahreszeit, Wetter und Tageszeit"
+msgid "84 garden scenes and an optional Solcast solar forecast"
+msgstr "84 Gartenmotive und optionale Solarprognose von Solcast"
 
 msgctxt "Addon Description"
-msgid "Preview for Kodi 21 or later. The garden view switches between 84 scenes. Under Home photos you can choose a panorama, assign your own photos or turn off the automatic changes. Your existing Zuhause skin keeps its settings."
-msgstr "Vorschau ab Kodi 21. Die Gartenansicht wechselt automatisch zwischen 84 Motiven. Unter Hausbilder kannst du ein Panorama wählen, eigene Fotos zuweisen oder die Automatik ausschalten. Der bisherige Skin Zuhause behält seine Einstellungen."
+msgid "Preview for Kodi 21 or later. The garden view switches between 84 scenes according to season, weather and time of day. Under Home photos you can choose a panorama, assign your own photos or turn off the automatic changes. With Solcast 1.1.0 or later, the home screen shows your solar forecast below the weather. Your existing Zuhause skin keeps its settings."
+msgstr "Vorschau ab Kodi 21. Die Gartenansicht wechselt je nach Jahreszeit, Wetter und Tageszeit zwischen 84 Motiven. Unter Hausbilder kannst du ein Panorama wählen, eigene Fotos zuweisen oder die Automatik ausschalten. Mit Solcast ab Version 1.1.0 siehst du die Solarprognose auf der Startseite unter dem Wetter. Der bisherige Skin Zuhause behält seine Einstellungen."
 
 msgctxt "Addon Disclaimer"
 msgid "Based on Zuhause and Nachtblau by HelixX23 and Estuary by Team Kodi. Unofficial preview with artistically edited views."
@@ -734,10 +734,6 @@ msgstr "System"
 
 # Zuhause
 
-msgctxt "#31704"
-msgid "Continue watching"
-msgstr "Weiterschauen"
-
 msgctxt "#31705"
 msgid "Feels like"
 msgstr "Gefühlt"
@@ -765,10 +761,6 @@ msgstr "Bilder"
 msgctxt "#31711"
 msgid "Set up the weather"
 msgstr "Wetter einrichten"
-
-msgctxt "#31712"
-msgid "Recently added"
-msgstr "Neu hinzugefügt"
 
 msgctxt "#31715"
 msgid "Poster grid"
@@ -837,6 +829,22 @@ msgstr "Panorama"
 msgctxt "#31731"
 msgid "Garden photo"
 msgstr "Gartenfoto"
+
+msgctxt "#31732"
+msgid "Solcast · Solar forecast"
+msgstr "Solcast · Solarprognose"
+
+msgctxt "#31733"
+msgid "Press OK to install Solcast. The forecast needs version 1.1.0 or later."
+msgstr "Mit OK installierst du Solcast. Die Prognose benötigt Version 1.1.0 oder neuer."
+
+msgctxt "#31734"
+msgid "Press OK to enable Solcast and show your solar forecast."
+msgstr "Mit OK aktivierst du Solcast für deine Solarprognose."
+
+msgctxt "#31735"
+msgid "No forecast yet. Press OK to open Solcast. The home screen needs version 1.1.0 or later."
+msgstr "Noch keine Prognose. OK öffnet Solcast. Die Startseite benötigt Solcast ab Version 1.1.0."
 
 #~ msgctxt "#31612"
 #~ msgid "Add version"

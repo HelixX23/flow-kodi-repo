@@ -9,7 +9,6 @@ import struct
 import zlib
 
 W, H = 1920, 1080
-STRIDE = W * 4 + 1  # PNG filter byte, then one RGBA scan line
 WHITE = bytes.fromhex("f9fbffff")
 GOLD = bytes.fromhex("ffbb48ff")
 CYAN = bytes.fromhex("49dce8ff")
@@ -55,13 +54,17 @@ def measure(value, font, spacing=0):
 
 
 class Surface:
-    def __init__(self):
-        self.pixels = bytearray(STRIDE * H)
+    def __init__(self, width=W, height=H):
+        if width <= 0 or height <= 0:
+            raise ValueError("Invalid RGBA frame size")
+        self.width, self.height = width, height
+        self.stride = width * 4 + 1  # PNG filter byte, then one RGBA scan line
+        self.pixels = bytearray(self.stride * height)
 
     def png(self):
-        if len(self.pixels) != H * STRIDE:
+        if len(self.pixels) != self.height * self.stride:
             raise ValueError("Invalid RGBA frame size")
-        head = struct.pack(">IIBBBBB", W, H, 8, 6, 0, 0, 0)
+        head = struct.pack(">IIBBBBB", self.width, self.height, 8, 6, 0, 0, 0)
         return (b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", head) +
                 _chunk(b"IDAT", zlib.compress(self.pixels, 1)) + _chunk(b"IEND", b""))
 
@@ -73,12 +76,12 @@ class Surface:
         if len(color) != 4:
             raise ValueError("Expected RGBA color")
         bar = color * w
-        for line in range(max(-y, 0), min(h, H-y)):
+        for line in range(max(-y, 0), min(h, self.height-y)):
             edge = max(0, r-min(line, h-line-1)-.5)
             inset = round(r-math.sqrt(max(0, r*r-edge*edge))) if edge else 0
-            left, right = max(0, x+inset), min(W, x+w-inset)
+            left, right = max(0, x+inset), min(self.width, x+w-inset)
             if right > left:
-                p = (line+y)*STRIDE + left*4 + 1
+                p = (line+y)*self.stride + left*4 + 1
                 n = (right-left)*4
                 self.pixels[p:p+n] = bar[:n]
 
@@ -91,12 +94,12 @@ class Surface:
             return
         x, y = round(x) + dx, round(y) + dy
         n = len(rows[0])
-        if x < 0 or y < 0 or x*4+n > W*4 or y+len(rows) > H:
+        if x < 0 or y < 0 or x*4+n > self.width*4 or y+len(rows) > self.height:
             return
-        offset = 1 + x * 4 + y * STRIDE
+        offset = 1 + x * 4 + y * self.stride
         for row in rows:
             self.pixels[offset:offset+n] = row
-            offset += STRIDE
+            offset += self.stride
 
     def text(self, value, x, y, font, color=WHITE, align="left", spacing=0, maximum=None, bg=None):
         atlas = _glyphs()[font]
@@ -118,21 +121,32 @@ class Surface:
 
     def shade(self, x, top, bottom, column):
         # Write one vertical span using four C-level strided assignments.
-        n = bottom - top
-        if n <= 0:
+        end = min(bottom, self.height)
+        top = max(0, top)
+        if end <= top or not 0 <= x < self.width:
             return
-        offset = 1 + x*4 + top*STRIDE
+        offset = 1 + x*4 + top*self.stride
         for channel in range(4):
             p = offset + channel
-            self.pixels[p:p+n*STRIDE:STRIDE] = column[channel][-n:]
+            self.pixels[p:p+(end-top)*self.stride:self.stride] = column[channel][top-bottom:end-bottom or None]
 
-    def stroke(self, x, y, thickness, ink):
+    def stroke(self, x, y, thickness, ink, blend=False):
+        """Draw one antialiased column, optionally over an opaque chart."""
+        if not 0 <= x < self.width:
+            return
         first, last = y-thickness/2, y+thickness/2
         a, b = math.ceil(first), math.floor(last)
-        p = x*4+1+a*STRIDE
         pixels = self.pixels
-        pixels[p-STRIDE:p-STRIDE+4] = ink[:3] + bytes([round((a-first)*255)])
-        for _ in range(b-a):
+        p = x*4+1 + max(a, 0)*self.stride
+        for _ in range(max(a, 0), min(b, self.height)):
             pixels[p:p+4] = ink
-            p += STRIDE
-        pixels[p:p+4] = ink[:3] + bytes([round((last-b)*255)])
+            p += self.stride
+        for row, coverage in ((a-1, a-first), (b, last-b)):
+            if not 0 <= row < self.height:
+                continue
+            p = x*4+1+row*self.stride
+            if blend:
+                for i in range(3):
+                    pixels[p+i] = round(coverage*ink[i] + (1-coverage)*pixels[p+i])
+            else:
+                pixels[p:p+4] = ink[:3] + bytes([round(coverage*255)])

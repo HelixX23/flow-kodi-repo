@@ -1,10 +1,10 @@
-# Solcast · Solarprognose 1.0.0
+# Solcast · Solarprognose 1.1.0
 
 Inoffizielles Programm-Add-on für private Solcast-Hobbykonten. Das deutschsprachige Dashboard ist für Kodi 20 und neuer ausgelegt. Die ZIP-Datei enthält das Add-on mit Python-Quelltext, Hintergrunddienst und Grafiken. Es gibt keine zusätzlichen Add-on-Abhängigkeiten.
 
 ## Erste Einrichtung
 
-1. Installiere die ZIP-Datei über den Add-on-Browser in Kodi. Öffne unter **Programm-Add-ons** den Eintrag **Solcast · Solarprognose**. Die ältere Offline-Vorschau ist ein separater Eintrag.
+1. Installiere **Solcast · Solarprognose** unter **HelixX23 Repository → Programm-Add-ons** oder per ZIP-Datei. Öffne das Add-on. Die ältere Offline-Vorschau ist ein separater Eintrag.
 2. Öffne das [Solcast Toolkit](https://toolkit.solcast.com.au/). Den API-Schlüssel findest du im Kontomenü, die jeweilige **Resource ID** in den Details jeder Dachfläche. Kopiere jeweils nur den Wert.
 3. Trage in Kodi unter **Konto und Anlagen** den Schlüssel und die IDs ein. Ordne die erste ID der Voreinstellung **Südost**, die zweite **Südwest** zu oder wähle eigene kurze Namen. Für eine einzelne PV-Anlage lass die zweite ID leer.
 4. Überprüfe vor dem Speichern die Kategorie **API-Limit**. Mit den Vorgaben beginnt Kodi nach dem Speichern automatisch mit dem Abruf. Stelle das Gerät auf die Zeitzone deiner Anlage.
@@ -20,6 +20,14 @@ Das Schlüsselfeld ist maskiert. Kodi kann Einstellungen im lokalen Profil im Kl
 | Hoch / runter | Zwischen Gesamtansicht und den zwei Dachflächen wechseln |
 | OK oder Kontextmenü | Status, manuelle Prognose, Einstellungen oder heutige Ansicht öffnen |
 | Zurück | Dashboard schließen |
+
+## Auf der Startseite von Zuhause – Vorschau
+
+Aktualisiere den Vorschau-Skin und Solcast jeweils auf mindestens **1.1.0**. Nach der Einrichtung erscheint die Prognose unter dem Wetter. Drücke im Seitenmenü **Rechts** oder beim Wetter **Runter** und dann **OK**, um alle sieben Tage zu sehen. Mit **Zurück** kommst du zur Startseite.
+
+Links stehen die erwarteten Erträge für heute und morgen. Fehlen die ersten Stunden, zeigt **Heute noch erwartet** den Rest des Tages, sofern dafür vollständige Daten vorliegen. Die Kurven in der Mitte zeigen die Leistung in kW. Bei zwei Dachflächen steht Weiß für die Summe, Gold und Türkis für die einzelnen Flächen. Rechts siehst du die geschätzte Leistung und die Erträge je Dachfläche. Nach der letzten produktiven halben Stunde erscheint dort bei vollständigen Daten die Tagesspitze. Bei einer Dachfläche zeigt die Leiste eine goldene Kurve und rechts zusätzlich die Spitze und den Restertrag.
+
+Die Leiste verwendet die gespeicherten Daten und verbraucht keine zusätzlichen Solcast-Anfragen. Bei neuen Daten und sonst alle fünf Minuten zeichnet der Dienst die Grafik neu. **Stand** gibt den letzten erfolgreichen Prognoseabruf an.
 
 ## Wie das Tagesbudget funktioniert
 
@@ -51,5 +59,7 @@ Ein Strich zeigt fehlende Daten an. Summen setzen vollständige Werte aller bete
 ## Für Kodi-Skins
 
 Der Dienst setzt im Home-Fenster unter anderem `Solcast.NowKW`, `Solcast.TodayKWh`, `Solcast.RemainingKWh`, `Solcast.TomorrowKWh`, `Solcast.Updated`, `Solcast.Used` und `Solcast.Limit`. Beispiel für ein Skin-Label ist `$INFO[Window(Home).Property(Solcast.TodayKWh)]`. Die Zahlen werden ohne Einheit mit deutschem Dezimalkomma ausgegeben. Fehlende Werte bleiben leer.
+
+Ab 1.1.0 liefert `$INFO[Window(Home).Property(Solcast.Panel)]` den lokalen Pfad zur fertigen PNG-Grafik (1680 × 256 Pixel). Binde ihn direkt als Textur ohne Hintergrundcache ein. Bei leerem Wert sollte der Skin einen Hinweis anzeigen. Mit `RunScript(script.solcast)` öffnest du das Dashboard.
 
 Die Textgrafiken verwenden DM Sans und Inter. Die zugehörigen SIL Open Font Licenses liegen in resources.

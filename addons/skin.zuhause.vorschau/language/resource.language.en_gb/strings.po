@@ -17,11 +17,11 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgctxt "Addon Summary"
-msgid "84 garden scenes for the seasons, weather and time of day"
+msgid "84 garden scenes and an optional Solcast solar forecast"
 msgstr ""
 
 msgctxt "Addon Description"
-msgid "Preview for Kodi 21 or later. The garden view switches between 84 scenes. Under Home photos you can choose a panorama, assign your own photos or turn off the automatic changes. Your existing Zuhause skin keeps its settings."
+msgid "Preview for Kodi 21 or later. The garden view switches between 84 scenes according to season, weather and time of day. Under Home photos you can choose a panorama, assign your own photos or turn off the automatic changes. With Solcast 1.1.0 or later, the home screen shows your solar forecast below the weather. Your existing Zuhause skin keeps its settings."
 msgstr ""
 
 msgctxt "Addon Disclaimer"
@@ -923,10 +923,6 @@ msgstr ""
 
 # Zuhause
 
-msgctxt "#31704"
-msgid "Continue watching"
-msgstr ""
-
 msgctxt "#31705"
 msgid "Feels like"
 msgstr ""
@@ -953,10 +949,6 @@ msgstr ""
 
 msgctxt "#31711"
 msgid "Set up the weather"
-msgstr ""
-
-msgctxt "#31712"
-msgid "Recently added"
 msgstr ""
 
 msgctxt "#31715"
@@ -1025,4 +1017,20 @@ msgstr ""
 
 msgctxt "#31731"
 msgid "Garden photo"
+msgstr ""
+
+msgctxt "#31732"
+msgid "Solcast · Solar forecast"
+msgstr ""
+
+msgctxt "#31733"
+msgid "Press OK to install Solcast. The forecast needs version 1.1.0 or later."
+msgstr ""
+
+msgctxt "#31734"
+msgid "Press OK to enable Solcast and show your solar forecast."
+msgstr ""
+
+msgctxt "#31735"
+msgid "No forecast yet. Press OK to open Solcast. The home screen needs version 1.1.0 or later."
 msgstr ""

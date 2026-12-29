@@ -208,144 +208,67 @@
 				<label>$LOCALIZE[31711]</label>
 				<visible>String.IsEmpty(Weather.Plugin)</visible>
 			</control>
-			<!-- Weiterschauen und Favoriten oder zuletzt hinzugefügte Filme -->
-			<control type="label">
-				<left>200</left>
-				<top>800</top>
-				<width>300</width>
-				<height>40</height>
-				<align>left</align>
-				<aligny>center</aligny>
-				<font>nb_text28</font>
-				<textcolor>nb_text</textcolor>
-				<label>$LOCALIZE[31704]</label>
-				<visible>$EXP[nb_continue]</visible>
+			<!-- Das Solcast-Add-on wechselt lokal gespeicherte Bilder. Direkt laden, damit Kodi sie nicht als Hintergrund zwischenspeichert. -->
+			<control type="image">
+				<left>176</left>
+				<top>792</top>
+				<width>1680</width>
+				<height>256</height>
+				<visible>$EXP[zh_solar_ready]</visible>
+				<texture>$INFO[Window(home).Property(Solcast.Panel)]</texture>
 			</control>
-			<control type="label">
-				<left>200</left>
-				<top>800</top>
-				<width>300</width>
-				<height>40</height>
-				<align>left</align>
-				<aligny>center</aligny>
-				<font>nb_text28</font>
-				<textcolor>nb_text</textcolor>
-				<label>$LOCALIZE[10134]</label>
-				<visible>!$EXP[nb_continue] + $EXP[nb_full_favourites]</visible>
-			</control>
-			<control type="label">
-				<left>524</left>
-				<top>800</top>
-				<width>900</width>
-				<height>40</height>
-				<align>left</align>
-				<aligny>center</aligny>
-				<font>nb_text28</font>
-				<textcolor>nb_text</textcolor>
-				<label>$LOCALIZE[10134]</label>
-				<visible>$EXP[nb_continue] + Integer.IsGreater(Container(5212).NumItems,0)</visible>
-			</control>
-			<control type="label">
-				<left>524</left>
-				<top>800</top>
-				<width>900</width>
-				<height>40</height>
-				<align>left</align>
-				<aligny>center</aligny>
-				<font>nb_text28</font>
-				<textcolor>nb_text</textcolor>
-				<label>$LOCALIZE[31712]</label>
-				<visible>$EXP[nb_continue] + !Integer.IsGreater(Container(5212).NumItems,0) + !Container(5212).IsUpdating + Integer.IsGreater(Container(5213).NumItems,0)</visible>
-			</control>
-			<control type="label">
-				<left>200</left>
-				<top>800</top>
-				<width>900</width>
-				<height>40</height>
-				<align>left</align>
-				<aligny>center</aligny>
-				<font>nb_text28</font>
-				<textcolor>nb_text</textcolor>
-				<label>$LOCALIZE[31712]</label>
-				<visible>!$EXP[nb_continue] + !$EXP[nb_full_favourites] + $EXP[nb_full_recent]</visible>
-			</control>
-			<control type="group" id="5000">
-				<control type="group" id="5100">
-					<include content="NB_WideList">
-						<param name="id" value="5101" />
-						<param name="left" value="194" />
-						<param name="onleft" value="9000" />
-						<param name="onright" value="5200" />
-						<param name="content" value="special://skin/playlists/weiterschauen_filme.xsp" />
-						<param name="visible" value="true" />
-						<param name="limit" value="1" />
-						<param name="width" value="312" />
-						<param name="target" value="videos" />
-						<param name="card" value="NB_WideCard" />
-					</include>
-					<include content="NB_WideList">
-						<param name="id" value="5102" />
-						<param name="left" value="194" />
-						<param name="onleft" value="9000" />
-						<param name="onright" value="5200" />
-						<param name="content" value="special://skin/playlists/weiterschauen_folgen.xsp" />
-						<param name="visible" value="!Integer.IsGreater(Container(5101).NumItems,0)" />
-						<param name="limit" value="1" />
-						<param name="width" value="312" />
-						<param name="target" value="videos" />
-						<param name="card" value="NB_WideCard" />
-					</include>
+			<control type="group">
+				<visible>!$EXP[zh_solar_ready]</visible>
+				<control type="label">
+					<left>200</left>
+					<top>800</top>
+					<width>1580</width>
+					<height>40</height>
+					<aligny>center</aligny>
+					<font>nb_text30</font>
+					<textcolor>nb_text</textcolor>
+					<label>$LOCALIZE[31732]</label>
 				</control>
-				<control type="group" id="5200">
-					<include content="NB_WideList">
-						<param name="id" value="5212" />
-						<param name="left" value="518" />
-						<param name="onleft" value="5100" />
-						<param name="onright" value="9000" />
-						<param name="content" value="favourites://" />
-						<param name="visible" value="$EXP[nb_continue]" />
-						<param name="limit" value="20" />
-						<param name="width" value="1296" />
-						<param name="target" value="videos" />
-						<param name="card" value="NB_FavouriteCard" />
-					</include>
-					<include content="NB_WideList">
-						<param name="id" value="5213" />
-						<param name="left" value="518" />
-						<param name="onleft" value="5100" />
-						<param name="onright" value="9000" />
-						<param name="content" value="videodb://recentlyaddedmovies/" />
-						<param name="visible" value="$EXP[nb_continue] + !Integer.IsGreater(Container(5212).NumItems,0) + !Container(5212).IsUpdating" />
-						<param name="limit" value="12" />
-						<param name="width" value="1296" />
-						<param name="target" value="videos" />
-						<param name="card" value="NB_WideCard" />
-					</include>
-					<include content="NB_WideList">
-						<param name="id" value="5216" />
-						<param name="left" value="194" />
-						<param name="onleft" value="9000" />
-						<param name="onright" value="9000" />
-						<param name="content" value="favourites://" />
-						<param name="visible" value="!$EXP[nb_continue]" />
-						<param name="limit" value="20" />
-						<param name="width" value="1620" />
-						<param name="target" value="videos" />
-						<param name="card" value="NB_FavouriteCard" />
-					</include>
-					<include content="NB_WideList">
-						<param name="id" value="5217" />
-						<param name="left" value="194" />
-						<param name="onleft" value="9000" />
-						<param name="onright" value="9000" />
-						<param name="content" value="videodb://recentlyaddedmovies/" />
-						<param name="visible" value="!$EXP[nb_continue] + !Integer.IsGreater(Container(5216).NumItems,0) + !Container(5216).IsUpdating" />
-						<param name="limit" value="12" />
-						<param name="width" value="1620" />
-						<param name="target" value="videos" />
-						<param name="card" value="NB_WideCard" />
-					</include>
+				<control type="image">
+					<left>196</left>
+					<top>851</top>
+					<width>1644</width>
+					<height>184</height>
+					<texture colordiffuse="nb_card" border="16">zuhause/ui/card.png</texture>
 				</control>
+				<control type="image">
+					<left>232</left>
+					<top>899</top>
+					<width>88</width>
+					<height>88</height>
+					<texture colordiffuse="nb_warm">zuhause/weather/32.png</texture>
+				</control>
+				<control type="label">
+					<left>360</left>
+					<top>898</top>
+					<width>1440</width>
+					<height>90</height>
+					<aligny>center</aligny>
+					<font>nb_text28</font>
+					<textcolor>nb_soft</textcolor>
+					<label>$VAR[ZH_SolarHint]</label>
+				</control>
+			</control>
+			<control type="button" id="5000">
+				<left>170</left>
+				<top>792</top>
+				<width>1690</width>
+				<height>256</height>
+				<label></label>
+				<texturefocus colordiffuse="nb_accent" border="24">zuhause/ui/frame.png</texturefocus>
+				<texturenofocus />
+				<onclick condition="System.AddonIsEnabled(script.solcast)">RunScript(script.solcast)</onclick>
+				<onclick condition="System.HasAddon(script.solcast) + !System.AddonIsEnabled(script.solcast)">EnableAddon(script.solcast)</onclick>
+				<onclick condition="!System.HasAddon(script.solcast)">InstallAddon(script.solcast)</onclick>
+				<onleft>9000</onleft>
+				<onright>9000</onright>
+				<onup>8500</onup>
+				<ondown>noop</ondown>
 			</control>
 			<!-- Menü -->
 			<control type="image">
@@ -371,9 +294,7 @@
 					<height>860</height>
 					<orientation>vertical</orientation>
 					<itemgap>4</itemgap>
-					<onright condition="$EXP[nb_continue]">5100</onright>
-					<onright condition="!$EXP[nb_continue] + [$EXP[nb_full_favourites] | $EXP[nb_full_recent]]">5200</onright>
-					<onright condition="!$EXP[nb_continue] + !$EXP[nb_full_favourites] + !$EXP[nb_full_recent]">8500</onright>
+					<onright>5000</onright>
 					<onleft>noop</onleft>
 					<onup>9022</onup>
 					<ondown>9021</ondown>
@@ -471,9 +392,7 @@
 					<height>152</height>
 					<orientation>vertical</orientation>
 					<itemgap>4</itemgap>
-					<onright condition="$EXP[nb_continue]">5100</onright>
-					<onright condition="!$EXP[nb_continue] + [$EXP[nb_full_favourites] | $EXP[nb_full_recent]]">5200</onright>
-					<onright condition="!$EXP[nb_continue] + !$EXP[nb_full_favourites] + !$EXP[nb_full_recent]">8500</onright>
+					<onright>5000</onright>
 					<onleft>noop</onleft>
 					<onup>9100</onup>
 					<ondown condition="Player.HasMedia">9001</ondown>

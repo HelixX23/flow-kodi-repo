@@ -29,7 +29,7 @@ def load_script(name):
     return module
 
 
-def validate(data):
+def validate(data, width=1920, height=1080):
     assert data.startswith(b'\x89PNG\r\n\x1a\n')
     offset = 8
     while offset < len(data):
@@ -38,10 +38,11 @@ def validate(data):
         assert zlib.crc32(chunk) == struct.unpack('>I', data[offset+8+n:offset+12+n])[0]
         offset += 12+n
         if chunk[:4] == b'IHDR':
-            assert struct.unpack('>IIBBBBB', chunk[4:]) == (1920,1080,8,6,0,0,0)
+            assert struct.unpack('>IIBBBBB', chunk[4:]) == (width,height,8,6,0,0,0)
         elif chunk[:4] == b'IDAT':
             rows = zlib.decompress(chunk[4:])
-            assert len(rows)==7681*1080 and not any(rows[::7681])
+            stride = width*4+1
+            assert len(rows)==stride*height and not any(rows[::stride])
             assert any(rows[::43])
     assert chunk == b'IEND'
 
@@ -95,6 +96,10 @@ class Integration(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.config = Settings()
         self.addon, self.dialog, self.home = Mock(), Mock(), Mock()
+        self.properties = {}
+        self.home.setProperty.side_effect = self.properties.__setitem__
+        self.home.clearProperty.side_effect = lambda name: self.properties.pop(name, None)
+        self.home.getProperty.side_effect = lambda name: self.properties.get(name, "")
         self.addon.getSettings.return_value = self.config
         self.addon.getAddonInfo.side_effect = dict(path=str(ADDON), profile=temp.name).__getitem__
         self.gui = types.SimpleNamespace(WindowXMLDialog=Window, Window=lambda _:self.home,
@@ -209,6 +214,7 @@ class Integration(unittest.TestCase):
         dash.worker.join()
         dash.poll()
         self.assertEqual(dash.info['used'],2)
+        self.assertEqual(self.properties['Solcast.RefreshPanel'], '1')
         self.assertIsNone(dash.week[0][0]['kwh'])
         self.assertGreater(dash.week[0][0]['remaining'],0)
         self.config.data.update(limit='2', name1='Dach mit einem sehr langen Namen')
@@ -221,6 +227,77 @@ class Integration(unittest.TestCase):
         self.assertEqual(len(self.calls),2)
         self.assertIn("2 Anfragen",self.dialog.ok.call_args.args[1])
         self.assertIn("Dach mit",dash.config.names[0])
+
+    def test_service_panel_and_dashboard_wake(self):
+        self.config.enable()
+        frames = []
+        def wait(seconds):
+            path = Path(self.properties["Solcast.Panel"])
+            validate(path.read_bytes(), 1680, 256)
+            frames.append(path)
+            self.assertTrue(self.properties["Solcast.TodayKWh"])
+            if len(frames) == 1:
+                self.config.data["name1"] = "Dach Ost"
+                self.app.refresh_panel(settings_changed=True)
+                self.assertNotIn("Solcast.Panel", self.properties)
+                return False
+            return True
+
+        self.monitor.waitForAbort.side_effect = wait
+        with patch.object(solar_api, "refresh", wraps=solar_api.refresh) as refresh:
+            self.svc.main()
+            self.assertEqual([c.kwargs["mode"] for c in refresh.call_args_list], ["auto", "read"])
+        self.assertEqual(len(set(frames)), 2)
+        self.assertEqual(len(self.calls), 4)
+        self.assertNotIn("Solcast.Panel", self.properties)
+        self.assertNotIn("Solcast.TodayKWh", self.properties)
+
+    def test_panel_cache_rotation_and_empty_results(self):
+        self.config.enable()
+        self.config.data["site2"] = ""
+        cfg = self.svc.Config()
+        panel = self.svc.HomePanel()
+        info = cfg.refresh("manual")
+        # A partial day after the initial forecast can already drive the strip.
+        week = build(info["series"], self.now)
+        self.assertIsNone(week[0][0]["kwh"])
+        panel.update(cfg, info, week, self.now)
+        first = Path(self.properties["Solcast.Panel"])
+        validate(first.read_bytes(), 1680, 256)
+        panel.update(cfg, info, week, self.now+60)
+        self.assertEqual(str(first), self.properties["Solcast.Panel"])
+        for i in range(1, 6):
+            stamp = self.now + i*300
+            panel.update(cfg, info, build(info["series"], stamp), stamp)
+        self.assertNotEqual(str(first), self.properties["Solcast.Panel"])
+        self.assertEqual(len(list(first.parent.glob("*.png"))), 4)
+        self.assertFalse(list(first.parent.glob("*.new")))
+        panel.update(cfg, info, build([[]], self.now), self.now)
+        self.assertNotIn("Solcast.Panel", self.properties)
+        self.assertEqual(len(self.calls), 1)
+
+    def test_panel_failure_preserves_aggregate_fields(self):
+        self.config.enable()
+        self.properties["Solcast.Panel"] = "outdated.png"
+        # Fail the first write, then let the same running service recover.
+        directory = Path(self.svc.Config().profile) / "home"
+        directory.touch()
+
+        def wait(seconds):
+            self.assertTrue(self.properties["Solcast.TodayKWh"])
+            if directory.is_file():
+                self.assertNotIn("Solcast.Panel", self.properties)
+                directory.unlink()
+                self.app.refresh_panel()
+                return False
+            validate(Path(self.properties["Solcast.Panel"]).read_bytes(), 1680, 256)
+            return True
+
+        self.monitor.waitForAbort.side_effect = wait
+        self.svc.main()
+        self.xbmc.log.assert_called_once()
+        self.assertNotIn(str(directory), str(self.xbmc.log.mock_calls))
+        self.assertEqual(len(self.calls), 4)
 
     def test_paused_settings_and_missing_config(self):
         self.app.main()

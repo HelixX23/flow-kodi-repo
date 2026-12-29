@@ -9,7 +9,7 @@ import xbmcaddon
 import xbmcgui
 
 from resources.lib.dashboard import render
-from resources.lib.runtime import Config, TITLE, publish, status_text
+from resources.lib.runtime import Config, TITLE, publish, refresh_panel, status_text
 from resources.lib.solar_model import build
 
 LEFT, RIGHT, UP, DOWN = 1, 2, 3, 4
@@ -79,6 +79,7 @@ class Dashboard:
                 value = self.config.refresh("read")
                 value["error"] = "Abruf fehlgeschlagen. Einstellungen prüfen."
             self.update(value)
+            refresh_panel()
         elif now >= self.next_read:
             self.update(self.config.refresh("read"))
             wake = self.info.get("next")
@@ -135,6 +136,7 @@ class Dashboard:
             self.ui.ok(TITLE, "Bitte warte, bis der laufende Abruf beendet ist.")
             return
         xbmcaddon.Addon().openSettings()
+        refresh_panel(settings_changed=True)
         self.config = Config()
         self.day = self.roof = 0
         self.next_read = 0
@@ -203,6 +205,7 @@ def main():
                             "10 Anfragen je UTC-Tag. Wenn andere Apps das Konto nutzen, "
                             "senke vor dem Speichern das API-Limit.")
         xbmcaddon.Addon().openSettings()
+        refresh_panel(settings_changed=True)
         config = Config()
         if not config.ready():
             return
@@ -216,6 +219,7 @@ def main():
         window.close()
         if dashboard.worker:
             dashboard.worker.join(timeout=3.75)
+            refresh_panel()
         del dashboard
         del window
 

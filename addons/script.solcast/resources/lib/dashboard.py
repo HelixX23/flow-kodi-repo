@@ -102,7 +102,7 @@ def _week(img, labels, week, day, roof):
         img.text("kWh", 1745, cy+9, "DmR22", PALE, bg=bg)
 
 
-def _curve(points, xscale, yscale):
+def _curve(points, xscale, yscale, left=169, right=1123):
     """Monotonic cubic interpolation. Never connect missing half-hour periods."""
     result = {}
     coords = [(xscale(h), yscale(p) if p is not None else None) for h, p in points]
@@ -117,11 +117,11 @@ def _curve(points, xscale, yscale):
         a, b = (v1-v0 if v0 is not None else d), (v3-v2 if v3 is not None else d)
         m1 = 2*a*d/(a+d) if a*d > 0 else 0
         m2 = 2*b*d/(b+d) if b*d > 0 else 0
-        for x in range(max(169, round(x1)), min(1123, round(x2))+1):
+        for x in range(max(left, round(x1)), min(right, round(x2))+1):
             t = max(0, min(1, (x-x1)/(x2-x1)))
             result[x] = v1 + d*t*t*(3-2*t) + t*(1-t)*((1-t)*m1-t*m2)
     for x, y in coords:
-        if y is not None and 169 <= x <= 1123:
+        if y is not None and left <= x <= right:
             result.setdefault(round(x), y)
     return result
 

@@ -10,7 +10,7 @@ Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix), die Skins ab 
 | **Fotorahmen für Immich** | Bildschirmschoner mit den Fotos aus einem Album in [Immich](https://immich.app) |
 | **Nachtblau** | Skin mit dem Wetter auf der Startseite, ab Kodi 21 |
 | **Zuhause** | Skin mit Hausansichten und eigenen Bildern für die vier Jahreszeiten, ab Kodi 21 |
-| **Zuhause – Vorschau** | Separat installierbarer Skin mit 84 Gartenmotiven für Jahreszeit, Wetter und Tageszeit, ab Kodi 21 |
+| **Zuhause – Vorschau** | Separat installierbarer Skin mit 84 Gartenmotiven und optionaler Solcast-Prognose auf der Startseite, ab Kodi 21 |
 
 ## In Kodi installieren
 
@@ -415,11 +415,13 @@ Die beiden mitgelieferten Fotos sind für die Full-HD-Oberfläche optimiert. Kod
 
 ### Zuhause – Vorschau testen
 
-![Winterabend in der Gartenansicht mit Beispielwetter](addons/skin.zuhause.vorschau/resources/screenshot-01.jpg)
+![Winterabend in der Gartenansicht mit Wetter und Solarprognose für zwei Dachflächen, Beispieldaten](addons/skin.zuhause.vorschau/resources/screenshot-01.jpg)
 
 Unter **HelixX23 Repository → Aussehen und Verhalten → Skins → Zuhause – Vorschau** kannst du die Vorschau ab Kodi 21 neben **Zuhause** installieren. Beide Skins speichern ihre Einstellungen getrennt. Zurück wechselst du unter **Einstellungen → Benutzeroberfläche → Skin**.
 
-Ab Version 1.0.2 kommt die Vorschau ohne Frigate und Home Assistant aus. Die Startseite zeigt neben **Weiterschauen** deine Favoriten. Sind keine Favoriten hinterlegt, erscheinen dort zuletzt hinzugefügte Filme.
+Ab Version 1.1.0 ersetzt die **Solarprognose** unter dem Wetter die beiden Reihen **Weiterschauen** und **Favoriten**. Die Favoriten erreichst du weiterhin über den Stern im Seitenmenü. Die Vorschau kommt ohne Frigate und Home Assistant aus.
+
+Aktualisiere auch **Solcast · Solarprognose** auf mindestens **1.1.0** und [richte deine Dachflächen ein](addons/script.solcast/README.md#erste-einrichtung). Das Add-on ist optional. Die Leiste nutzt die gespeicherten Prognosen ohne zusätzliche API-Abfragen. Drücke im Seitenmenü **Rechts** oder beim Wetter **Runter** und dann **OK** für die Sieben-Tage-Ansicht.
 
 Die Gartenansicht wählt automatisch eines von 84 Bildern für vier Jahreszeiten, sieben Wetterlagen und drei Tageszeiten. Für das aktuelle Wetter brauchst du ein eingerichtetes Wetter-Add-on. Fehlt der Wettercode, siehst du das Motiv für klaren Himmel zur jeweiligen Jahres- und Tageszeit.
 
