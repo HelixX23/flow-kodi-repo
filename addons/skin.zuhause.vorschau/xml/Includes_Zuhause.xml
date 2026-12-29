@@ -13,12 +13,11 @@
 	<expression name="nb_dusk">[$EXP[nb_sun_known] + [String.StartsWith(Window(weather).Property(Today.Sunset),System.Time(hh)) | String.StartsWith(Window(weather).Property(Today.Sunrise),System.Time(hh))]] | [!$EXP[nb_sun_known] + [System.Time(19:00,20:00) | System.Time(06:30,07:30)]]</expression>
 	<expression name="nb_continue">Integer.IsGreater(Container(5101).NumItems,0) | Integer.IsGreater(Container(5102).NumItems,0)</expression>
 	<!-- Ohne Weiterschauen beginnt die Medienreihe direkt am Menü. -->
-	<expression name="nb_full_favourites">Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0)</expression>
-	<expression name="nb_full_recent">Integer.IsGreater(Container(5215).NumItems,0) | Integer.IsGreater(Container(5217).NumItems,0)</expression>
+	<expression name="nb_full_favourites">Integer.IsGreater(Container(5216).NumItems,0)</expression>
+	<expression name="nb_full_recent">!Container(5216).IsUpdating + Integer.IsGreater(Container(5217).NumItems,0)</expression>
 	<!-- Beim Spulen steht die Angabe zum Spulen über der Playerleiste, sonst der Name des Knopfes -->
 	<expression name="nb_seek_label">!String.IsEmpty(Player.SeekStepSize) | Player.HasPerformedSeek(3) | Player.Forwarding | Player.Rewinding</expression>
 	<expression name="nb_weather">Weather.IsFetched + !String.IsEmpty(Weather.Plugin) + !String.IsEmpty(Window(weather).Property(Current.Temperature))</expression>
-	<expression name="nb_light">!Skin.HasSetting(nb_no_light) + System.AddonIsEnabled(script.homeassistant.scene)</expression>
 	<!-- Die erste passende Bedingung bestimmt die Aufnahme. -->
 	<expression name="zh_spring_active">System.Date(03-01,06-01)</expression>
 	<expression name="zh_spring_photo">!Skin.HasSetting(zh_fixed) + $EXP[zh_spring_active] + Skin.String(zh_spring)</expression>
@@ -286,7 +285,6 @@
 		<value>zuhause/icons/star-filled.png</value>
 	</variable>
 	<variable name="NB_OSDHelp">
-		<value condition="Control.HasFocus(70061)">$LOCALIZE[31701]</value>
 		<value condition="Control.HasFocus(70062)">$LOCALIZE[13396]</value>
 		<value>$VAR[OSDHelpTextVar]</value>
 	</variable>

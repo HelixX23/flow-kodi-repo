@@ -419,7 +419,7 @@ Die beiden mitgelieferten Fotos sind für die Full-HD-Oberfläche optimiert. Kod
 
 Unter **HelixX23 Repository → Aussehen und Verhalten → Skins → Zuhause – Vorschau** kannst du die Vorschau ab Kodi 21 neben **Zuhause** installieren. Beide Skins speichern ihre Einstellungen getrennt. Zurück wechselst du unter **Einstellungen → Benutzeroberfläche → Skin**.
 
-Ab Version 1.0.1 kommt die Vorschau ohne Frigate aus. Die Startseite zeigt neben **Weiterschauen** deine Favoriten. Sind keine Favoriten hinterlegt, erscheinen dort zuletzt hinzugefügte Filme.
+Ab Version 1.0.2 kommt die Vorschau ohne Frigate und Home Assistant aus. Die Startseite zeigt neben **Weiterschauen** deine Favoriten. Sind keine Favoriten hinterlegt, erscheinen dort zuletzt hinzugefügte Filme.
 
 Die Gartenansicht wählt automatisch eines von 84 Bildern für vier Jahreszeiten, sieben Wetterlagen und drei Tageszeiten. Für das aktuelle Wetter brauchst du ein eingerichtetes Wetter-Add-on. Fehlt der Wettercode, siehst du das Motiv für klaren Himmel zur jeweiligen Jahres- und Tageszeit.
 

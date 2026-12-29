@@ -734,18 +734,6 @@ msgstr "System"
 
 # Zuhause
 
-msgctxt "#31701"
-msgid "Light"
-msgstr "Licht"
-
-msgctxt "#31702"
-msgid "Cinema light"
-msgstr "Kinolicht"
-
-msgctxt "#31703"
-msgid "Normal light"
-msgstr "Normales Licht"
-
 msgctxt "#31704"
 msgid "Continue watching"
 msgstr "Weiterschauen"
@@ -781,10 +769,6 @@ msgstr "Wetter einrichten"
 msgctxt "#31712"
 msgid "Recently added"
 msgstr "Neu hinzugefügt"
-
-msgctxt "#31714"
-msgid "Light (Home Assistant)"
-msgstr "Licht (Home Assistant)"
 
 msgctxt "#31715"
 msgid "Poster grid"

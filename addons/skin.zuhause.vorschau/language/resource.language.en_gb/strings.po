@@ -923,18 +923,6 @@ msgstr ""
 
 # Zuhause
 
-msgctxt "#31701"
-msgid "Light"
-msgstr ""
-
-msgctxt "#31702"
-msgid "Cinema light"
-msgstr ""
-
-msgctxt "#31703"
-msgid "Normal light"
-msgstr ""
-
 msgctxt "#31704"
 msgid "Continue watching"
 msgstr ""
@@ -969,10 +957,6 @@ msgstr ""
 
 msgctxt "#31712"
 msgid "Recently added"
-msgstr ""
-
-msgctxt "#31714"
-msgid "Light (Home Assistant)"
 msgstr ""
 
 msgctxt "#31715"

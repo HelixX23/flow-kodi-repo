@@ -29,13 +29,16 @@ class ZuhauseVorschauTest(unittest.TestCase):
         self.assertEqual(texture.get('fallback'), fallback.text)
         self.assertTrue((SKIN / 'media' / fallback.text).is_file())
 
-    def test_no_frigate_dependency(self):
+    def test_no_frigate_or_home_assistant(self):
         manifest = ET.parse(SKIN / 'addon.xml')
         for dependency in manifest.findall('requires/import'):
-            self.assertNotIn('frigate', dependency.get('addon').lower())
+            self.assertNotRegex(dependency.get('addon').lower(), r'frigate|homeassistant')
         # Kodi kann auch den Inhalt einer ausgeblendeten Liste abrufen.
-        for path in XML.glob('*.xml'):
-            self.assertFalse('frigate.overlay' in path.read_text(encoding='utf-8').lower(), path)
+        paths = list(XML.glob('*.xml')) + list(SKIN.glob('language/*/strings.po'))
+        for path in paths:
+            with self.subTest(file=path):
+                text = path.read_text(encoding='utf-8').lower()
+                self.assertIsNone(re.search(r'frigate|home ?assistant|nb_(?:no_)?(?:cameras|light)\b', text))
 
     def test_window_references(self):
         defined = {e.get('name') for path in XML.glob('*.xml')
@@ -50,6 +53,11 @@ class ZuhauseVorschauTest(unittest.TestCase):
                     continue
                 ids = {e.get('id') for e in root.iter('control')}
                 ids.update(e.get('value') for e in root.findall(".//param[@name='id']"))
+                if name == 'Home.xml':
+                    # Auch die Ausdrücke für Favoriten und neue Filme verwenden Listen-IDs.
+                    expressions = '\n'.join(e.text or '' for e in self.includes.iter('expression'))
+                    containers = set(re.findall(r'Container\((\d+)\)', text + '\n' + expressions))
+                    self.assertFalse(containers - ids)
                 for node in root.iter():
                     action = node.get('name') if node.tag == 'param' else node.tag
                     if action in directions:
