@@ -17,15 +17,15 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgctxt "Addon Summary"
-msgid "Your home with weather and seasonal photos"
+msgid "84 garden scenes and an optional Solcast solar forecast"
 msgstr ""
 
 msgctxt "Addon Description"
-msgid "Choose a garden or a panoramic view, or select a local photo for each season. The light changes with the time and weather. Includes the forecast, media controls, Frigate cameras and Home Assistant scenes from Nachtblau. Requires Kodi 21 or later."
+msgid "Zuhause for Kodi 21 and later switches between 84 garden scenes according to season, weather and time of day. Under Home photos you can choose a panorama, assign your own photos or turn off the automatic changes. With Solcast 1.1.0 or later, the home screen shows your solar forecast below the weather."
 msgstr ""
 
 msgctxt "Addon Disclaimer"
-msgid "Based on Nachtblau by HelixX23 and Estuary by Team Kodi. Unofficial skin."
+msgid "Based on Nachtblau by HelixX23 and Estuary by Team Kodi. The garden scenes are artistically edited."
 msgstr ""
 
 msgctxt "#31000"
@@ -923,26 +923,6 @@ msgstr ""
 
 # Zuhause
 
-msgctxt "#31700"
-msgid "Cameras"
-msgstr ""
-
-msgctxt "#31701"
-msgid "Light"
-msgstr ""
-
-msgctxt "#31702"
-msgid "Cinema light"
-msgstr ""
-
-msgctxt "#31703"
-msgid "Normal light"
-msgstr ""
-
-msgctxt "#31704"
-msgid "Continue watching"
-msgstr ""
-
 msgctxt "#31705"
 msgid "Feels like"
 msgstr ""
@@ -969,18 +949,6 @@ msgstr ""
 
 msgctxt "#31711"
 msgid "Set up the weather"
-msgstr ""
-
-msgctxt "#31712"
-msgid "Recently added"
-msgstr ""
-
-msgctxt "#31713"
-msgid "Cameras (Frigate)"
-msgstr ""
-
-msgctxt "#31714"
-msgid "Light (Home Assistant)"
 msgstr ""
 
 msgctxt "#31715"
@@ -1024,7 +992,7 @@ msgid "Winter · December to February"
 msgstr ""
 
 msgctxt "#31725"
-msgid "Adjust light to weather and time of day"
+msgid "Adapt the picture to weather and time of day"
 msgstr ""
 
 msgctxt "#31726"
@@ -1032,13 +1000,37 @@ msgid "Clear all four photo selections"
 msgstr ""
 
 msgctxt "#31727"
-msgid "Choose a picture for each season. Unassigned seasons show the default photo. Resetting the selections keeps your files."
+msgid "By default, the garden view uses 84 scenes. Personal photos take priority each season. Turn off weather and time adjustments for the original photo."
 msgstr ""
 
 msgctxt "#31728"
-msgid "Default photo"
+msgid "Automatic"
 msgstr ""
 
 msgctxt "#31729"
 msgid "Custom photo"
+msgstr ""
+
+msgctxt "#31730"
+msgid "Panorama"
+msgstr ""
+
+msgctxt "#31731"
+msgid "Garden photo"
+msgstr ""
+
+msgctxt "#31732"
+msgid "Solcast · Solar forecast"
+msgstr ""
+
+msgctxt "#31733"
+msgid "Press OK to install Solcast. The forecast needs version 1.1.0 or later."
+msgstr ""
+
+msgctxt "#31734"
+msgid "Press OK to enable Solcast and show your solar forecast."
+msgstr ""
+
+msgctxt "#31735"
+msgid "No forecast yet. Press OK to open Solcast. The home screen needs version 1.1.0 or later."
 msgstr ""

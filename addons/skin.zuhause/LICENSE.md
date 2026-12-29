@@ -1,5 +1,8 @@
 # Lizenz
 
+**Zuhause** entwickelt die ursprüngliche Fassung 1.0.0 weiter. Hinzugekommen sind
+84 bearbeitete Gartenmotive, deren automatische Auswahl und die Solarprognose auf der Startseite.
+
 **Zuhause** basiert auf [Nachtblau 1.0.2](https://github.com/HelixX23/flow-kodi-repo/tree/f97af002d2631aa4afd7eb1a0b563958f0a2f7d3/addons/skin.nachtblau) von HelixX23.
 Neu sind die Hausansichten aus der Drohnenaufnahme von HelixX23, die Farbgestaltung,
 die Lichtstimmung und die Auswahl eigener Bilder nach Jahreszeit. Für die angepasste

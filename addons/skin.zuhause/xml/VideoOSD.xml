@@ -219,21 +219,6 @@
 					<onup>87</onup>
 					<onleft>201</onleft>
 					<onright>203</onright>
-					<control type="radiobutton" id="70060">
-						<include content="NB_OSDButton">
-							<param name="texture" value="zuhause/icons/device-cctv.png"/>
-						</include>
-						<onclick>RunScript(script.service.frigate.overlay,bar)</onclick>
-						<visible>$EXP[nb_cameras] + String.IsEmpty(Window(home).Property(frigate.overlay.bar))</visible>
-					</control>
-					<control type="radiobutton" id="70061">
-						<include content="NB_OSDButton">
-							<param name="texture" value="zuhause/icons/bulb.png"/>
-							<param name="color" value="nb_warm"/>
-						</include>
-						<onclick>RunScript(script.homeassistant.scene)</onclick>
-						<visible>$EXP[nb_light]</visible>
-					</control>
 					<control type="radiobutton" id="70046">
 						<include content="NB_OSDButton">
 							<param name="texture" value="zuhause/icons/subtitles.png"/>

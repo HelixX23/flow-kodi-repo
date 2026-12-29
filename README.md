@@ -9,8 +9,7 @@ Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix), die Skins ab 
 | **Solcast · Solarprognose** | Zeigt die PV-Prognose für eine oder zwei Dachflächen im Tagesverlauf und für sieben Tage, ab Kodi 20 |
 | **Fotorahmen für Immich** | Bildschirmschoner mit den Fotos aus einem Album in [Immich](https://immich.app) |
 | **Nachtblau** | Skin mit dem Wetter auf der Startseite, ab Kodi 21 |
-| **Zuhause** | Skin mit Hausansichten und eigenen Bildern für die vier Jahreszeiten, ab Kodi 21 |
-| **Zuhause – Vorschau** | Separat installierbarer Skin mit 84 Gartenmotiven und optionaler Solcast-Prognose auf der Startseite, ab Kodi 21 |
+| **Zuhause** | Skin mit 84 Gartenmotiven, eigenen Fotos und optionaler Solcast-Prognose auf der Startseite, ab Kodi 21 |
 
 ## In Kodi installieren
 
@@ -117,7 +116,7 @@ Unter **Einstellungen → Kamera-Knopf** legst du fest:
 Die **Kameraübersicht** zeigt alle Kameras mit laufend aktualisierten Bildern, bis zu 12 je Seite. OK öffnet das Livebild. Gibt es keines, erscheint die Kamera als großes Bild, Links und Rechts blättern dann weiter. Du findest die Übersicht auch im Menü des Addons, unter **Video-Add-ons** und im Menü des Livebilds.
 
 - Andere Oberflächen: In Estuary MOD V2 und Embuary sitzt der Knopf ebenfalls fertig in der Leiste. Bei allen übrigen steht er zunächst darüber, dann bitte einmal platzieren. Kodi merkt sich den Platz je Oberfläche.
-- Der Skin **Nachtblau** bringt seinen eigenen Kamera-Knopf mit. Das Addon setzt dort keinen zweiten ein. In **Zuhause** hat der Knopf des Addons Vorrang. Schalte ihn im Addon aus, wenn du den im Skin eingebauten Knopf verwenden möchtest.
+- Der Skin **Nachtblau** bringt seinen eigenen Kamera-Knopf mit. Das Addon setzt dort keinen zweiten ein.
 - Belegt eine Oberfläche die Taste Runter in der Leiste selbst, wähle **Pfeil nach oben**.
 - **Birdseye** ist die Gesamtansicht von Frigate. Dafür muss dort unter `birdseye` die Zeile `restream: true` stehen. Ab Werk zeigt Birdseye nur Kameras, auf denen gerade etwas passiert, mit `mode: continuous` immer alle.
 - Fehlt für die gewählte Kamera oder Birdseye das Livebild, sagt das Addon Bescheid und öffnet die Übersicht.
@@ -401,31 +400,28 @@ Unter **Einstellungen → Benutzeroberfläche → Skin → Skin konfigurieren** 
 
 ## Zuhause (Skin)
 
-![Vorschau mit Beispieldaten, Gartenansicht, Wetter und Kameras](addons/skin.zuhause/resources/screenshot-01.jpg)
+![Winterabend in der Gartenansicht mit Wetter und Solarprognose für zwei Dachflächen, Beispieldaten](addons/skin.zuhause/resources/screenshot-01.jpg)
 
-Zuhause lässt sich ab Kodi 21 (Omega) neben Nachtblau installieren. Die beiden Skins haben eigene Einstellungen. Wetter, Weiterschauen, Kameras, Licht und die Playerleiste funktionieren wie bei [Nachtblau](#nachtblau-skin).
+**Zuhause** zeigt ab Kodi 21 (Omega) die Wettervorhersage und auf Wunsch die Solarprognose. Der Skin kommt ohne Frigate und Home Assistant aus. Deine Favoriten erreichst du über den Stern im Seitenmenü.
 
-1. Unter **Addons → Aus Repository installieren → HelixX23 Repository → Aussehen und Verhalten → Skins → Zuhause** den Skin installieren.
-2. Unter **Einstellungen → Benutzeroberfläche → Skin → Skin konfigurieren → Hausbilder** die Gartenansicht beibehalten oder das Panorama als Standardbild einschalten.
-3. Für einen automatischen Wechsel **Bilder nach Jahreszeit wechseln** eingeschaltet lassen und die gewünschten Fotos auswählen. Querformat 16:9 mit dem Hauptmotiv in der Bildmitte passt am besten.
+### Installieren und aktualisieren
 
-Der Wechsel erfolgt am 1. März, 1. Juni, 1. September und 1. Dezember nach dem Datum des Kodi-Geräts. Für jede Jahreszeit ohne eigenes Foto erscheint das Standardbild. Die Zuordnungen lassen sich zurücksetzen, die Bilddateien bleiben erhalten.
+Unter **Addons → Aus Repository installieren → HelixX23 Repository → Aussehen und Verhalten → Skins → Zuhause** findest du den Skin. Unter **Einstellungen → Benutzeroberfläche → Skin** kannst du jederzeit den Skin wechseln.
 
-Die beiden mitgelieferten Fotos sind für die Full-HD-Oberfläche optimiert. Kodi passt die Lichtstimmung an Wetter und Tageszeit an. Das lässt sich unter **Hausbilder** ausschalten. Bewegter Regen und Schnee sind wie bei Nachtblau optional.
+- **Zuhause 1.0.0** aus dem HelixX23 Repository kannst du direkt auf **1.1.1** aktualisieren. Die Add-on-ID `skin.zuhause` und die Einstellungen für Hausbilder bleiben gleich. Eine Deinstallation ist nicht nötig.
+- **Zuhause – Vorschau** war eine separate Installation. Ihre Funktionen sind jetzt in **Zuhause** enthalten. Wenn du bisher nur die Vorschau genutzt hast, installiere **Zuhause** und wähle es als aktiven Skin aus. Die Einstellungen der Vorschau werden nicht automatisch übernommen.
 
-### Zuhause – Vorschau testen
+### Hausbilder und Wetter
 
-![Winterabend in der Gartenansicht mit Wetter und Solarprognose für zwei Dachflächen, Beispieldaten](addons/skin.zuhause.vorschau/resources/screenshot-01.jpg)
+Richte unter **Einstellungen → Dienste → Wetter** ein Wetter-Add-on ein. Die Gartenansicht wählt automatisch eines von 84 Bildern für vier Jahreszeiten, sieben Wetterlagen und drei Tageszeiten. Fehlt der Wettercode, siehst du das Motiv für klaren Himmel zur jeweiligen Jahres- und Tageszeit.
 
-Unter **HelixX23 Repository → Aussehen und Verhalten → Skins → Zuhause – Vorschau** kannst du die Vorschau ab Kodi 21 neben **Zuhause** installieren. Beide Skins speichern ihre Einstellungen getrennt. Zurück wechselst du unter **Einstellungen → Benutzeroberfläche → Skin**.
+Unter **Skin konfigurieren → Hausbilder** sind **Bilder nach Jahreszeit wechseln** und **Bild an Wetter und Tageszeit anpassen** ab Werk eingeschaltet. Lass beide aktiv und das Panorama ausgeschaltet, um die Wetterbilder zu sehen. Ein eigenes Foto für die aktuelle Jahreszeit hat Vorrang. Am besten passt ein Bild im Querformat 16:9 mit dem Hauptmotiv in der Mitte.
 
-Ab Version 1.1.0 ersetzt die **Solarprognose** unter dem Wetter die beiden Reihen **Weiterschauen** und **Favoriten**. Die Favoriten erreichst du weiterhin über den Stern im Seitenmenü. Die Vorschau kommt ohne Frigate und Home Assistant aus.
+Die Jahreszeit wechselt am 1. März, 1. Juni, 1. September und 1. Dezember nach dem Datum des Kodi-Geräts. Die Zuordnungen lassen sich zurücksetzen, die Bilddateien bleiben erhalten.
 
-Aktualisiere auch **Solcast · Solarprognose** auf mindestens **1.1.0** und [richte deine Dachflächen ein](addons/script.solcast/README.md#erste-einrichtung). Das Add-on ist optional. Die Leiste nutzt die gespeicherten Prognosen ohne zusätzliche API-Abfragen. Drücke im Seitenmenü **Rechts** oder beim Wetter **Runter** und dann **OK** für die Sieben-Tage-Ansicht.
+### Solarprognose
 
-Die Gartenansicht wählt automatisch eines von 84 Bildern für vier Jahreszeiten, sieben Wetterlagen und drei Tageszeiten. Für das aktuelle Wetter brauchst du ein eingerichtetes Wetter-Add-on. Fehlt der Wettercode, siehst du das Motiv für klaren Himmel zur jeweiligen Jahres- und Tageszeit.
-
-Unter **Skin konfigurieren → Hausbilder** sind **Bilder nach Jahreszeit wechseln** und **Bild an Wetter und Tageszeit anpassen** ab Werk eingeschaltet. Lass beide aktiv und das Panorama ausgeschaltet, um die Wetterbilder zu sehen. Ein eigenes Foto für die aktuelle Jahreszeit hat Vorrang.
+Installiere **Solcast · Solarprognose** ab Version **1.1.0** und [richte deine Dachflächen ein](addons/script.solcast/README.md#erste-einrichtung). Das Add-on ist optional. Die Leiste unter dem Wetter nutzt die gespeicherten Prognosen ohne zusätzliche API-Abfragen. Drücke im Seitenmenü **Rechts** oder beim Wetter **Runter** und dann **OK** für die Sieben-Tage-Ansicht.
 
 ## Eine neue Version veröffentlichen
 
@@ -448,4 +444,4 @@ python3 tools/build_repo.py
 
 ## Lizenz
 
-MIT mit Ausnahme der Skins und der in Solcast verwendeten Schriften [DM Sans](addons/script.solcast/resources/OFL-DM-Sans.txt) und [Inter](addons/script.solcast/resources/OFL-Inter.txt) unter der SIL Open Font License. [Nachtblau](addons/skin.nachtblau/LICENSE.md), [Zuhause](addons/skin.zuhause/LICENSE.md) und [Zuhause – Vorschau](addons/skin.zuhause.vorschau/LICENSE.md) beruhen auf Estuary und stehen unter CC BY-SA 4.0 und GPL 2.0. Inoffizielle Erweiterungen, weder mit Frigate noch mit Home Assistant, Immich, Solcast, Kodi oder Nissan verbunden.
+MIT mit Ausnahme der Skins und der in Solcast verwendeten Schriften [DM Sans](addons/script.solcast/resources/OFL-DM-Sans.txt) und [Inter](addons/script.solcast/resources/OFL-Inter.txt) unter der SIL Open Font License. [Nachtblau](addons/skin.nachtblau/LICENSE.md) und [Zuhause](addons/skin.zuhause/LICENSE.md) beruhen auf Estuary und stehen unter CC BY-SA 4.0 und GPL 2.0. Inoffizielle Erweiterungen, weder mit Frigate noch mit Home Assistant, Immich, Solcast, Kodi oder Nissan verbunden.

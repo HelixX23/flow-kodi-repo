@@ -11,26 +11,122 @@
 	<expression name="nb_night">[$EXP[nb_sun_known] + [Integer.IsGreater(System.Time(hh:mm),Window(weather).Property(Today.Sunset)) | !Integer.IsGreater(System.Time(hh:mm),Window(weather).Property(Today.Sunrise))]] | [!$EXP[nb_sun_known] + System.Time(20:00,06:30)]</expression>
 	<!-- Die Stunden, in denen die Sonne auf- und untergeht -->
 	<expression name="nb_dusk">[$EXP[nb_sun_known] + [String.StartsWith(Window(weather).Property(Today.Sunset),System.Time(hh)) | String.StartsWith(Window(weather).Property(Today.Sunrise),System.Time(hh))]] | [!$EXP[nb_sun_known] + [System.Time(19:00,20:00) | System.Time(06:30,07:30)]]</expression>
-	<expression name="nb_continue">Integer.IsGreater(Container(5101).NumItems,0) | Integer.IsGreater(Container(5102).NumItems,0)</expression>
-	<!-- Keine Kamerareihe, oder sie ist leer, weil Frigate nicht erreichbar ist -->
-	<expression name="nb_no_pictures">!$EXP[nb_cameras] | [!Integer.IsGreater(Container(5201).NumItems,0) + !Container(5201).IsUpdating]</expression>
+	<expression name="zh_solar_ready">System.AddonIsEnabled(script.solcast) + !String.IsEmpty(Window(home).Property(Solcast.Panel))</expression>
+	<variable name="ZH_SolarHint">
+		<value condition="!System.HasAddon(script.solcast)">$LOCALIZE[31733]</value>
+		<value condition="!System.AddonIsEnabled(script.solcast)">$LOCALIZE[31734]</value>
+		<value>$LOCALIZE[31735]</value>
+	</variable>
 	<!-- Beim Spulen steht die Angabe zum Spulen über der Playerleiste, sonst der Name des Knopfes -->
 	<expression name="nb_seek_label">!String.IsEmpty(Player.SeekStepSize) | Player.HasPerformedSeek(3) | Player.Forwarding | Player.Rewinding</expression>
 	<expression name="nb_weather">Weather.IsFetched + !String.IsEmpty(Weather.Plugin) + !String.IsEmpty(Window(weather).Property(Current.Temperature))</expression>
-	<expression name="nb_cameras">!Skin.HasSetting(nb_no_cameras) + System.AddonIsEnabled(script.service.frigate.overlay) + !String.IsEmpty(Window(home).Property(frigate.overlay.abilities))</expression>
-	<expression name="nb_light">!Skin.HasSetting(nb_no_light) + System.AddonIsEnabled(script.homeassistant.scene)</expression>
-	<!-- Kodi speichert die Bildpfade im Profil. Der letzte Wert funktioniert auch ohne Wetterdienst. -->
+	<!-- Die erste passende Bedingung bestimmt die Aufnahme. -->
+	<expression name="zh_spring_active">System.Date(03-01,06-01)</expression>
+	<expression name="zh_spring_photo">!Skin.HasSetting(zh_fixed) + $EXP[zh_spring_active] + Skin.String(zh_spring)</expression>
+	<expression name="zh_summer_active">System.Date(06-01,09-01)</expression>
+	<expression name="zh_summer_photo">!Skin.HasSetting(zh_fixed) + $EXP[zh_summer_active] + Skin.String(zh_summer)</expression>
+	<expression name="zh_autumn_active">System.Date(09-01,12-01)</expression>
+	<expression name="zh_autumn_photo">!Skin.HasSetting(zh_fixed) + $EXP[zh_autumn_active] + Skin.String(zh_autumn)</expression>
+	<expression name="zh_winter_active">!System.Date(03-01,12-01)</expression>
+	<expression name="zh_winter_photo">!Skin.HasSetting(zh_fixed) + $EXP[zh_winter_active] + Skin.String(zh_winter)</expression>
+	<!-- Nur die ursprünglichen Einzelbilder bekommen den zusätzlichen Farbfilter. -->
+	<expression name="zh_apply_light">!Skin.HasSetting(zh_neutral) + [Skin.HasSetting(zh_fixed) | Skin.HasSetting(zh_panorama) | $EXP[zh_spring_photo] | $EXP[zh_summer_photo] | $EXP[zh_autumn_photo] | $EXP[zh_winter_photo]]</expression>
 	<variable name="NB_WeatherBackground">
-		<value condition="!Skin.HasSetting(zh_fixed) + System.Date(03-01,06-01) + Skin.String(zh_spring)">$INFO[Skin.String(zh_spring)]</value>
-		<value condition="!Skin.HasSetting(zh_fixed) + System.Date(06-01,09-01) + Skin.String(zh_summer)">$INFO[Skin.String(zh_summer)]</value>
-		<value condition="!Skin.HasSetting(zh_fixed) + System.Date(09-01,12-01) + Skin.String(zh_autumn)">$INFO[Skin.String(zh_autumn)]</value>
-		<value condition="!Skin.HasSetting(zh_fixed) + !System.Date(03-01,12-01) + Skin.String(zh_winter)">$INFO[Skin.String(zh_winter)]</value>
+		<value condition="$EXP[zh_spring_photo]">$INFO[Skin.String(zh_spring)]</value>
+		<value condition="$EXP[zh_summer_photo]">$INFO[Skin.String(zh_summer)]</value>
+		<value condition="$EXP[zh_autumn_photo]">$INFO[Skin.String(zh_autumn)]</value>
+		<value condition="$EXP[zh_winter_photo]">$INFO[Skin.String(zh_winter)]</value>
 		<value condition="Skin.HasSetting(zh_panorama)">zuhause/bg/horizont.jpg</value>
+		<value condition="Skin.HasSetting(zh_fixed) | Skin.HasSetting(zh_neutral)">zuhause/bg/garten.jpg</value>
+		<!-- Dämmerung hat Vorrang vor Nacht. Stark bewölkt hat Vorrang vor leicht bewölkt. -->
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_snow] + $EXP[nb_dusk]">zuhause/bg/fruehling/schnee-abend.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_snow] + $EXP[nb_night]">zuhause/bg/fruehling/schnee-nacht.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_snow]">zuhause/bg/fruehling/schnee-tag.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_storm] + $EXP[nb_dusk]">zuhause/bg/fruehling/gewitter-abend.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_storm] + $EXP[nb_night]">zuhause/bg/fruehling/gewitter-nacht.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_storm]">zuhause/bg/fruehling/gewitter-tag.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_rain] + $EXP[nb_dusk]">zuhause/bg/fruehling/regen-abend.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_rain] + $EXP[nb_night]">zuhause/bg/fruehling/regen-nacht.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_rain]">zuhause/bg/fruehling/regen-tag.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_fog] + $EXP[nb_dusk]">zuhause/bg/fruehling/nebel-abend.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_fog] + $EXP[nb_night]">zuhause/bg/fruehling/nebel-nacht.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_fog]">zuhause/bg/fruehling/nebel-tag.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_overcast] + $EXP[nb_dusk]">zuhause/bg/fruehling/stark-abend.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_overcast] + $EXP[nb_night]">zuhause/bg/fruehling/stark-nacht.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_overcast]">zuhause/bg/fruehling/stark-tag.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_cloudy] + $EXP[nb_dusk]">zuhause/bg/fruehling/leicht-abend.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_cloudy] + $EXP[nb_night]">zuhause/bg/fruehling/leicht-nacht.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_cloudy]">zuhause/bg/fruehling/leicht-tag.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_dusk]">zuhause/bg/fruehling/klar-abend.jpg</value>
+		<value condition="$EXP[zh_spring_active] + $EXP[nb_night]">zuhause/bg/fruehling/klar-nacht.jpg</value>
+		<value condition="$EXP[zh_spring_active]">zuhause/bg/fruehling/klar-tag.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_snow] + $EXP[nb_dusk]">zuhause/bg/sommer/schnee-abend.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_snow] + $EXP[nb_night]">zuhause/bg/sommer/schnee-nacht.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_snow]">zuhause/bg/sommer/schnee-tag.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_storm] + $EXP[nb_dusk]">zuhause/bg/sommer/gewitter-abend.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_storm] + $EXP[nb_night]">zuhause/bg/sommer/gewitter-nacht.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_storm]">zuhause/bg/sommer/gewitter-tag.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_rain] + $EXP[nb_dusk]">zuhause/bg/sommer/regen-abend.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_rain] + $EXP[nb_night]">zuhause/bg/sommer/regen-nacht.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_rain]">zuhause/bg/sommer/regen-tag.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_fog] + $EXP[nb_dusk]">zuhause/bg/sommer/nebel-abend.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_fog] + $EXP[nb_night]">zuhause/bg/sommer/nebel-nacht.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_fog]">zuhause/bg/sommer/nebel-tag.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_overcast] + $EXP[nb_dusk]">zuhause/bg/sommer/stark-abend.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_overcast] + $EXP[nb_night]">zuhause/bg/sommer/stark-nacht.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_overcast]">zuhause/bg/sommer/stark-tag.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_cloudy] + $EXP[nb_dusk]">zuhause/bg/sommer/leicht-abend.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_cloudy] + $EXP[nb_night]">zuhause/bg/sommer/leicht-nacht.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_cloudy]">zuhause/bg/sommer/leicht-tag.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_dusk]">zuhause/bg/sommer/klar-abend.jpg</value>
+		<value condition="$EXP[zh_summer_active] + $EXP[nb_night]">zuhause/bg/sommer/klar-nacht.jpg</value>
+		<value condition="$EXP[zh_summer_active]">zuhause/bg/sommer/klar-tag.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_snow] + $EXP[nb_dusk]">zuhause/bg/herbst/schnee-abend.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_snow] + $EXP[nb_night]">zuhause/bg/herbst/schnee-nacht.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_snow]">zuhause/bg/herbst/schnee-tag.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_storm] + $EXP[nb_dusk]">zuhause/bg/herbst/gewitter-abend.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_storm] + $EXP[nb_night]">zuhause/bg/herbst/gewitter-nacht.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_storm]">zuhause/bg/herbst/gewitter-tag.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_rain] + $EXP[nb_dusk]">zuhause/bg/herbst/regen-abend.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_rain] + $EXP[nb_night]">zuhause/bg/herbst/regen-nacht.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_rain]">zuhause/bg/herbst/regen-tag.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_fog] + $EXP[nb_dusk]">zuhause/bg/herbst/nebel-abend.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_fog] + $EXP[nb_night]">zuhause/bg/herbst/nebel-nacht.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_fog]">zuhause/bg/herbst/nebel-tag.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_overcast] + $EXP[nb_dusk]">zuhause/bg/herbst/stark-abend.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_overcast] + $EXP[nb_night]">zuhause/bg/herbst/stark-nacht.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_overcast]">zuhause/bg/herbst/stark-tag.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_cloudy] + $EXP[nb_dusk]">zuhause/bg/herbst/leicht-abend.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_cloudy] + $EXP[nb_night]">zuhause/bg/herbst/leicht-nacht.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_cloudy]">zuhause/bg/herbst/leicht-tag.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_dusk]">zuhause/bg/herbst/klar-abend.jpg</value>
+		<value condition="$EXP[zh_autumn_active] + $EXP[nb_night]">zuhause/bg/herbst/klar-nacht.jpg</value>
+		<value condition="$EXP[zh_autumn_active]">zuhause/bg/herbst/klar-tag.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_snow] + $EXP[nb_dusk]">zuhause/bg/winter/schnee-abend.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_snow] + $EXP[nb_night]">zuhause/bg/winter/schnee-nacht.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_snow]">zuhause/bg/winter/schnee-tag.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_storm] + $EXP[nb_dusk]">zuhause/bg/winter/gewitter-abend.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_storm] + $EXP[nb_night]">zuhause/bg/winter/gewitter-nacht.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_storm]">zuhause/bg/winter/gewitter-tag.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_rain] + $EXP[nb_dusk]">zuhause/bg/winter/regen-abend.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_rain] + $EXP[nb_night]">zuhause/bg/winter/regen-nacht.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_rain]">zuhause/bg/winter/regen-tag.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_fog] + $EXP[nb_dusk]">zuhause/bg/winter/nebel-abend.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_fog] + $EXP[nb_night]">zuhause/bg/winter/nebel-nacht.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_fog]">zuhause/bg/winter/nebel-tag.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_overcast] + $EXP[nb_dusk]">zuhause/bg/winter/stark-abend.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_overcast] + $EXP[nb_night]">zuhause/bg/winter/stark-nacht.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_overcast]">zuhause/bg/winter/stark-tag.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_cloudy] + $EXP[nb_dusk]">zuhause/bg/winter/leicht-abend.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_cloudy] + $EXP[nb_night]">zuhause/bg/winter/leicht-nacht.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_cloudy]">zuhause/bg/winter/leicht-tag.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_dusk]">zuhause/bg/winter/klar-abend.jpg</value>
+		<value condition="$EXP[zh_winter_active] + $EXP[nb_night]">zuhause/bg/winter/klar-nacht.jpg</value>
+		<value condition="$EXP[zh_winter_active]">zuhause/bg/winter/klar-tag.jpg</value>
 		<value>zuhause/bg/garten.jpg</value>
 	</variable>
-	<!-- Wetter färbt das Foto. Die Tageszeit liegt als zweite, transparente Ebene darüber. -->
 	<variable name="ZH_WeatherTone">
-		<value condition="Skin.HasSetting(zh_neutral)">FFFFFFFF</value>
+		<value condition="!$EXP[zh_apply_light]">FFFFFFFF</value>
 		<value condition="$EXP[nb_snow]">FFECF7FF</value>
 		<value condition="$EXP[nb_storm]">FF99A8C6</value>
 		<value condition="$EXP[nb_rain]">FFB3CDE6</value>
@@ -40,25 +136,33 @@
 		<value>FFFFFFFF</value>
 	</variable>
 	<variable name="ZH_Light">
-		<value condition="Skin.HasSetting(zh_neutral)">00FFFFFF</value>
+		<value condition="!$EXP[zh_apply_light]">00FFFFFF</value>
 		<value condition="$EXP[nb_dusk]">38FF9245</value>
 		<value condition="$EXP[nb_night]">90082146</value>
 		<value>00FFFFFF</value>
 	</variable>
 	<variable name="ZH_springLabel">
 		<value condition="Skin.String(zh_spring)">$LOCALIZE[31729]</value>
+		<value condition="Skin.HasSetting(zh_panorama)">$LOCALIZE[31730]</value>
+		<value condition="Skin.HasSetting(zh_neutral)">$LOCALIZE[31731]</value>
 		<value>$LOCALIZE[31728]</value>
 	</variable>
 	<variable name="ZH_summerLabel">
 		<value condition="Skin.String(zh_summer)">$LOCALIZE[31729]</value>
+		<value condition="Skin.HasSetting(zh_panorama)">$LOCALIZE[31730]</value>
+		<value condition="Skin.HasSetting(zh_neutral)">$LOCALIZE[31731]</value>
 		<value>$LOCALIZE[31728]</value>
 	</variable>
 	<variable name="ZH_autumnLabel">
 		<value condition="Skin.String(zh_autumn)">$LOCALIZE[31729]</value>
+		<value condition="Skin.HasSetting(zh_panorama)">$LOCALIZE[31730]</value>
+		<value condition="Skin.HasSetting(zh_neutral)">$LOCALIZE[31731]</value>
 		<value>$LOCALIZE[31728]</value>
 	</variable>
 	<variable name="ZH_winterLabel">
 		<value condition="Skin.String(zh_winter)">$LOCALIZE[31729]</value>
+		<value condition="Skin.HasSetting(zh_panorama)">$LOCALIZE[31730]</value>
+		<value condition="Skin.HasSetting(zh_neutral)">$LOCALIZE[31731]</value>
 		<value>$LOCALIZE[31728]</value>
 	</variable>
 	<variable name="NB_CurrentIcon">
@@ -161,30 +265,13 @@
 		<value condition="!String.IsEmpty(Window(weather).Property(Daily.5.LowTemperature))">$INFO[Window(weather).Property(Daily.5.LowTemperature)]</value>
 		<value>$INFO[Window(weather).Property(Day4.LowTemp)]°</value>
 	</variable>
-	<variable name="NB_Wide">
-		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
-		<value>$INFO[ListItem.Icon]</value>
-	</variable>
-	<variable name="NB_WideLabel">
-		<value condition="!String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Season, S]$INFO[ListItem.Episode,E]</value>
-		<value>$INFO[ListItem.Label]</value>
-	</variable>
 	<variable name="NB_Poster">
 		<value condition="ListItem.IsParentFolder"></value>
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
-	<variable name="NB_FavIcon">
-		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
-		<value condition="!String.IsEmpty(ListItem.Icon)">$INFO[ListItem.Icon]</value>
-		<value>zuhause/icons/star-filled.png</value>
-	</variable>
 	<variable name="NB_OSDHelp">
-		<value condition="Control.HasFocus(70060)">$LOCALIZE[31700]</value>
-		<value condition="Control.HasFocus(70061)">$LOCALIZE[31701]</value>
 		<value condition="Control.HasFocus(70062)">$LOCALIZE[13396]</value>
 		<value>$VAR[OSDHelpTextVar]</value>
 	</variable>
@@ -242,126 +329,6 @@
 			<radioheight>44</radioheight>
 		</definition>
 	</include>
-	<include name="NB_FavouriteCard">
-		<definition>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>300</width>
-				<height>169</height>
-				<texture colordiffuse="nb_card" border="16">zuhause/ui/card.png</texture>
-			</control><control type="image">
-			<left>14</left>
-			<top>14</top>
-			<width>272</width>
-			<height>100</height>
-			<texture fallback="zuhause/icons/star-filled.png" background="true">$VAR[NB_FavIcon]</texture>
-			<aspectratio>keep</aspectratio>
-		</control><control type="label">
-		<left>14</left>
-		<top>126</top>
-		<width>272</width>
-		<height>30</height>
-		<align>center</align>
-		<aligny>center</aligny>
-		<font>nb_text24</font>
-		<textcolor>nb_text</textcolor>
-		<label>$INFO[ListItem.Label]</label>
-	</control>
-</definition>
-</include>
-<include name="NB_WideCard">
-<definition>
-	<control type="image">
-		<left>0</left>
-		<top>0</top>
-		<width>300</width>
-		<height>169</height>
-		<texture colordiffuse="nb_card" border="16">zuhause/ui/card.png</texture>
-	</control><control type="image">
-	<left>0</left>
-	<top>0</top>
-	<width>300</width>
-	<height>169</height>
-	<texture diffuse="zuhause/ui/mask-wide.png" background="true">$VAR[NB_Wide]</texture>
-	<aspectratio>scale</aspectratio>
-	<fadetime>200</fadetime>
-</control><control type="image">
-<left>0</left>
-<top>69</top>
-<width>300</width>
-<height>100</height>
-<texture diffuse="zuhause/ui/mask-low.png">zuhause/ui/fade.png</texture>
-</control><control type="label">
-<left>14</left>
-<top>108</top>
-<width>272</width>
-<height>30</height>
-<align>left</align>
-<aligny>center</aligny>
-<font>nb_text24</font>
-<textcolor>nb_text</textcolor>
-<label>$VAR[NB_WideLabel]</label>
-<animation effect="slide" end="0,18" time="0" condition="!ListItem.IsResumable">Conditional</animation>
-</control><control type="progress">
-<left>14</left>
-<top>146</top>
-<width>272</width>
-<height>8</height>
-<info>ListItem.PercentPlayed</info>
-<texturebg colordiffuse="nb_track" border="4">zuhause/ui/bar.png</texturebg>
-<lefttexture />
-<midtexture colordiffuse="nb_accent" border="4">zuhause/ui/bar.png</midtexture>
-<righttexture />
-<visible>ListItem.IsResumable</visible>
-</control>
-</definition>
-</include>
-<include name="NB_WideList">
-<param name="visible">true</param>
-<param name="target">videos</param>
-<param name="limit">1</param>
-<param name="card">NB_WideCard</param>
-<param name="width">312</param>
-<definition>
-<control type="list" id="$PARAM[id]">
-<left>$PARAM[left]</left>
-<top>852</top>
-<width>$PARAM[width]</width>
-<height>181</height>
-<orientation>horizontal</orientation>
-<scrolltime tween="cubic" easing="out">250</scrolltime>
-<onleft>$PARAM[onleft]</onleft>
-<onright>$PARAM[onright]</onright>
-<onup>8500</onup>
-<ondown>noop</ondown>
-<visible>$PARAM[visible]</visible>
-<itemlayout width="324" height="181">
-<control type="group">
-<left>6</left>
-<top>6</top>
-<include>$PARAM[card]</include>
-</control>
-</itemlayout>
-<focusedlayout width="324" height="181">
-<control type="group">
-<left>6</left>
-<top>6</top>
-<include>$PARAM[card]</include>
-<control type="image">
-	<left>-6</left>
-	<top>-6</top>
-	<width>312</width>
-	<height>181</height>
-	<texture colordiffuse="nb_accent" border="24">zuhause/ui/frame.png</texture>
-	<visible>Control.HasFocus($PARAM[id])</visible>
-</control>
-</control>
-</focusedlayout>
-<content target="$PARAM[target]" limit="$PARAM[limit]">$PARAM[content]</content>
-</control>
-</definition>
-</include>
 <include name="NB_WeatherStrip">
 <definition>
 <control type="group">

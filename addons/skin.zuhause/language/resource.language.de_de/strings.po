@@ -18,16 +18,16 @@ msgstr ""
 "X-Generator: Weblate 5.2.1\n"
 
 msgctxt "Addon Summary"
-msgid "Your home with weather and seasonal photos"
-msgstr "Dein Zuhause mit Wetter und Jahreszeitenbildern"
+msgid "84 garden scenes and an optional Solcast solar forecast"
+msgstr "84 Gartenmotive und optionale Solarprognose von Solcast"
 
 msgctxt "Addon Description"
-msgid "Choose a garden or a panoramic view, or select a local photo for each season. The light changes with the time and weather. Includes the forecast, media controls, Frigate cameras and Home Assistant scenes from Nachtblau. Requires Kodi 21 or later."
-msgstr "Wähle die Gartenansicht, das Panorama oder für jede Jahreszeit ein eigenes Foto. Die Lichtstimmung folgt Tageszeit und Wetter. Wettervorhersage, Mediensteuerung, Frigate-Kameras und Home-Assistant-Szenen stammen aus Nachtblau. Für Kodi ab Version 21."
+msgid "Zuhause for Kodi 21 and later switches between 84 garden scenes according to season, weather and time of day. Under Home photos you can choose a panorama, assign your own photos or turn off the automatic changes. With Solcast 1.1.0 or later, the home screen shows your solar forecast below the weather."
+msgstr "Zuhause für Kodi ab Version 21 wechselt je nach Jahreszeit, Wetter und Tageszeit zwischen 84 Gartenmotiven. Unter Hausbilder kannst du ein Panorama wählen, eigene Fotos zuweisen oder die Automatik ausschalten. Mit Solcast ab Version 1.1.0 siehst du die Solarprognose auf der Startseite unter dem Wetter."
 
 msgctxt "Addon Disclaimer"
-msgid "Based on Nachtblau by HelixX23 and Estuary by Team Kodi. Unofficial skin."
-msgstr "Basiert auf Nachtblau von HelixX23 und Estuary von Team Kodi. Kein offizieller Kodi-Skin."
+msgid "Based on Nachtblau by HelixX23 and Estuary by Team Kodi. The garden scenes are artistically edited."
+msgstr "Basiert auf Nachtblau von HelixX23 und Estuary von Team Kodi. Die Gartenmotive sind künstlerisch bearbeitet."
 
 msgctxt "#31000"
 msgid "Now playing"
@@ -734,26 +734,6 @@ msgstr "System"
 
 # Zuhause
 
-msgctxt "#31700"
-msgid "Cameras"
-msgstr "Kameras"
-
-msgctxt "#31701"
-msgid "Light"
-msgstr "Licht"
-
-msgctxt "#31702"
-msgid "Cinema light"
-msgstr "Kinolicht"
-
-msgctxt "#31703"
-msgid "Normal light"
-msgstr "Normales Licht"
-
-msgctxt "#31704"
-msgid "Continue watching"
-msgstr "Weiterschauen"
-
 msgctxt "#31705"
 msgid "Feels like"
 msgstr "Gefühlt"
@@ -781,18 +761,6 @@ msgstr "Bilder"
 msgctxt "#31711"
 msgid "Set up the weather"
 msgstr "Wetter einrichten"
-
-msgctxt "#31712"
-msgid "Recently added"
-msgstr "Neu hinzugefügt"
-
-msgctxt "#31713"
-msgid "Cameras (Frigate)"
-msgstr "Kameras (Frigate)"
-
-msgctxt "#31714"
-msgid "Light (Home Assistant)"
-msgstr "Licht (Home Assistant)"
 
 msgctxt "#31715"
 msgid "Poster grid"
@@ -835,24 +803,48 @@ msgid "Winter · December to February"
 msgstr "Winter · Dezember bis Februar"
 
 msgctxt "#31725"
-msgid "Adjust light to weather and time of day"
-msgstr "Licht an Wetter und Tageszeit anpassen"
+msgid "Adapt the picture to weather and time of day"
+msgstr "Bild an Wetter und Tageszeit anpassen"
 
 msgctxt "#31726"
 msgid "Clear all four photo selections"
 msgstr "Alle vier Bildzuordnungen zurücksetzen"
 
 msgctxt "#31727"
-msgid "Choose a picture for each season. Unassigned seasons show the default photo. Resetting the selections keeps your files."
-msgstr "Wähle für jede Jahreszeit ein Bild. Ohne Zuordnung erscheint das Standardbild. Beim Zurücksetzen bleiben deine Dateien erhalten."
+msgid "By default, the garden view uses 84 scenes. Personal photos take priority each season. Turn off weather and time adjustments for the original photo."
+msgstr "Die Gartenansicht nutzt 84 Motive. Eigene Fotos haben in ihrer Jahreszeit Vorrang. Schalte die Anpassung an Wetter und Tageszeit aus, um das Originalfoto zu sehen."
 
 msgctxt "#31728"
-msgid "Default photo"
-msgstr "Standardbild"
+msgid "Automatic"
+msgstr "Automatisch"
 
 msgctxt "#31729"
 msgid "Custom photo"
 msgstr "Eigenes Bild"
+
+msgctxt "#31730"
+msgid "Panorama"
+msgstr "Panorama"
+
+msgctxt "#31731"
+msgid "Garden photo"
+msgstr "Gartenfoto"
+
+msgctxt "#31732"
+msgid "Solcast · Solar forecast"
+msgstr "Solcast · Solarprognose"
+
+msgctxt "#31733"
+msgid "Press OK to install Solcast. The forecast needs version 1.1.0 or later."
+msgstr "Mit OK installierst du Solcast. Die Prognose benötigt Version 1.1.0 oder neuer."
+
+msgctxt "#31734"
+msgid "Press OK to enable Solcast and show your solar forecast."
+msgstr "Mit OK aktivierst du Solcast für deine Solarprognose."
+
+msgctxt "#31735"
+msgid "No forecast yet. Press OK to open Solcast. The home screen needs version 1.1.0 or later."
+msgstr "Noch keine Prognose. OK öffnet Solcast. Die Startseite benötigt Solcast ab Version 1.1.0."
 
 #~ msgctxt "#31612"
 #~ msgid "Add version"

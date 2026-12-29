@@ -1,4 +1,4 @@
-# Solcast · Solarprognose 1.1.0
+# Solcast · Solarprognose 1.1.1
 
 Inoffizielles Programm-Add-on für private Solcast-Hobbykonten. Das deutschsprachige Dashboard ist für Kodi 20 und neuer ausgelegt. Die ZIP-Datei enthält das Add-on mit Python-Quelltext, Hintergrunddienst und Grafiken. Es gibt keine zusätzlichen Add-on-Abhängigkeiten.
 
@@ -21,9 +21,9 @@ Das Schlüsselfeld ist maskiert. Kodi kann Einstellungen im lokalen Profil im Kl
 | OK oder Kontextmenü | Status, manuelle Prognose, Einstellungen oder heutige Ansicht öffnen |
 | Zurück | Dashboard schließen |
 
-## Auf der Startseite von Zuhause – Vorschau
+## Auf der Startseite von Zuhause
 
-Aktualisiere den Vorschau-Skin und Solcast jeweils auf mindestens **1.1.0**. Nach der Einrichtung erscheint die Prognose unter dem Wetter. Drücke im Seitenmenü **Rechts** oder beim Wetter **Runter** und dann **OK**, um alle sieben Tage zu sehen. Mit **Zurück** kommst du zur Startseite.
+Verwende den Skin **Zuhause** und Solcast jeweils ab Version **1.1.0**. Nach der Einrichtung erscheint die Prognose unter dem Wetter. Drücke im Seitenmenü **Rechts** oder beim Wetter **Runter** und dann **OK**, um alle sieben Tage zu sehen. Mit **Zurück** kommst du zur Startseite.
 
 Links stehen die erwarteten Erträge für heute und morgen. Fehlen die ersten Stunden, zeigt **Heute noch erwartet** den Rest des Tages, sofern dafür vollständige Daten vorliegen. Die Kurven in der Mitte zeigen die Leistung in kW. Bei zwei Dachflächen steht Weiß für die Summe, Gold und Türkis für die einzelnen Flächen. Rechts siehst du die geschätzte Leistung und die Erträge je Dachfläche. Nach der letzten produktiven halben Stunde erscheint dort bei vollständigen Daten die Tagesspitze. Bei einer Dachfläche zeigt die Leiste eine goldene Kurve und rechts zusätzlich die Spitze und den Restertrag.
 

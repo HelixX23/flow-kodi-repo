@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.zuhause" version="1.0.0" name="Zuhause" provider-name="HelixX23">
+<addon id="skin.zuhause" version="1.1.1" name="Zuhause" provider-name="HelixX23">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -15,15 +15,15 @@
 	</extension>
 	<extension point="xbmc.addon.metadata">
 		<platform>all</platform>
-		<summary lang="de_DE">Dein Zuhause mit Wetter und Jahreszeitenbildern</summary>
-		<summary lang="en_GB">Your home with weather and seasonal photos</summary>
-		<description lang="de_DE">Wähle die Gartenansicht, das Panorama oder für jede Jahreszeit ein eigenes Foto. Die Lichtstimmung folgt Tageszeit und Wetter. Wettervorhersage, Mediensteuerung, Frigate-Kameras und Home-Assistant-Szenen stammen aus Nachtblau. Für Kodi ab Version 21.</description>
-		<description lang="en_GB">Choose a garden or a panoramic view, or select a local photo for each season. The light changes with the time and weather. Includes the forecast, media controls, Frigate cameras and Home Assistant scenes from Nachtblau. Requires Kodi 21 or later.</description>
-		<disclaimer lang="de_DE">Basiert auf Nachtblau von HelixX23 und Estuary von Team Kodi. Kein offizieller Kodi-Skin.</disclaimer>
-		<disclaimer lang="en_GB">Based on Nachtblau by HelixX23 and Estuary by Team Kodi. Unofficial skin.</disclaimer>
+		<summary lang="de_DE">84 Gartenmotive und optionale Solarprognose von Solcast</summary>
+		<summary lang="en_GB">84 garden scenes and an optional Solcast solar forecast</summary>
+		<description lang="de_DE">Zuhause für Kodi ab Version 21 wechselt je nach Jahreszeit, Wetter und Tageszeit zwischen 84 Gartenmotiven. Unter Hausbilder kannst du ein Panorama wählen, eigene Fotos zuweisen oder die Automatik ausschalten. Mit Solcast ab Version 1.1.0 siehst du die Solarprognose auf der Startseite unter dem Wetter.</description>
+		<description lang="en_GB">Zuhause for Kodi 21 and later switches between 84 garden scenes according to season, weather and time of day. Under Home photos you can choose a panorama, assign your own photos or turn off the automatic changes. With Solcast 1.1.0 or later, the home screen shows your solar forecast below the weather.</description>
+		<disclaimer lang="de_DE">Basiert auf Nachtblau von HelixX23 und Estuary von Team Kodi. Die Gartenmotive sind künstlerisch bearbeitet.</disclaimer>
+		<disclaimer lang="en_GB">Based on Nachtblau by HelixX23 and Estuary by Team Kodi. The garden scenes are artistically edited.</disclaimer>
 		<license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0</license>
 		<source>https://github.com/HelixX23/flow-kodi-repo</source>
-		<news>1.0.0 – Zwei Hausansichten, vier frei belegbare Jahreszeiten und Lichtstimmung nach Wetter und Tageszeit.</news>
+		<news>1.1.1 – Zuhause übernimmt die 84 Gartenmotive und die Solarprognose aus der Vorschau. Deine Hausbilder bleiben zugeordnet. Mit Solcast ab Version 1.1.0 siehst du die Prognose unter dem Wetter. OK öffnet die Sieben-Tage-Ansicht.</news>
 		<assets>
 			<icon>resources/icon.png</icon>
 			<fanart>resources/fanart.jpg</fanart>

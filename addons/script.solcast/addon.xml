@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.solcast" name="Solcast · Solarprognose" version="1.1.0" provider-name="Zuhause">
+<addon id="script.solcast" name="Solcast · Solarprognose" version="1.1.1" provider-name="Zuhause">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -10,13 +10,13 @@
   <extension point="xbmc.addon.metadata">
     <summary lang="de_DE">Solarprognose für eine oder zwei Dachflächen mit 7-Tage-Übersicht</summary>
     <summary lang="en_GB">German solar dashboard and seven-day forecast for one or two roof arrays</summary>
-    <description lang="de_DE">Inoffizielles Solcast-Dashboard für private PV-Anlagen. Zeigt geschätzte Leistung, Tagesertrag, Restprognose und Spitzenzeiten. Daten kommen aus dem eigenen Solcast-Hobbykonto. Einstellbares Tagesbudget von 0 bis 10 Anfragen je Kodi-Profil. OK öffnet das Menü. Links und rechts wechseln den Tag, oben und unten die Dachfläche. Zuhause – Vorschau zeigt die Prognose ab Version 1.1.0 auch auf der Startseite.</description>
-    <description lang="en_GB">Unofficial Solcast dashboard for home solar forecasts, in German. Enter your own Solcast Hobbyist key and site IDs. The configurable budget limits this Kodi profile to 0–10 requests per UTC day. OK opens the menu. Left and right change the day, up and down switch arrays. Zuhause – Vorschau 1.1.0 and later can also show the forecast on the home screen.</description>
+    <description lang="de_DE">Inoffizielles Solcast-Dashboard für private PV-Anlagen. Zeigt geschätzte Leistung, Tagesertrag, Restprognose und Spitzenzeiten. Daten kommen aus dem eigenen Solcast-Hobbykonto. Einstellbares Tagesbudget von 0 bis 10 Anfragen je Kodi-Profil. OK öffnet das Menü. Links und rechts wechseln den Tag, oben und unten die Dachfläche. Im Skin Zuhause ab Version 1.1.0 erscheint die Prognose auch auf der Startseite.</description>
+    <description lang="en_GB">Unofficial Solcast dashboard for home solar forecasts, in German. Enter your own Solcast Hobbyist key and site IDs. The configurable budget limits this Kodi profile to 0–10 requests per UTC day. OK opens the menu. Left and right change the day, up and down switch arrays. The Zuhause skin can also show the forecast on the home screen starting with version 1.1.0.</description>
     <disclaimer lang="de_DE">Solcast liefert Schätzwerte. Keine Wechselrichter-Messung. Alle Geräte und Apps teilen sich das Kontolimit. Kodi kann den Schlüssel im lokalen Profil im Klartext speichern.</disclaimer>
     <disclaimer lang="en_GB">Solcast values are estimates. All devices and apps share the account allowance. Kodi may store your key in plain text in the local profile.</disclaimer>
     <platform>all</platform>
     <source>https://github.com/HelixX23/flow-kodi-repo</source>
-    <news>1.1.0 – Zuhause – Vorschau zeigt ab Version 1.1.0 die Tageskurven und Ertragsprognose direkt unter dem Wetter. Dafür nutzt der Dienst die bereits gespeicherten Daten. Mit OK öffnest du die Sieben-Tage-Ansicht.</news>
+    <news>1.1.1 – Beschreibung und Anleitung verwenden den neuen Skin-Namen Zuhause. Abrufe, Prognosen und Einstellungen bleiben unverändert.</news>
     <assets>
       <icon>icon.png</icon>
       <screenshot>resources/screenshot.jpg</screenshot>
