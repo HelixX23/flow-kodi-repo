@@ -1,0 +1,722 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<defaultcontrol>9000</defaultcontrol>
+	<backgroundcolor>background</backgroundcolor>
+	<!-- Die Kamerabilder werden bei jedem Öffnen der Startseite neu geholt -->
+	<onload>SetProperty(nb_opened,$INFO[System.Time(hh:mm:ss)],home)</onload>
+	<controls>
+		<control type="group">
+			<visible>!Player.HasVideo</visible>
+			<animation effect="fade" time="300">VisibleChange</animation>
+			<!-- Motiv rechts neben den Wetterdaten, mit Platz für die Vorhersage darunter. -->
+			<control type="image">
+				<left>480</left>
+				<top>-94</top>
+				<width>1440</width>
+				<height>810</height>
+				<texture background="true" fallback="zuhause/bg/garten.jpg" colordiffuse="$VAR[ZH_WeatherTone]">$VAR[NB_WeatherBackground]</texture>
+				<aspectratio>scale</aspectratio>
+				<fadetime>800</fadetime>
+			</control>
+			<control type="image">
+				<left>480</left>
+				<top>0</top>
+				<width>1440</width>
+				<height>716</height>
+				<visible>!Skin.HasSetting(zh_neutral) + [$EXP[nb_dusk] | $EXP[nb_night]]</visible>
+				<texture colordiffuse="$VAR[ZH_Light]">colors/white.png</texture>
+			</control>
+			<control type="group">
+				<top>0</top>
+				<visible>Skin.HasSetting(nb_motion) + [$EXP[nb_snow]]</visible>
+				<animation effect="slide" start="0,0" end="0,1080" time="16000" loop="true" condition="Skin.HasSetting(nb_motion)">Conditional</animation>
+				<control type="image">
+					<left>0</left>
+					<top>-1080</top>
+					<width>1920</width>
+					<height>1080</height>
+					<texture>zuhause/bg/flocken.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>1920</width>
+					<height>1080</height>
+					<texture>zuhause/bg/flocken.png</texture>
+				</control>
+			</control>
+			<control type="group">
+				<top>0</top>
+				<visible>Skin.HasSetting(nb_motion) + [$EXP[nb_rain] | $EXP[nb_storm]]</visible>
+				<animation effect="slide" start="0,0" end="0,1080" time="1100" loop="true" condition="Skin.HasSetting(nb_motion)">Conditional</animation>
+				<control type="image">
+					<left>0</left>
+					<top>-1080</top>
+					<width>1920</width>
+					<height>1080</height>
+					<texture>zuhause/bg/tropfen.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>1920</width>
+					<height>1080</height>
+					<texture>zuhause/bg/tropfen.png</texture>
+				</control>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<texture>zuhause/ui/lesbarkeit.png</texture>
+			</control>
+		</control>
+		<control type="group">
+			<visible>Player.HasVideo</visible>
+			<control type="videowindow">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<texture colordiffuse="C006131D">colors/white.png</texture>
+			</control>
+		</control>
+		<control type="group">
+			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
+			<!-- Uhr, ohne Wetter steht sie groß links -->
+			<control type="label">
+				<left>1240</left>
+				<top>44</top>
+				<width>600</width>
+				<height>60</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>nb_title</font>
+				<textcolor>nb_text</textcolor>
+				<label>$INFO[System.Time]</label>
+				<visible>$EXP[nb_weather]</visible>
+			</control>
+			<control type="label">
+				<left>1040</left>
+				<top>112</top>
+				<width>800</width>
+				<height>38</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>nb_text28</font>
+				<textcolor>nb_soft</textcolor>
+				<label>$INFO[System.Date(DDDD)], $INFO[System.Date(d)]. $INFO[System.Date(MMMM)]</label>
+			</control>
+			<!-- Wetter jetzt -->
+			<control type="group">
+				<visible>$EXP[nb_weather]</visible>
+				<control type="label">
+					<left>190</left>
+					<top>60</top>
+					<width>1000</width>
+					<height>250</height>
+					<align>left</align>
+					<aligny>center</aligny>
+					<font>nb_temperature</font>
+					<textcolor>nb_text</textcolor>
+					<label>$INFO[Window(weather).Property(Current.Temperature)]°</label>
+				</control>
+				<control type="image">
+					<left>200</left>
+					<top>322</top>
+					<width>72</width>
+					<height>72</height>
+					<texture>$VAR[NB_CurrentIcon]</texture>
+				</control>
+				<control type="label">
+					<left>292</left>
+					<top>322</top>
+					<width>960</width>
+					<height>72</height>
+					<align>left</align>
+					<aligny>center</aligny>
+					<font>nb_heading</font>
+					<textcolor>nb_text</textcolor>
+					<label>$INFO[Weather.Conditions]</label>
+				</control>
+				<control type="label">
+					<left>200</left>
+					<top>412</top>
+					<width>1100</width>
+					<height>42</height>
+					<align>left</align>
+					<aligny>center</aligny>
+					<font>nb_text32</font>
+					<textcolor>nb_soft</textcolor>
+					<label>$INFO[Window(weather).Property(Current.FeelsLike),$LOCALIZE[31705] ,°]$INFO[Window(weather).Property(Current.Wind),  ·  $LOCALIZE[31706]: ]</label>
+				</control>
+				<include>NB_WeatherStrip</include>
+			</control>
+			<control type="group">
+				<visible>!$EXP[nb_weather]</visible>
+				<control type="label">
+					<left>190</left>
+					<top>60</top>
+					<width>1100</width>
+					<height>250</height>
+					<align>left</align>
+					<aligny>center</aligny>
+					<font>nb_temperature</font>
+					<textcolor>nb_text</textcolor>
+					<label>$INFO[System.Time]</label>
+				</control>
+				<control type="textbox">
+					<left>200</left>
+					<top>330</top>
+					<width>900</width>
+					<height>100</height>
+					<font>nb_text32</font>
+					<textcolor>nb_soft</textcolor>
+					<label>$LOCALIZE[31716]</label>
+					<visible>String.IsEmpty(Weather.Plugin)</visible>
+				</control>
+			</control>
+			<control type="button" id="8500">
+				<left>170</left>
+				<top>578</top>
+				<width>1690</width>
+				<height>212</height>
+				<label></label>
+				<texturefocus colordiffuse="nb_accent" border="24">zuhause/ui/frame.png</texturefocus>
+				<texturenofocus />
+				<onclick condition="!String.IsEmpty(Weather.Plugin)">ActivateWindow(weather)</onclick>
+				<onclick condition="String.IsEmpty(Weather.Plugin)">ActivateWindow(servicesettings,weather)</onclick>
+				<onleft>9000</onleft>
+				<onright>9000</onright>
+				<onup>noop</onup>
+				<ondown>5000</ondown>
+			</control>
+			<control type="label">
+				<left>200</left>
+				<top>578</top>
+				<width>1600</width>
+				<height>212</height>
+				<align>left</align>
+				<aligny>center</aligny>
+				<font>nb_text32</font>
+				<textcolor>nb_text</textcolor>
+				<label>$LOCALIZE[31711]</label>
+				<visible>String.IsEmpty(Weather.Plugin)</visible>
+			</control>
+			<!-- Weiterschauen, daneben Kameras, sonst Favoriten -->
+			<control type="label">
+				<left>200</left>
+				<top>800</top>
+				<width>300</width>
+				<height>40</height>
+				<align>left</align>
+				<aligny>center</aligny>
+				<font>nb_text28</font>
+				<textcolor>nb_text</textcolor>
+				<label>$LOCALIZE[31704]</label>
+				<visible>$EXP[nb_continue]</visible>
+			</control>
+			<control type="label">
+				<left>200</left>
+				<top>800</top>
+				<width>300</width>
+				<height>40</height>
+				<align>left</align>
+				<aligny>center</aligny>
+				<font>nb_text28</font>
+				<textcolor>nb_text</textcolor>
+				<label>$LOCALIZE[10134]</label>
+				<visible>!$EXP[nb_continue] + [[!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)] | [$EXP[nb_no_pictures] + [Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0)]]]</visible>
+			</control>
+			<control type="label">
+				<left>524</left>
+				<top>800</top>
+				<width>900</width>
+				<height>40</height>
+				<align>left</align>
+				<aligny>center</aligny>
+				<font>nb_text28</font>
+				<textcolor>nb_text</textcolor>
+				<label>$LOCALIZE[31700]</label>
+				<visible>!$EXP[nb_no_pictures]</visible>
+			</control>
+			<control type="label">
+				<left>524</left>
+				<top>800</top>
+				<width>900</width>
+				<height>40</height>
+				<align>left</align>
+				<aligny>center</aligny>
+				<font>nb_text28</font>
+				<textcolor>nb_text</textcolor>
+				<label>$LOCALIZE[10134]</label>
+				<visible>$EXP[nb_no_pictures] + $EXP[nb_continue] + [Integer.IsGreater(Container(5210).NumItems,0) | Integer.IsGreater(Container(5212).NumItems,0)]</visible>
+			</control>
+			<control type="label">
+				<left>524</left>
+				<top>800</top>
+				<width>900</width>
+				<height>40</height>
+				<align>left</align>
+				<aligny>center</aligny>
+				<font>nb_text28</font>
+				<textcolor>nb_text</textcolor>
+				<label>$LOCALIZE[31712]</label>
+				<visible>$EXP[nb_no_pictures] + $EXP[nb_continue] + ![Integer.IsGreater(Container(5210).NumItems,0) | Integer.IsGreater(Container(5212).NumItems,0)] + [Integer.IsGreater(Container(5211).NumItems,0) | Integer.IsGreater(Container(5213).NumItems,0)]</visible>
+			</control>
+			<control type="label">
+				<left>200</left>
+				<top>800</top>
+				<width>900</width>
+				<height>40</height>
+				<align>left</align>
+				<aligny>center</aligny>
+				<font>nb_text28</font>
+				<textcolor>nb_text</textcolor>
+				<label>$LOCALIZE[31712]</label>
+				<visible>$EXP[nb_no_pictures] + !$EXP[nb_continue] + ![Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0)] + [Integer.IsGreater(Container(5215).NumItems,0) | Integer.IsGreater(Container(5217).NumItems,0)]</visible>
+			</control>
+			<control type="label">
+				<left>1496</left>
+				<top>800</top>
+				<width>344</width>
+				<height>40</height>
+				<align>left</align>
+				<aligny>center</aligny>
+				<font>nb_text28</font>
+				<textcolor>nb_text</textcolor>
+				<label>$LOCALIZE[31701]</label>
+				<visible>$EXP[nb_light]</visible>
+			</control>
+			<control type="group" id="5000">
+				<control type="group" id="5100">
+					<include content="NB_WideList">
+						<param name="id" value="5101" />
+						<param name="left" value="194" />
+						<param name="onleft" value="9000" />
+						<param name="onright" value="5200" />
+						<param name="content" value="special://skin/playlists/weiterschauen_filme.xsp" />
+						<param name="visible" value="true" />
+						<param name="limit" value="1" />
+						<param name="width" value="312" />
+						<param name="target" value="videos" />
+						<param name="card" value="NB_WideCard" />
+					</include>
+					<include content="NB_WideList">
+						<param name="id" value="5102" />
+						<param name="left" value="194" />
+						<param name="onleft" value="9000" />
+						<param name="onright" value="5200" />
+						<param name="content" value="special://skin/playlists/weiterschauen_folgen.xsp" />
+						<param name="visible" value="!Integer.IsGreater(Container(5101).NumItems,0)" />
+						<param name="limit" value="1" />
+						<param name="width" value="312" />
+						<param name="target" value="videos" />
+						<param name="card" value="NB_WideCard" />
+					</include>
+					<include content="NB_WideList">
+						<param name="id" value="5103" />
+						<param name="left" value="194" />
+						<param name="onleft" value="9000" />
+						<param name="onright" value="5200" />
+						<param name="content" value="favourites://" />
+						<param name="visible" value="!$EXP[nb_continue] + !$EXP[nb_no_pictures]" />
+						<param name="limit" value="1" />
+						<param name="width" value="312" />
+						<param name="target" value="videos" />
+						<param name="card" value="NB_FavouriteCard" />
+					</include>
+				</control>
+				<control type="group" id="5200">
+					<include content="NB_WideList">
+						<param name="id" value="5201" />
+						<param name="left" value="518" />
+						<param name="onleft" value="5100" />
+						<param name="onright" value="5300" />
+						<param name="content" value="plugin://script.service.frigate.overlay/?live=1&amp;quiet=1&amp;at=$INFO[Window(home).Property(nb_opened)]" />
+						<param name="visible" value="$EXP[nb_cameras]" />
+						<param name="limit" value="12" />
+						<param name="width" value="972" />
+						<param name="target" value="videos" />
+						<param name="card" value="NB_WideCard" />
+					</include>
+					<include content="NB_WideList">
+						<param name="id" value="5210" />
+						<param name="left" value="518" />
+						<param name="onleft" value="5100" />
+						<param name="onright" value="5300" />
+						<param name="content" value="favourites://" />
+						<param name="visible" value="$EXP[nb_no_pictures] + $EXP[nb_continue] + $EXP[nb_light]" />
+						<param name="limit" value="20" />
+						<param name="width" value="972" />
+						<param name="target" value="videos" />
+						<param name="card" value="NB_FavouriteCard" />
+					</include>
+					<include content="NB_WideList">
+						<param name="id" value="5211" />
+						<param name="left" value="518" />
+						<param name="onleft" value="5100" />
+						<param name="onright" value="5300" />
+						<param name="content" value="videodb://recentlyaddedmovies/" />
+						<param name="visible" value="$EXP[nb_no_pictures] + $EXP[nb_continue] + $EXP[nb_light] + !Integer.IsGreater(Container(5210).NumItems,0) + !Container(5210).IsUpdating" />
+						<param name="limit" value="12" />
+						<param name="width" value="972" />
+						<param name="target" value="videos" />
+						<param name="card" value="NB_WideCard" />
+					</include>
+					<include content="NB_WideList">
+						<param name="id" value="5212" />
+						<param name="left" value="518" />
+						<param name="onleft" value="5100" />
+						<param name="onright" value="9000" />
+						<param name="content" value="favourites://" />
+						<param name="visible" value="$EXP[nb_no_pictures] + $EXP[nb_continue] + !$EXP[nb_light]" />
+						<param name="limit" value="20" />
+						<param name="width" value="1296" />
+						<param name="target" value="videos" />
+						<param name="card" value="NB_FavouriteCard" />
+					</include>
+					<include content="NB_WideList">
+						<param name="id" value="5213" />
+						<param name="left" value="518" />
+						<param name="onleft" value="5100" />
+						<param name="onright" value="9000" />
+						<param name="content" value="videodb://recentlyaddedmovies/" />
+						<param name="visible" value="$EXP[nb_no_pictures] + $EXP[nb_continue] + !$EXP[nb_light] + !Integer.IsGreater(Container(5212).NumItems,0) + !Container(5212).IsUpdating" />
+						<param name="limit" value="12" />
+						<param name="width" value="1296" />
+						<param name="target" value="videos" />
+						<param name="card" value="NB_WideCard" />
+					</include>
+					<include content="NB_WideList">
+						<param name="id" value="5214" />
+						<param name="left" value="194" />
+						<param name="onleft" value="9000" />
+						<param name="onright" value="5300" />
+						<param name="content" value="favourites://" />
+						<param name="visible" value="$EXP[nb_no_pictures] + !$EXP[nb_continue] + $EXP[nb_light]" />
+						<param name="limit" value="20" />
+						<param name="width" value="1296" />
+						<param name="target" value="videos" />
+						<param name="card" value="NB_FavouriteCard" />
+					</include>
+					<include content="NB_WideList">
+						<param name="id" value="5215" />
+						<param name="left" value="194" />
+						<param name="onleft" value="9000" />
+						<param name="onright" value="5300" />
+						<param name="content" value="videodb://recentlyaddedmovies/" />
+						<param name="visible" value="$EXP[nb_no_pictures] + !$EXP[nb_continue] + $EXP[nb_light] + !Integer.IsGreater(Container(5214).NumItems,0) + !Container(5214).IsUpdating" />
+						<param name="limit" value="12" />
+						<param name="width" value="1296" />
+						<param name="target" value="videos" />
+						<param name="card" value="NB_WideCard" />
+					</include>
+					<include content="NB_WideList">
+						<param name="id" value="5216" />
+						<param name="left" value="194" />
+						<param name="onleft" value="9000" />
+						<param name="onright" value="9000" />
+						<param name="content" value="favourites://" />
+						<param name="visible" value="$EXP[nb_no_pictures] + !$EXP[nb_continue] + !$EXP[nb_light]" />
+						<param name="limit" value="20" />
+						<param name="width" value="1620" />
+						<param name="target" value="videos" />
+						<param name="card" value="NB_FavouriteCard" />
+					</include>
+					<include content="NB_WideList">
+						<param name="id" value="5217" />
+						<param name="left" value="194" />
+						<param name="onleft" value="9000" />
+						<param name="onright" value="9000" />
+						<param name="content" value="videodb://recentlyaddedmovies/" />
+						<param name="visible" value="$EXP[nb_no_pictures] + !$EXP[nb_continue] + !$EXP[nb_light] + !Integer.IsGreater(Container(5216).NumItems,0) + !Container(5216).IsUpdating" />
+						<param name="limit" value="12" />
+						<param name="width" value="1620" />
+						<param name="target" value="videos" />
+						<param name="card" value="NB_WideCard" />
+					</include>
+				</control>
+				<control type="group" id="5300">
+					<visible>$EXP[nb_light]</visible>
+					<control type="group">
+						<left>1496</left>
+						<top>858</top>
+						<width>344</width>
+						<height>79</height>
+						<control type="button" id="5301">
+							<left>0</left>
+							<top>0</top>
+							<width>344</width>
+							<height>79</height>
+							<label></label>
+							<texturefocus colordiffuse="nb_card" border="16">zuhause/ui/card.png</texturefocus>
+							<texturenofocus colordiffuse="nb_card" border="16">zuhause/ui/card.png</texturenofocus>
+							<onclick>RunScript(script.homeassistant.scene,cinema)</onclick>
+							<onleft>5200</onleft>
+							<onright>9000</onright>
+							<onup>8500</onup>
+							<ondown>5302</ondown>
+						</control>
+						<control type="image">
+							<left>20</left>
+							<top>18</top>
+							<width>42</width>
+							<height>42</height>
+							<texture colordiffuse="nb_warm">zuhause/icons/bulb-filled.png</texture>
+						</control>
+						<control type="label">
+							<left>80</left>
+							<top>0</top>
+							<width>256</width>
+							<height>79</height>
+							<align>left</align>
+							<aligny>center</aligny>
+							<font>nb_text28</font>
+							<textcolor>nb_text</textcolor>
+							<label>$LOCALIZE[31702]</label>
+						</control>
+						<control type="image">
+							<left>-6</left>
+							<top>-6</top>
+							<width>356</width>
+							<height>91</height>
+							<texture colordiffuse="nb_accent" border="24">zuhause/ui/frame.png</texture>
+							<visible>Control.HasFocus(5301)</visible>
+						</control>
+					</control>
+					<control type="group">
+						<left>1496</left>
+						<top>948</top>
+						<width>344</width>
+						<height>79</height>
+						<control type="button" id="5302">
+							<left>0</left>
+							<top>0</top>
+							<width>344</width>
+							<height>79</height>
+							<label></label>
+							<texturefocus colordiffuse="nb_card" border="16">zuhause/ui/card.png</texturefocus>
+							<texturenofocus colordiffuse="nb_card" border="16">zuhause/ui/card.png</texturenofocus>
+							<onclick>RunScript(script.homeassistant.scene,normal)</onclick>
+							<onleft>5200</onleft>
+							<onright>9000</onright>
+							<onup>5301</onup>
+							<ondown>noop</ondown>
+						</control>
+						<control type="image">
+							<left>20</left>
+							<top>18</top>
+							<width>42</width>
+							<height>42</height>
+							<texture colordiffuse="nb_text">zuhause/icons/bulb-filled.png</texture>
+						</control>
+						<control type="label">
+							<left>80</left>
+							<top>0</top>
+							<width>256</width>
+							<height>79</height>
+							<align>left</align>
+							<aligny>center</aligny>
+							<font>nb_text28</font>
+							<textcolor>nb_text</textcolor>
+							<label>$LOCALIZE[31703]</label>
+						</control>
+						<control type="image">
+							<left>-6</left>
+							<top>-6</top>
+							<width>356</width>
+							<height>91</height>
+							<texture colordiffuse="nb_accent" border="24">zuhause/ui/frame.png</texture>
+							<visible>Control.HasFocus(5302)</visible>
+						</control>
+					</control>
+				</control>
+			</control>
+			<!-- Menü -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>132</width>
+				<height>1080</height>
+				<texture colordiffuse="nb_rail">colors/white.png</texture>
+			</control>
+			<control type="image">
+				<left>28</left>
+				<top>24</top>
+				<width>76</width>
+				<height>72</height>
+				<texture colordiffuse="nb_active" border="24">zuhause/ui/pill.png</texture>
+				<visible>!Player.HasMedia</visible>
+			</control>
+			<control type="group" id="9000">
+				<control type="grouplist" id="9100">
+					<left>28</left>
+					<top>24</top>
+					<width>500</width>
+					<height>860</height>
+					<orientation>vertical</orientation>
+					<itemgap>4</itemgap>
+					<onright condition="[$EXP[nb_continue] | [!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)]]">5100</onright>
+					<onright condition="![$EXP[nb_continue] | [!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)]] + [!$EXP[nb_no_pictures] | [Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0) | Integer.IsGreater(Container(5215).NumItems,0) | Integer.IsGreater(Container(5217).NumItems,0)]]">5200</onright>
+					<onright condition="![$EXP[nb_continue] | [!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)]] + ![!$EXP[nb_no_pictures] | [Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0) | Integer.IsGreater(Container(5215).NumItems,0) | Integer.IsGreater(Container(5217).NumItems,0)]]">5000</onright>
+					<onleft>noop</onleft>
+					<onup>9022</onup>
+					<ondown>9021</ondown>
+					<include content="NB_RailButton">
+						<param name="id" value="9014" />
+						<param name="label" value="" />
+						<param name="icon" value="zuhause/icons/home.png" />
+						<param name="onclick" value="Weather.Refresh" />
+						<param name="visible" value="!Player.HasMedia" />
+						<param name="width" value="76" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9001" />
+						<param name="label" value="$LOCALIZE[31707]" />
+						<param name="icon" value="zuhause/icons/player-play.png" />
+						<param name="onclick" value="Fullscreen" />
+						<param name="visible" value="Player.HasMedia" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9002" />
+						<param name="label" value="$LOCALIZE[31717]" />
+						<param name="icon" value="zuhause/icons/search.png" />
+						<param name="onclick" value="ActivateWindow(1107)" />
+						<param name="visible" value="true" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9003" />
+						<param name="label" value="$LOCALIZE[342]" />
+						<param name="icon" value="zuhause/icons/movie.png" />
+						<param name="onclick" value="ActivateWindow(Videos,videodb://movies/titles/,return)" />
+						<param name="visible" value="Library.HasContent(movies) + !Skin.HasSetting(HomeMenuNoMovieButton)" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9004" />
+						<param name="label" value="$LOCALIZE[342]" />
+						<param name="icon" value="zuhause/icons/movie.png" />
+						<param name="onclick" value="ActivateWindow(Videos,sources://video/,return)" />
+						<param name="visible" value="!Library.HasContent(movies) + !Skin.HasSetting(HomeMenuNoMovieButton)" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9005" />
+						<param name="label" value="$LOCALIZE[20343]" />
+						<param name="icon" value="zuhause/icons/device-tv.png" />
+						<param name="onclick" value="ActivateWindow(Videos,videodb://tvshows/titles/,return)" />
+						<param name="visible" value="Library.HasContent(tvshows) + !Skin.HasSetting(HomeMenuNoTVShowButton)" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9006" />
+						<param name="label" value="$LOCALIZE[19020]" />
+						<param name="icon" value="zuhause/icons/broadcast.png" />
+						<param name="onclick" value="ActivateWindow(TVChannels)" />
+						<param name="visible" value="System.HasPVRAddon + !Skin.HasSetting(HomeMenuNoTVButton)" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9007" />
+						<param name="label" value="$LOCALIZE[2]" />
+						<param name="icon" value="zuhause/icons/music.png" />
+						<param name="onclick" value="ActivateWindow(Music,root,return)" />
+						<param name="visible" value="!Skin.HasSetting(HomeMenuNoMusicButton)" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9008" />
+						<param name="label" value="$LOCALIZE[31709]" />
+						<param name="icon" value="zuhause/icons/folder.png" />
+						<param name="onclick" value="ActivateWindow(Videos,root)" />
+						<param name="visible" value="Skin.HasSetting(nb_show_videos)" />
+						<param name="width" value="480" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9009" />
+						<param name="label" value="$LOCALIZE[31710]" />
+						<param name="icon" value="zuhause/icons/photo.png" />
+						<param name="onclick" value="ActivateWindow(Pictures)" />
+						<param name="visible" value="Skin.HasSetting(nb_show_pictures)" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9010" />
+						<param name="label" value="$LOCALIZE[31700]" />
+						<param name="icon" value="zuhause/icons/device-cctv.png" />
+						<param name="onclick" value="RunScript(script.service.frigate.overlay,overview)" />
+						<param name="visible" value="$EXP[nb_cameras]" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9011" />
+						<param name="label" value="$LOCALIZE[31701]" />
+						<param name="icon" value="zuhause/icons/bulb.png" />
+						<param name="onclick" value="RunScript(script.homeassistant.scene)" />
+						<param name="visible" value="$EXP[nb_light]" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9012" />
+						<param name="label" value="$LOCALIZE[24001]" />
+						<param name="icon" value="zuhause/icons/puzzle.png" />
+						<param name="onclick" value="ActivateWindow(1100)" />
+						<param name="visible" value="!Skin.HasSetting(HomeMenuNoProgramsButton)" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9013" />
+						<param name="label" value="$LOCALIZE[10134]" />
+						<param name="icon" value="zuhause/icons/star.png" />
+						<param name="onclick" value="ActivateWindow(favouritesbrowser)" />
+						<param name="visible" value="!Skin.HasSetting(HomeMenuNoFavButton)" />
+					</include>
+				</control>
+				<control type="grouplist" id="9200">
+					<left>28</left>
+					<top>908</top>
+					<width>400</width>
+					<height>152</height>
+					<orientation>vertical</orientation>
+					<itemgap>4</itemgap>
+					<onright condition="[$EXP[nb_continue] | [!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)]]">5100</onright>
+					<onright condition="![$EXP[nb_continue] | [!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)]] + [!$EXP[nb_no_pictures] | [Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0) | Integer.IsGreater(Container(5215).NumItems,0) | Integer.IsGreater(Container(5217).NumItems,0)]]">5200</onright>
+					<onright condition="![$EXP[nb_continue] | [!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)]] + ![!$EXP[nb_no_pictures] | [Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0) | Integer.IsGreater(Container(5215).NumItems,0) | Integer.IsGreater(Container(5217).NumItems,0)]]">5000</onright>
+					<onleft>noop</onleft>
+					<onup>9100</onup>
+					<ondown condition="Player.HasMedia">9001</ondown>
+					<ondown condition="!Player.HasMedia">9014</ondown>
+					<include content="NB_RailButton">
+						<param name="id" value="9021" />
+						<param name="label" value="$LOCALIZE[5]" />
+						<param name="icon" value="zuhause/icons/settings.png" />
+						<param name="onclick" value="ActivateWindow(settings)" />
+						<param name="visible" value="true" />
+					</include>
+					<include content="NB_RailButton">
+						<param name="id" value="9022" />
+						<param name="label" value="$LOCALIZE[33060]" />
+						<param name="icon" value="zuhause/icons/power.png" />
+						<param name="onclick" value="ActivateWindow(shutdownmenu)" />
+						<param name="visible" value="true" />
+					</include>
+				</control>
+				<control type="image">
+					<left>44</left>
+					<top>38</top>
+					<width>44</width>
+					<height>44</height>
+					<texture colordiffuse="nb_accent">zuhause/icons/home.png</texture>
+					<visible>!Player.HasMedia</visible>
+				</control>
+				<control type="image">
+					<left>28</left>
+					<top>22</top>
+					<width>76</width>
+					<height>76</height>
+					<texture colordiffuse="nb_accent" border="24">zuhause/ui/frame.png</texture>
+					<visible>Control.HasFocus(9014)</visible>
+				</control>
+			</control>
+		</control>
+	</controls>
+</window>

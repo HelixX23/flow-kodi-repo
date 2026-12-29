@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="skin.zuhause" version="1.0.0" name="Zuhause" provider-name="HelixX23">
+	<requires>
+		<import addon="xbmc.gui" version="5.17.0"/>
+	</requires>
+	<extension point="xbmc.gui.skin" debugging="false">
+		<res width="1920" height="1440" aspect="4:3" default="false" folder="xml" />
+		<res width="1920" height="1280" aspect="3:2" default="false" folder="xml" />
+		<res width="1920" height="1200" aspect="16:10" default="false" folder="xml" />
+		<res width="2040" height="1080" aspect="17:9" default="false" folder="xml" />
+		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
+		<res width="2560" height="1080" aspect="21:9" default="false" folder="xml" />
+		<res width="2338" height="1080" aspect="19.5:9" default="false" folder="xml" />
+		<res width="2160" height="1080" aspect="18:9" default="false" folder="xml" />
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<summary lang="de_DE">Dein Zuhause mit Wetter und Jahreszeitenbildern</summary>
+		<summary lang="en_GB">Your home with weather and seasonal photos</summary>
+		<description lang="de_DE">Wähle die Gartenansicht, das Panorama oder für jede Jahreszeit ein eigenes Foto. Die Lichtstimmung folgt Tageszeit und Wetter. Wettervorhersage, Mediensteuerung, Frigate-Kameras und Home-Assistant-Szenen stammen aus Nachtblau. Für Kodi ab Version 21.</description>
+		<description lang="en_GB">Choose a garden or a panoramic view, or select a local photo for each season. The light changes with the time and weather. Includes the forecast, media controls, Frigate cameras and Home Assistant scenes from Nachtblau. Requires Kodi 21 or later.</description>
+		<disclaimer lang="de_DE">Basiert auf Nachtblau von HelixX23 und Estuary von Team Kodi. Kein offizieller Kodi-Skin.</disclaimer>
+		<disclaimer lang="en_GB">Based on Nachtblau by HelixX23 and Estuary by Team Kodi. Unofficial skin.</disclaimer>
+		<license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0</license>
+		<source>https://github.com/HelixX23/flow-kodi-repo</source>
+		<news>1.0.0 – Zwei Hausansichten, vier frei belegbare Jahreszeiten und Lichtstimmung nach Wetter und Tageszeit.</news>
+		<assets>
+			<icon>resources/icon.png</icon>
+			<fanart>resources/fanart.jpg</fanart>
+			<screenshot>resources/screenshot-01.jpg</screenshot>
+		</assets>
+	</extension>
+</addon>

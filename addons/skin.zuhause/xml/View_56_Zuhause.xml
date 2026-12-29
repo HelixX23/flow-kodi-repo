@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<include name="View_56_Zuhause">
+		<control type="group">
+			<visible>Control.IsVisible(56)</visible>
+			<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+			<animation effect="fade" time="200">VisibleChange</animation>
+			<control type="panel" id="56">
+				<left>690</left>
+				<top>112</top>
+				<width>1190</width>
+				<height>850</height>
+				<onleft>9000</onleft>
+				<onright>56600</onright>
+				<onup>56</onup>
+				<ondown>56</ondown>
+				<pagecontrol>56600</pagecontrol>
+				<preloaditems>1</preloaditems>
+				<scrolltime tween="cubic" easing="out">300</scrolltime>
+				<orientation>vertical</orientation>
+				<viewtype label="31715">list</viewtype>
+				<visible>Container.Content(movies) | Container.Content(tvshows) | Container.Content(sets)</visible>
+				<itemlayout width="292" height="424">
+					<control type="image">
+						<left>6</left>
+						<top>6</top>
+						<width>264</width>
+						<height>396</height>
+						<texture colordiffuse="nb_card" border="16">zuhause/ui/card.png</texture>
+					</control><control type="label">
+					<left>22</left>
+					<top>22</top>
+					<width>232</width>
+					<height>364</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>nb_text26</font>
+					<textcolor>nb_soft</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<wrapmultiline>true</wrapmultiline>
+					<visible>!ListItem.IsParentFolder + String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(tvshow.poster))</visible>
+				</control><control type="image">
+				<left>94</left>
+				<top>160</top>
+				<width>88</width>
+				<height>88</height>
+				<texture colordiffuse="nb_muted">zuhause/icons/arrow-left.png</texture>
+				<visible>ListItem.IsParentFolder</visible>
+			</control><control type="image">
+			<left>6</left>
+			<top>6</top>
+			<width>264</width>
+			<height>396</height>
+			<texture diffuse="zuhause/ui/mask-poster.png" background="true">$VAR[NB_Poster]</texture>
+			<aspectratio>scale</aspectratio>
+			<fadetime>200</fadetime>
+		</control><control type="group">
+		<left>216</left>
+		<top>20</top>
+		<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>40</width>
+			<height>40</height>
+			<texture colordiffuse="CC06131D">zuhause/ui/circle.png</texture>
+		</control><control type="image">
+		<left>7</left>
+		<top>7</top>
+		<width>26</width>
+		<height>26</height>
+		<texture colordiffuse="nb_accent">zuhause/icons/check.png</texture>
+	</control>
+</control><control type="progress">
+<left>22</left>
+<top>378</top>
+<width>232</width>
+<height>8</height>
+<info>ListItem.PercentPlayed</info>
+<texturebg colordiffuse="80061019" border="4">zuhause/ui/bar.png</texturebg>
+<lefttexture />
+<midtexture colordiffuse="nb_accent" border="4">zuhause/ui/bar.png</midtexture>
+<righttexture />
+<visible>ListItem.IsResumable</visible>
+</control>
+</itemlayout>
+<focusedlayout width="292" height="424">
+<control type="image">
+<left>6</left>
+<top>6</top>
+<width>264</width>
+<height>396</height>
+<texture colordiffuse="nb_card" border="16">zuhause/ui/card.png</texture>
+</control><control type="label">
+<left>22</left>
+<top>22</top>
+<width>232</width>
+<height>364</height>
+<align>center</align>
+<aligny>center</aligny>
+<font>nb_text26</font>
+<textcolor>nb_soft</textcolor>
+<label>$INFO[ListItem.Label]</label>
+<wrapmultiline>true</wrapmultiline>
+<visible>!ListItem.IsParentFolder + String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(tvshow.poster))</visible>
+</control><control type="image">
+<left>94</left>
+<top>160</top>
+<width>88</width>
+<height>88</height>
+<texture colordiffuse="nb_muted">zuhause/icons/arrow-left.png</texture>
+<visible>ListItem.IsParentFolder</visible>
+</control><control type="image">
+<left>6</left>
+<top>6</top>
+<width>264</width>
+<height>396</height>
+<texture diffuse="zuhause/ui/mask-poster.png" background="true">$VAR[NB_Poster]</texture>
+<aspectratio>scale</aspectratio>
+<fadetime>200</fadetime>
+</control><control type="group">
+<left>216</left>
+<top>20</top>
+<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+<control type="image">
+<left>0</left>
+<top>0</top>
+<width>40</width>
+<height>40</height>
+<texture colordiffuse="CC06131D">zuhause/ui/circle.png</texture>
+</control><control type="image">
+<left>7</left>
+<top>7</top>
+<width>26</width>
+<height>26</height>
+<texture colordiffuse="nb_accent">zuhause/icons/check.png</texture>
+</control>
+</control><control type="progress">
+<left>22</left>
+<top>378</top>
+<width>232</width>
+<height>8</height>
+<info>ListItem.PercentPlayed</info>
+<texturebg colordiffuse="80061019" border="4">zuhause/ui/bar.png</texturebg>
+<lefttexture />
+<midtexture colordiffuse="nb_accent" border="4">zuhause/ui/bar.png</midtexture>
+<righttexture />
+<visible>ListItem.IsResumable</visible>
+</control><control type="group">
+<left>6</left>
+<top>6</top>
+<control type="image">
+<left>-6</left>
+<top>-6</top>
+<width>276</width>
+<height>408</height>
+<texture colordiffuse="nb_accent" border="24">zuhause/ui/frame.png</texture>
+<visible>Control.HasFocus(56)</visible>
+</control>
+</control>
+</focusedlayout>
+</control>
+<control type="scrollbar" id="56600">
+<right>10</right>
+<top>118</top>
+<width>10</width>
+<height>830</height>
+<orientation>vertical</orientation>
+<showonepage>false</showonepage>
+<onleft>56</onleft>
+<onright>56</onright>
+</control>
+<control type="group">
+<left>60</left>
+<top>118</top>
+<control type="image">
+<left>0</left>
+<top>0</top>
+<width>560</width>
+<height>315</height>
+<texture colordiffuse="nb_card" border="16">zuhause/ui/card.png</texture>
+</control>
+<control type="image">
+<left>0</left>
+<top>0</top>
+<width>560</width>
+<height>315</height>
+<texture diffuse="zuhause/ui/mask-fanart.png" background="true">$INFO[ListItem.Art(fanart)]</texture>
+<aspectratio>scale</aspectratio>
+<fadetime>300</fadetime>
+</control>
+<control type="grouplist">
+<left>0</left>
+<top>340</top>
+<width>560</width>
+<height>505</height>
+<orientation>vertical</orientation>
+<itemgap>12</itemgap>
+<control type="textbox">
+<width>560</width>
+<height max="118">auto</height>
+<font>nb_heading</font>
+<textcolor>nb_text</textcolor>
+<label>$INFO[ListItem.Label]</label>
+</control>
+<control type="label">
+<width>560</width>
+<height>36</height>
+<aligny>center</aligny>
+<font>nb_text28</font>
+<textcolor>nb_muted</textcolor>
+<label>$INFO[ListItem.Year]$INFO[ListItem.Genre,  ·  ]$INFO[ListItem.Duration(mins),  ·  , min]</label>
+<scroll>true</scroll>
+</control>
+<control type="group">
+<height>40</height>
+<visible>!String.IsEmpty(ListItem.Rating)</visible>
+<control type="image">
+<left>0</left>
+<top>3</top>
+<width>34</width>
+<height>34</height>
+<texture colordiffuse="nb_warm">zuhause/icons/star-filled.png</texture>
+</control>
+<control type="label">
+<left>46</left>
+<top>0</top>
+<width>400</width>
+<height>40</height>
+<align>left</align>
+<aligny>center</aligny>
+<font>nb_text30</font>
+<textcolor>nb_text</textcolor>
+<label>$INFO[ListItem.Rating]</label>
+</control>
+</control>
+<control type="group">
+<height>44</height>
+<visible>ListItem.IsResumable</visible>
+<control type="progress">
+<left>0</left>
+<top>18</top>
+<width>400</width>
+<height>10</height>
+<info>ListItem.PercentPlayed</info>
+<texturebg colordiffuse="nb_track" border="4">zuhause/ui/bar.png</texturebg>
+<lefttexture />
+<midtexture colordiffuse="nb_accent" border="4">zuhause/ui/bar.png</midtexture>
+<righttexture />
+</control>
+<control type="label">
+<left>420</left>
+<top>0</top>
+<width>140</width>
+<height>44</height>
+<align>left</align>
+<aligny>center</aligny>
+<font>nb_text26</font>
+<textcolor>nb_soft</textcolor>
+<label>$INFO[ListItem.PercentPlayed,, %]</label>
+</control>
+</control>
+<control type="textbox">
+<width>560</width>
+<height max="290">auto</height>
+<font>nb_text26</font>
+<textcolor>nb_soft</textcolor>
+<label>$INFO[ListItem.Plot]</label>
+<autoscroll delay="8000" time="3000" repeat="8000">Skin.HasSetting(autoscroll)</autoscroll>
+</control>
+</control>
+</control>
+</control>
+</include>
+</includes>

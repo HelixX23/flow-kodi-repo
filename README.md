@@ -1,6 +1,6 @@
 # HelixX23 Kodi-Repository
 
-Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix), der Skin ab Kodi 21 (Omega).
+Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix), die Skins ab Kodi 21 (Omega).
 
 | Addon | Zweck |
 | --- | --- |
@@ -8,6 +8,7 @@ Kodi-Addons mit automatischen Updates. Läuft ab Kodi 19 (Matrix), der Skin ab K
 | **Home Assistant Szenen** | Aktiviert eine Kino-Szene in [Home Assistant](https://www.home-assistant.io) mit einem langen Tastendruck |
 | **Fotorahmen für Immich** | Bildschirmschoner mit den Fotos aus einem Album in [Immich](https://immich.app) |
 | **Nachtblau** | Skin mit dem Wetter auf der Startseite, ab Kodi 21 |
+| **Zuhause** | Skin mit Hausansichten und eigenen Bildern für die vier Jahreszeiten, ab Kodi 21 |
 
 ## In Kodi installieren
 
@@ -114,7 +115,7 @@ Unter **Einstellungen → Kamera-Knopf** legst du fest:
 Die **Kameraübersicht** zeigt alle Kameras mit laufend aktualisierten Bildern, bis zu 12 je Seite. OK öffnet das Livebild. Gibt es keines, erscheint die Kamera als großes Bild, Links und Rechts blättern dann weiter. Du findest die Übersicht auch im Menü des Addons, unter **Video-Add-ons** und im Menü des Livebilds.
 
 - Andere Oberflächen: In Estuary MOD V2 und Embuary sitzt der Knopf ebenfalls fertig in der Leiste. Bei allen übrigen steht er zunächst darüber, dann bitte einmal platzieren. Kodi merkt sich den Platz je Oberfläche.
-- Der Skin **Nachtblau** bringt seinen eigenen Kamera-Knopf mit. Das Addon setzt dort keinen zweiten ein.
+- Der Skin **Nachtblau** bringt seinen eigenen Kamera-Knopf mit. Das Addon setzt dort keinen zweiten ein. In **Zuhause** hat der Knopf des Addons Vorrang. Schalte ihn im Addon aus, wenn du den im Skin eingebauten Knopf verwenden möchtest.
 - Belegt eine Oberfläche die Taste Runter in der Leiste selbst, wähle **Pfeil nach oben**.
 - **Birdseye** ist die Gesamtansicht von Frigate. Dafür muss dort unter `birdseye` die Zeile `restream: true` stehen. Ab Werk zeigt Birdseye nur Kameras, auf denen gerade etwas passiert, mit `mode: continuous` immer alle.
 - Fehlt für die gewählte Kamera oder Birdseye das Livebild, sagt das Addon Bescheid und öffnet die Übersicht.
@@ -386,6 +387,20 @@ In der Playerleiste gibt es Knöpfe für Kameras und Licht.
 
 Unter **Einstellungen → Benutzeroberfläche → Skin → Skin konfigurieren** lassen sich Kameras und Licht ausblenden, Videos und Bilder ins Menü aufnehmen und Schnee und Regen bewegen. Die Bewegung ist ab Werk aus, damit auch kleine Geräte flüssig bleiben.
 
+## Zuhause (Skin)
+
+![Vorschau mit Beispieldaten, Gartenansicht, Wetter und Kameras](addons/skin.zuhause/resources/screenshot-01.jpg)
+
+Zuhause lässt sich ab Kodi 21 (Omega) neben Nachtblau installieren. Die beiden Skins haben eigene Einstellungen. Wetter, Weiterschauen, Kameras, Licht und die Playerleiste funktionieren wie bei [Nachtblau](#nachtblau-skin).
+
+1. Unter **Addons → Aus Repository installieren → HelixX23 Repository → Aussehen und Verhalten → Skins → Zuhause** den Skin installieren.
+2. Unter **Einstellungen → Benutzeroberfläche → Skin → Skin konfigurieren → Hausbilder** die Gartenansicht beibehalten oder das Panorama als Standardbild einschalten.
+3. Für einen automatischen Wechsel **Bilder nach Jahreszeit wechseln** eingeschaltet lassen und die gewünschten Fotos auswählen. Querformat 16:9 mit dem Hauptmotiv in der Bildmitte passt am besten.
+
+Der Wechsel erfolgt am 1. März, 1. Juni, 1. September und 1. Dezember nach dem Datum des Kodi-Geräts. Für jede Jahreszeit ohne eigenes Foto erscheint das Standardbild. Die Zuordnungen lassen sich zurücksetzen, die Bilddateien bleiben erhalten.
+
+Die beiden mitgelieferten Fotos sind für die Full-HD-Oberfläche optimiert. Kodi passt die Lichtstimmung an Wetter und Tageszeit an. Das lässt sich unter **Hausbilder** ausschalten. Bewegter Regen und Schnee sind wie bei Nachtblau optional.
+
 ## Eine neue Version veröffentlichen
 
 1. Dateien unter `addons/<addon-id>/` ändern.
@@ -407,4 +422,4 @@ python3 tools/build_repo.py
 
 ## Lizenz
 
-MIT, ausgenommen der Skin Nachtblau: Er beruht auf Estuary und steht unter CC BY-SA 4.0 und GPL 2.0, siehe [LICENSE.md](addons/skin.nachtblau/LICENSE.md). Inoffizielle Erweiterungen, weder mit Frigate noch mit Home Assistant, Immich, Kodi oder Nissan verbunden.
+MIT mit Ausnahme der beiden Skins. [Nachtblau](addons/skin.nachtblau/LICENSE.md) und [Zuhause](addons/skin.zuhause/LICENSE.md) beruhen auf Estuary und stehen unter CC BY-SA 4.0 und GPL 2.0. Inoffizielle Erweiterungen, weder mit Frigate noch mit Home Assistant, Immich, Kodi oder Nissan verbunden.
