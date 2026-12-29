@@ -63,6 +63,23 @@ class ZuhauseTest(unittest.TestCase):
             available = {n for n, en, de in entries if en and (de or lang == 'en_gb')}
             self.assertFalse(labels - available, (lang, labels - available))
 
+    def test_widelist_is_first_video_list_and_poster_grid_can_still_be_selected(self):
+        video = ET.parse(XML / 'MyVideoNav.xml')
+        views = video.findtext('views').split(',')
+        self.assertEqual(views[0], '55')
+        self.assertEqual(len(views), len(set(views)))
+        self.assertIn('50', views)
+        for view_id, name in (('55', 'View_55_WideList'), ('56', 'View_56_Zuhause')):
+            self.assertIn(view_id, views)
+            self.assertIn(name, [node.text for node in video.iter('include')])
+            layout = ET.parse(XML / (name + '.xml'))
+            control = layout.find(f".//control[@id='{view_id}']")
+            # Kodi speichert den Ansichtstyp zusammen mit der ID je Pfad.
+            self.assertEqual(control.findtext('viewtype'), 'list')
+            if view_id == '55':
+                self.assertIsNone(control.find('visible'))
+        self.assertNotIn('container.setviewmode', ET.tostring(video.getroot(), encoding='unicode').lower())
+
     def test_home_light_is_optional(self):
         home = ET.parse(XML / 'Home.xml')
         light = next(c for c in home.iter('control')

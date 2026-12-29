@@ -408,8 +408,12 @@ Unter **Einstellungen → Benutzeroberfläche → Skin → Skin konfigurieren** 
 
 Unter **Addons → Aus Repository installieren → HelixX23 Repository → Aussehen und Verhalten → Skins → Zuhause** findest du den Skin. Unter **Einstellungen → Benutzeroberfläche → Skin** kannst du jederzeit den Skin wechseln.
 
-- **Zuhause 1.0.0** aus dem HelixX23 Repository kannst du direkt auf **1.1.1** aktualisieren. Die Add-on-ID `skin.zuhause` und die Einstellungen für Hausbilder bleiben gleich. Eine Deinstallation ist nicht nötig.
+- **Zuhause 1.0.0** aus dem HelixX23 Repository kannst du direkt auf die aktuelle Version aktualisieren. Die Add-on-ID `skin.zuhause` und die Einstellungen für Hausbilder bleiben gleich. Eine Deinstallation ist nicht nötig.
 - **Zuhause – Vorschau** war eine separate Installation. Ihre Funktionen sind jetzt in **Zuhause** enthalten. Wenn du bisher nur die Vorschau genutzt hast, installiere **Zuhause** und wähle es als aktiven Skin aus. Die Einstellungen der Vorschau werden nicht automatisch übernommen.
+
+### Videolisten
+
+Ab Version 1.1.2 verwendet Zuhause bevorzugt **WideList**, wenn Kodi für eine neue Videoseite eine Listenansicht anfordert. Die **Posterwand** bleibt im Ansichtsmenü verfügbar. Eine bereits gespeicherte Ansicht oder eine vom Video-Add-on vorgegebene Ansicht hat Vorrang.
 
 ### Hausbilder und Wetter
 
