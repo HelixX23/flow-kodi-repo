@@ -163,6 +163,28 @@ v1.3.0
             </assets>
         </extension>
     </addon>
+    <addon id="script.solcast" name="Solcast · Solarprognose" version="1.0.0" provider-name="Zuhause">
+        <requires>
+            <import addon="xbmc.python" version="3.0.0" />
+        </requires>
+        <extension point="xbmc.python.script" library="default.py">
+            <provides>executable</provides>
+        </extension>
+        <extension point="xbmc.service" library="service.py" />
+        <extension point="xbmc.addon.metadata">
+            <summary lang="de_DE">Solarprognose für eine oder zwei Dachflächen mit 7-Tage-Übersicht</summary>
+            <summary lang="en_GB">German solar dashboard and seven-day forecast for one or two roof arrays</summary>
+            <description lang="de_DE">Inoffizielles Solcast-Dashboard für private PV-Anlagen. Zeigt geschätzte Leistung, Tagesertrag, Restprognose und Spitzenzeiten. Daten kommen aus dem eigenen Solcast-Hobbykonto. Einstellbares Tagesbudget von 0 bis 10 Anfragen je Kodi-Profil. OK öffnet das Menü. Links und rechts wechseln den Tag, oben und unten die Dachfläche.</description>
+            <description lang="en_GB">Unofficial Solcast dashboard for home solar forecasts, in German. Enter your own Solcast Hobbyist key and site IDs. The configurable budget limits this Kodi profile to 0–10 requests per UTC day. OK opens the menu. Left and right change the day, up and down switch arrays.</description>
+            <disclaimer lang="de_DE">Solcast liefert Schätzwerte. Keine Wechselrichter-Messung. Alle Geräte und Apps teilen sich das Kontolimit. Kodi kann den Schlüssel im lokalen Profil im Klartext speichern.</disclaimer>
+            <disclaimer lang="en_GB">Solcast values are estimates. All devices and apps share the account allowance. Kodi may store your key in plain text in the local profile.</disclaimer>
+            <platform>all</platform>
+            <assets>
+                <icon>icon.png</icon>
+                <screenshot>resources/screenshot.jpg</screenshot>
+            </assets>
+        </extension>
+    </addon>
     <addon id="skin.nachtblau" version="1.0.2" name="Nachtblau" provider-name="HelixX23">
         <requires>
             <import addon="xbmc.gui" version="5.17.0" />
