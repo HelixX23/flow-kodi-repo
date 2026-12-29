@@ -22,8 +22,18 @@ EXIT = (9, 10, 92, 101)
 
 def settings_action(action):
     """RunScript action from Kodi settings, independent of the dashboard loop."""
-    config = Config()
     dialog = xbmcgui.Dialog()
+    if action == "edit_key":
+        if xbmc.getCondVisibility("Window.IsActive(addonsettings)"):
+            try:
+                from resources.lib.key_editor import edit_key
+                edit_key(Config(), dialog)
+            except Exception:
+                # Never include the contents of the field or a raw exception.
+                dialog.ok(TITLE, "Der Schlüssel konnte nicht bearbeitet werden. "
+                          "Öffne das Schlüsselfeld und wähle „Passwort anzeigen“ auf der Kodi-Tastatur.")
+        return
+    config = Config()
     if action == "check":
         if not config.ready():
             dialog.ok(TITLE, "Trage den API-Schlüssel ein und speichere zuerst mit OK.")
@@ -278,7 +288,7 @@ class Dashboard:
 
 
 def main():
-    if sys.argv[1:] in (["sites"], ["diagnosis"], ["check"]):
+    if sys.argv[1:] in (["edit_key"], ["sites"], ["diagnosis"], ["check"]):
         settings_action(sys.argv[1])
         return
     monitor = xbmc.Monitor()

@@ -334,7 +334,9 @@ Ab Kodi 20 unter **HelixX23 Repository → Programm-Addons → Solcast · Solarp
 
 Unter **Einstellungen → Konto und Anlagen → Anlagen anzeigen** siehst du die Zuordnung zu Solcast-Name, Azimut und ID-Endung. Fehlen Details, wähle **Verbindung testen**. Die **Verbindungsdiagnose** zeigt die letzten Abrufe und gibt bei Fehlern konkrete Hinweise. Übernimm den API-Schlüssel und manuelle IDs mit allen Bindestrichen.
 
-Ab Version 1.4.0 kannst du bei vertauschten Dachflächen **Anlage 1 und 2 tauschen** aktivieren und mit **OK** speichern. Die Datenquellen wechseln lokal die Seite. Namen und Farben bleiben gleich. Der Tausch kostet keine API-Anfrage.
+Ab Version 1.5.0 kannst du unter **Einstellungen → Konto und Anlagen → API-Schlüssel anzeigen und bearbeiten** einzelne Zeichen des gespeicherten Schlüssels korrigieren. Wähle **Übernehmen** und speichere die Einstellungen mit **OK**. Das Schlüsselfeld bleibt im Menü verdeckt.
+
+Bei vertauschten Dachflächen kannst du **Anlage 1 und 2 tauschen** aktivieren und mit **OK** speichern. Die Datenquellen wechseln lokal die Seite. Namen und Farben bleiben gleich. Der Tausch kostet keine API-Anfrage.
 
 Das [Solcast-Hobbykonto](https://docs.solcast.com.au/docs/section/rooftop-sites-hobbyist) erlaubt bis zu zehn Anfragen je UTC-Tag für alle Geräte und Apps zusammen. Unter **API-Limit** legst du fest, wie viele davon dieses Kodi-Profil nutzen darf. Die Vorgabe ist 10, bei 0 pausieren alle Abrufe. Mit zwei Dachflächen kostet eine Runde zwei Anfragen. Bei der Ersteinrichtung können Prognose und Rückblick zusammen vier Anfragen verbrauchen.
 

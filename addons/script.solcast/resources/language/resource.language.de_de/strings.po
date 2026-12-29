@@ -90,13 +90,17 @@ msgctxt "#32019"
 msgid "Swap sites 1 and 2"
 msgstr "Anlage 1 und 2 tauschen"
 
+msgctxt "#32020"
+msgid "Show and edit API key"
+msgstr "API-Schlüssel anzeigen und bearbeiten"
+
 msgctxt "#32100"
 msgid "Enter your Solcast API key and leave both IDs blank to detect your sites. If other apps use this account, lower the API limit before saving."
 msgstr "Trage den API-Schlüssel ein und lass beide IDs für die automatische Erkennung leer. Nutzt du weitere Apps, senke vor dem Speichern das API-Limit."
 
 msgctxt "#32102"
-msgid "Copy the key exactly as shown in the Solcast Toolkit account menu, including hyphens. Kodi masks it on screen but may save it as plain text in your profile."
-msgstr "Übernimm den Schlüssel aus dem Kontomenü des Solcast Toolkits mit allen Bindestrichen. Kodi verdeckt ihn auf dem Bildschirm, kann ihn aber im Profil im Klartext speichern."
+msgid "Copy the key from the Solcast Toolkit including hyphens. Select “Show password” on the Kodi keyboard to check what you are typing. Kodi may store the key as plain text in your profile."
+msgstr "Übernimm den Schlüssel aus dem Solcast Toolkit mit allen Bindestrichen. Zum Prüfen während der Eingabe wähle „Passwort anzeigen“ auf der Kodi-Tastatur. Kodi kann den Schlüssel im Profil im Klartext speichern."
 
 msgctxt "#32104"
 msgid "Leave both IDs blank for automatic detection. For manual selection, copy the first Resource ID exactly as shown in the Solcast Toolkit, including hyphens."
@@ -145,3 +149,7 @@ msgstr "Speichere Änderungen zuerst mit OK. Der Test liest die Anlagenliste bei
 msgctxt "#32119"
 msgid "With two sites, Kodi swaps the data sources locally and keeps the display names in place. Save with OK. No extra API request."
 msgstr "Bei zwei Anlagen tauscht Kodi die Datenquellen lokal. Die Anzeigenamen bleiben an ihrem Platz. Mit OK speichern. Der Tausch verbraucht keine API-Anfrage."
+
+msgctxt "#32120"
+msgid "Shows only the key last saved with OK. Open it only when nobody else can see your screen. After editing, save the settings with OK again."
+msgstr "Zeigt nur den zuletzt mit OK gespeicherten Schlüssel. Öffne ihn nur, wenn niemand mitliest. Speichere die Einstellungen nach der Korrektur erneut mit OK."

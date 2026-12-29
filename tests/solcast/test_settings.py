@@ -32,7 +32,7 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual(self.xml.get('version'), '1')
         self.assertEqual([s.get('id') for s in self.xml.findall('section')], ['script.solcast'])
         self.assertEqual({key: node.findtext('default') for key, node in self.controls.items()}, {
-            'api_key': '', 'site1': '', 'site2': '', 'name1': '', 'name2': '',
+            'api_key': '', 'edit_key': None, 'site1': '', 'site2': '', 'name1': '', 'name2': '',
             'limit': '10', 'automatic': 'true', 'history': 'true',
             'sites_info': '$INFO[Window(Home).Property(Solcast.Sites)]',
             'swap_sites': 'false', 'diagnosis': None, 'check': None,
@@ -47,7 +47,7 @@ class SettingsTest(unittest.TestCase):
         account = self.xml.find('section/category')
         self.assertEqual(account.get('id'), 'account')
         self.assertEqual([x.get('id') for x in account.iter('setting')],
-                         ['api_key', 'sites_info', 'swap_sites', 'diagnosis', 'check', 'name1', 'name2'])
+                         ['api_key', 'edit_key', 'sites_info', 'swap_sites', 'diagnosis', 'check', 'name1', 'name2'])
         manual = self.xml.find('section/category[@id="manual"]')
         self.assertEqual([x.get('id') for x in manual.iter('setting')], ['site1', 'site2'])
         german = catalogue('de_de')
@@ -68,13 +68,25 @@ class SettingsTest(unittest.TestCase):
             self.assertIn('Bindestriche', german[help_id][1])
 
     def test_account_buttons_are_actions_without_credentials(self):
-        for field, action in [('sites_info', 'sites'), ('diagnosis', 'diagnosis'), ('check', 'check')]:
+        for field, action in [('edit_key', 'edit_key'), ('sites_info', 'sites'),
+                              ('diagnosis', 'diagnosis'), ('check', 'check')]:
             node = self.controls[field]
             self.assertEqual(node.find('control').attrib, {'type': 'button', 'format': 'action'})
             self.assertIsNone(node.find('control/close'))
             path = 'control/data' if field == 'sites_info' else 'data'
             self.assertEqual(node.findtext(path), 'RunScript(script.solcast,{})'.format(action))
             self.assertEqual(node.get('type'), 'string' if field == 'sites_info' else 'action')
+
+    def test_api_key_stays_masked_and_editor_uses_only_saved_key(self):
+        key, action = self.controls['api_key'], self.controls['edit_key']
+        self.assertEqual(key.find('control').attrib, {'type': 'edit', 'format': 'string'})
+        self.assertEqual(key.findtext('control/hidden'), 'true')
+        self.assertIsNone(action.find('default'))
+        self.assertIsNone(action.find('control/data'))
+        for lang, idx, reveal in [('de_de', 1, 'Passwort anzeigen'), ('en_gb', 0, 'Show password')]:
+            labels = catalogue(lang)
+            self.assertIn(reveal, labels[key.get('help')][idx])
+            self.assertIn('OK', labels[action.get('help')][idx])
 
     def test_quota(self):
         limit = self.controls['limit']

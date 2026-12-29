@@ -90,12 +90,16 @@ msgctxt "#32019"
 msgid "Swap sites 1 and 2"
 msgstr ""
 
+msgctxt "#32020"
+msgid "Show and edit API key"
+msgstr ""
+
 msgctxt "#32100"
 msgid "Enter your Solcast API key and leave both IDs blank to detect your sites. If other apps use this account, lower the API limit before saving."
 msgstr ""
 
 msgctxt "#32102"
-msgid "Copy the key exactly as shown in the Solcast Toolkit account menu, including hyphens. Kodi masks it on screen but may save it as plain text in your profile."
+msgid "Copy the key from the Solcast Toolkit including hyphens. Select “Show password” on the Kodi keyboard to check what you are typing. Kodi may store the key as plain text in your profile."
 msgstr ""
 
 msgctxt "#32104"
@@ -144,4 +148,8 @@ msgstr ""
 
 msgctxt "#32119"
 msgid "With two sites, Kodi swaps the data sources locally and keeps the display names in place. Save with OK. No extra API request."
+msgstr ""
+
+msgctxt "#32120"
+msgid "Shows only the key last saved with OK. Open it only when nobody else can see your screen. After editing, save the settings with OK again."
 msgstr ""

@@ -1,4 +1,4 @@
-# Solcast · Solarprognose 1.4.0
+# Solcast · Solarprognose 1.5.0
 
 Inoffizielles Programm-Add-on für private Solcast-Hobbykonten. Das deutschsprachige Dashboard ist für Kodi 20 und neuer ausgelegt. Die ZIP-Datei enthält das Add-on mit Python-Quelltext, Hintergrunddienst und Grafiken. Es gibt keine zusätzlichen Add-on-Abhängigkeiten.
 
@@ -9,6 +9,19 @@ Inoffizielles Programm-Add-on für private Solcast-Hobbykonten. Das deutschsprac
 3. Trage unter **Konto und Anlagen** nur den Schlüssel ein. Lass die beiden Felder unter **Manuelle Anlagen-IDs (optional)** leer. Du kannst eigene kurze Anzeigenamen vergeben.
 4. Überprüfe vor dem Speichern die Kategorie **API-Limit**. Mit den Vorgaben erkennt Kodi nach dem Speichern die Anlagen und lädt die Prognose. Verwende auf dem Gerät die Zeitzone deiner Anlage.
 5. Drücke im Dashboard **OK → Abrufe und Datenstand**. Dort siehst du die erkannten Dachflächen, den letzten Prognoseabruf und das verbleibende Budget.
+
+### Tippfehler im API-Schlüssel korrigieren
+
+Während du den Schlüssel eingibst, kannst du auf der Kodi-Tastatur im Skin Zuhause rechts unter **Abbrechen** die Taste **Passwort anzeigen** wählen. Mit den Pfeiltasten unten auf der Bildschirmtastatur bewegst du den Cursor. **Passwort ausblenden** verdeckt die Eingabe wieder.
+
+Für einen bereits gespeicherten Schlüssel gibt es ab Version 1.5.0 einen eigenen Editor.
+
+1. Öffne **Einstellungen → Konto und Anlagen → API-Schlüssel anzeigen und bearbeiten**. Bestätige mit **Anzeigen**, wenn niemand mitliest.
+2. Wähle mit **Links** oder **Rechts** das fehlerhafte Zeichen. Mit **OK** öffnest du die Tastatur. Gib dort nur den Ersatz ein. Das Plus am Ende steht für das Anhängen weiterer Zeichen.
+3. Mit **Runter** erreichst du **Einfügen**, **Löschen** und **Rückgängig**. Einfügen setzt den Text vor das markierte Zeichen.
+4. Wähle **Übernehmen** und speichere die Einstellungen mit **OK**. Danach kannst du **Verbindung testen** wählen.
+
+**Zurück**, **Abbrechen** oder 90 Sekunden ohne Eingabe verwerfen die Änderungen im Editor. Das normale Schlüsselfeld bleibt verdeckt. Die Korrektur selbst löst keinen Solcast-Abruf aus. Nach dem Speichern gelten wieder deine Einstellungen für automatische Abrufe.
 
 ### Automatische Anlagenerkennung
 

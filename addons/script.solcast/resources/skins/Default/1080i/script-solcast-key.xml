@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog">
+  <defaultcontrol always="true">410</defaultcontrol>
+  <coordinates>
+    <system>1</system>
+    <left>0</left><top>0</top>
+  </coordinates>
+  <controls>
+    <control type="image">
+      <left>0</left><top>0</top><width>1920</width><height>1080</height>
+      <texture colordiffuse="DB050A10">solcast-white.png</texture>
+    </control>
+    <control type="image">
+      <left>120</left><top>232</top><width>1680</width><height>616</height>
+      <texture colordiffuse="FF10212F">solcast-white.png</texture>
+    </control>
+    <control type="image">
+      <left>120</left><top>232</top><width>1680</width><height>5</height>
+      <texture colordiffuse="FFFFC45E">solcast-white.png</texture>
+    </control>
+    <control type="label" id="401">
+      <left>190</left><top>277</top><width>770</width><height>62</height>
+      <font>font45</font><textcolor>FFFFFFFF</textcolor><aligny>center</aligny>
+      <label>Solcast · API-Schlüssel</label>
+    </control>
+    <control type="label" id="431">
+      <left>960</left><top>277</top><width>770</width><height>62</height>
+      <font>font13</font><textcolor>FFFFC45E</textcolor><align>right</align><aligny>center</aligny>
+      <label></label>
+    </control>
+    <control type="button" id="411">
+      <left>190</left><top>382</top><width>82</width><height>108</height>
+      <font>font45</font><label>‹</label><textcolor>FFFFFFFF</textcolor><align>center</align><aligny>center</aligny>
+      <texturefocus colordiffuse="FF146F79">solcast-white.png</texturefocus>
+      <texturenofocus colordiffuse="FF203D50">solcast-white.png</texturenofocus>
+      <onleft>410</onleft><onright>410</onright><onup>424</onup><ondown>420</ondown>
+    </control>
+    <control type="button" id="410">
+      <left>282</left><top>382</top><width>1356</width><height>108</height>
+      <label></label>
+      <texturefocus colordiffuse="FF126170">solcast-white.png</texturefocus>
+      <texturenofocus colordiffuse="FF091620">solcast-white.png</texturenofocus>
+      <onleft>410</onleft><onright>410</onright><onup>424</onup><ondown>420</ondown>
+    </control>
+    <control type="label" id="430">
+      <left>296</left><top>382</top><width>1328</width><height>108</height>
+      <font>font37</font><textcolor>FFFFFFFF</textcolor><align>center</align><aligny>center</aligny>
+      <label></label>
+    </control>
+    <control type="button" id="412">
+      <left>1648</left><top>382</top><width>82</width><height>108</height>
+      <font>font45</font><label>›</label><textcolor>FFFFFFFF</textcolor><align>center</align><aligny>center</aligny>
+      <texturefocus colordiffuse="FF146F79">solcast-white.png</texturefocus>
+      <texturenofocus colordiffuse="FF203D50">solcast-white.png</texturenofocus>
+      <onleft>410</onleft><onright>410</onright><onup>424</onup><ondown>420</ondown>
+    </control>
+    <control type="label" id="402">
+      <left>190</left><top>506</top><width>1540</width><height>64</height>
+      <font>font13</font><textcolor>FFDBEAF1</textcolor><align>center</align><aligny>center</aligny>
+      <label>Mit Links und Rechts das Zeichen wählen. Mit OK ersetzen oder mit Runter die Aktionen öffnen.</label>
+    </control>
+    <control type="button" id="420">
+      <left>190</left><top>612</top><width>263</width><height>88</height>
+      <font>font13</font><label>Einfügen</label><textcolor>FFFFFFFF</textcolor><align>center</align><aligny>center</aligny>
+      <texturefocus colordiffuse="FF146F79">solcast-white.png</texturefocus>
+      <texturenofocus colordiffuse="FF203D50">solcast-white.png</texturenofocus>
+      <onleft>424</onleft><onright>421</onright><onup>410</onup><ondown>410</ondown>
+    </control>
+    <control type="button" id="421">
+      <left>465</left><top>612</top><width>263</width><height>88</height>
+      <font>font13</font><label>Löschen</label><textcolor>FFFFFFFF</textcolor><align>center</align><aligny>center</aligny>
+      <texturefocus colordiffuse="FF146F79">solcast-white.png</texturefocus>
+      <texturenofocus colordiffuse="FF203D50">solcast-white.png</texturenofocus>
+      <onleft>420</onleft><onright>422</onright><onup>410</onup><ondown>410</ondown>
+    </control>
+    <control type="button" id="422">
+      <left>740</left><top>612</top><width>263</width><height>88</height>
+      <font>font13</font><label>Rückgängig</label><textcolor>FFFFFFFF</textcolor><align>center</align><aligny>center</aligny>
+      <texturefocus colordiffuse="FF146F79">solcast-white.png</texturefocus>
+      <texturenofocus colordiffuse="FF203D50">solcast-white.png</texturenofocus>
+      <onleft>421</onleft><onright>423</onright><onup>410</onup><ondown>410</ondown>
+    </control>
+    <control type="button" id="423">
+      <left>1142</left><top>612</top><width>288</width><height>88</height>
+      <font>font13</font><label>Abbrechen</label><textcolor>FFFFFFFF</textcolor><align>center</align><aligny>center</aligny>
+      <texturefocus colordiffuse="FF146F79">solcast-white.png</texturefocus>
+      <texturenofocus colordiffuse="FF203D50">solcast-white.png</texturenofocus>
+      <onleft>422</onleft><onright>424</onright><onup>410</onup><ondown>410</ondown>
+    </control>
+    <control type="button" id="424">
+      <left>1442</left><top>612</top><width>288</width><height>88</height>
+      <font>font13</font><label>Übernehmen</label><textcolor>FFFFFFFF</textcolor><align>center</align><aligny>center</aligny>
+      <texturefocus colordiffuse="FF146F79">solcast-white.png</texturefocus>
+      <texturenofocus colordiffuse="FF285360">solcast-white.png</texturenofocus>
+      <onleft>423</onleft><onright>420</onright><onup>410</onup><ondown>410</ondown>
+    </control>
+    <control type="label" id="403">
+      <left>190</left><top>742</top><width>1540</width><height>58</height>
+      <font>font12</font><textcolor>FFB4CCDA</textcolor><aligny>center</aligny>
+      <label>Zurück verwirft Änderungen. Nach 90 Sekunden ohne Eingabe schließt sich diese Ansicht.</label>
+    </control>
+  </controls>
+</window>

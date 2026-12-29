@@ -102,7 +102,7 @@ def _parse(raw, kind):
 def _request(key, path):
     # Fixed host, no redirects and no key in URL. Never return error bodies.
     headers = {'Authorization': 'Bearer ' + key, 'Accept': 'application/json',
-               'User-Agent': 'Kodi-Solcast/1.4'}
+               'User-Agent': 'Kodi-Solcast/1.5'}
     try:
         ctx = ssl.create_default_context()
         with closing(http.client.HTTPSConnection('api.solcast.com.au', timeout=3.5,
