@@ -2,8 +2,6 @@
 <window>
 	<defaultcontrol>9000</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
-	<!-- Die Kamerabilder werden bei jedem Öffnen der Startseite neu geholt -->
-	<onload>SetProperty(nb_opened,$INFO[System.Time(hh:mm:ss)],home)</onload>
 	<controls>
 		<control type="group">
 			<visible>!Player.HasVideo</visible>
@@ -210,7 +208,7 @@
 				<label>$LOCALIZE[31711]</label>
 				<visible>String.IsEmpty(Weather.Plugin)</visible>
 			</control>
-			<!-- Weiterschauen, daneben Kameras, sonst Favoriten -->
+			<!-- Weiterschauen und Favoriten oder zuletzt hinzugefügte Filme -->
 			<control type="label">
 				<left>200</left>
 				<top>800</top>
@@ -233,19 +231,7 @@
 				<font>nb_text28</font>
 				<textcolor>nb_text</textcolor>
 				<label>$LOCALIZE[10134]</label>
-				<visible>!$EXP[nb_continue] + [[!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)] | [$EXP[nb_no_pictures] + [Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0)]]]</visible>
-			</control>
-			<control type="label">
-				<left>524</left>
-				<top>800</top>
-				<width>900</width>
-				<height>40</height>
-				<align>left</align>
-				<aligny>center</aligny>
-				<font>nb_text28</font>
-				<textcolor>nb_text</textcolor>
-				<label>$LOCALIZE[31700]</label>
-				<visible>!$EXP[nb_no_pictures]</visible>
+				<visible>!$EXP[nb_continue] + $EXP[nb_full_favourites]</visible>
 			</control>
 			<control type="label">
 				<left>524</left>
@@ -257,7 +243,7 @@
 				<font>nb_text28</font>
 				<textcolor>nb_text</textcolor>
 				<label>$LOCALIZE[10134]</label>
-				<visible>$EXP[nb_no_pictures] + $EXP[nb_continue] + [Integer.IsGreater(Container(5210).NumItems,0) | Integer.IsGreater(Container(5212).NumItems,0)]</visible>
+				<visible>$EXP[nb_continue] + [Integer.IsGreater(Container(5210).NumItems,0) | Integer.IsGreater(Container(5212).NumItems,0)]</visible>
 			</control>
 			<control type="label">
 				<left>524</left>
@@ -269,7 +255,7 @@
 				<font>nb_text28</font>
 				<textcolor>nb_text</textcolor>
 				<label>$LOCALIZE[31712]</label>
-				<visible>$EXP[nb_no_pictures] + $EXP[nb_continue] + ![Integer.IsGreater(Container(5210).NumItems,0) | Integer.IsGreater(Container(5212).NumItems,0)] + [Integer.IsGreater(Container(5211).NumItems,0) | Integer.IsGreater(Container(5213).NumItems,0)]</visible>
+				<visible>$EXP[nb_continue] + ![Integer.IsGreater(Container(5210).NumItems,0) | Integer.IsGreater(Container(5212).NumItems,0)] + [Integer.IsGreater(Container(5211).NumItems,0) | Integer.IsGreater(Container(5213).NumItems,0)]</visible>
 			</control>
 			<control type="label">
 				<left>200</left>
@@ -281,7 +267,7 @@
 				<font>nb_text28</font>
 				<textcolor>nb_text</textcolor>
 				<label>$LOCALIZE[31712]</label>
-				<visible>$EXP[nb_no_pictures] + !$EXP[nb_continue] + ![Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0)] + [Integer.IsGreater(Container(5215).NumItems,0) | Integer.IsGreater(Container(5217).NumItems,0)]</visible>
+				<visible>!$EXP[nb_continue] + !$EXP[nb_full_favourites] + $EXP[nb_full_recent]</visible>
 			</control>
 			<control type="label">
 				<left>1496</left>
@@ -321,39 +307,15 @@
 						<param name="target" value="videos" />
 						<param name="card" value="NB_WideCard" />
 					</include>
-					<include content="NB_WideList">
-						<param name="id" value="5103" />
-						<param name="left" value="194" />
-						<param name="onleft" value="9000" />
-						<param name="onright" value="5200" />
-						<param name="content" value="favourites://" />
-						<param name="visible" value="!$EXP[nb_continue] + !$EXP[nb_no_pictures]" />
-						<param name="limit" value="1" />
-						<param name="width" value="312" />
-						<param name="target" value="videos" />
-						<param name="card" value="NB_FavouriteCard" />
-					</include>
 				</control>
 				<control type="group" id="5200">
-					<include content="NB_WideList">
-						<param name="id" value="5201" />
-						<param name="left" value="518" />
-						<param name="onleft" value="5100" />
-						<param name="onright" value="5300" />
-						<param name="content" value="plugin://script.service.frigate.overlay/?live=1&amp;quiet=1&amp;at=$INFO[Window(home).Property(nb_opened)]" />
-						<param name="visible" value="$EXP[nb_cameras]" />
-						<param name="limit" value="12" />
-						<param name="width" value="972" />
-						<param name="target" value="videos" />
-						<param name="card" value="NB_WideCard" />
-					</include>
 					<include content="NB_WideList">
 						<param name="id" value="5210" />
 						<param name="left" value="518" />
 						<param name="onleft" value="5100" />
 						<param name="onright" value="5300" />
 						<param name="content" value="favourites://" />
-						<param name="visible" value="$EXP[nb_no_pictures] + $EXP[nb_continue] + $EXP[nb_light]" />
+						<param name="visible" value="$EXP[nb_continue] + $EXP[nb_light]" />
 						<param name="limit" value="20" />
 						<param name="width" value="972" />
 						<param name="target" value="videos" />
@@ -365,7 +327,7 @@
 						<param name="onleft" value="5100" />
 						<param name="onright" value="5300" />
 						<param name="content" value="videodb://recentlyaddedmovies/" />
-						<param name="visible" value="$EXP[nb_no_pictures] + $EXP[nb_continue] + $EXP[nb_light] + !Integer.IsGreater(Container(5210).NumItems,0) + !Container(5210).IsUpdating" />
+						<param name="visible" value="$EXP[nb_continue] + $EXP[nb_light] + !Integer.IsGreater(Container(5210).NumItems,0) + !Container(5210).IsUpdating" />
 						<param name="limit" value="12" />
 						<param name="width" value="972" />
 						<param name="target" value="videos" />
@@ -377,7 +339,7 @@
 						<param name="onleft" value="5100" />
 						<param name="onright" value="9000" />
 						<param name="content" value="favourites://" />
-						<param name="visible" value="$EXP[nb_no_pictures] + $EXP[nb_continue] + !$EXP[nb_light]" />
+						<param name="visible" value="$EXP[nb_continue] + !$EXP[nb_light]" />
 						<param name="limit" value="20" />
 						<param name="width" value="1296" />
 						<param name="target" value="videos" />
@@ -389,7 +351,7 @@
 						<param name="onleft" value="5100" />
 						<param name="onright" value="9000" />
 						<param name="content" value="videodb://recentlyaddedmovies/" />
-						<param name="visible" value="$EXP[nb_no_pictures] + $EXP[nb_continue] + !$EXP[nb_light] + !Integer.IsGreater(Container(5212).NumItems,0) + !Container(5212).IsUpdating" />
+						<param name="visible" value="$EXP[nb_continue] + !$EXP[nb_light] + !Integer.IsGreater(Container(5212).NumItems,0) + !Container(5212).IsUpdating" />
 						<param name="limit" value="12" />
 						<param name="width" value="1296" />
 						<param name="target" value="videos" />
@@ -401,7 +363,7 @@
 						<param name="onleft" value="9000" />
 						<param name="onright" value="5300" />
 						<param name="content" value="favourites://" />
-						<param name="visible" value="$EXP[nb_no_pictures] + !$EXP[nb_continue] + $EXP[nb_light]" />
+						<param name="visible" value="!$EXP[nb_continue] + $EXP[nb_light]" />
 						<param name="limit" value="20" />
 						<param name="width" value="1296" />
 						<param name="target" value="videos" />
@@ -413,7 +375,7 @@
 						<param name="onleft" value="9000" />
 						<param name="onright" value="5300" />
 						<param name="content" value="videodb://recentlyaddedmovies/" />
-						<param name="visible" value="$EXP[nb_no_pictures] + !$EXP[nb_continue] + $EXP[nb_light] + !Integer.IsGreater(Container(5214).NumItems,0) + !Container(5214).IsUpdating" />
+						<param name="visible" value="!$EXP[nb_continue] + $EXP[nb_light] + !Integer.IsGreater(Container(5214).NumItems,0) + !Container(5214).IsUpdating" />
 						<param name="limit" value="12" />
 						<param name="width" value="1296" />
 						<param name="target" value="videos" />
@@ -425,7 +387,7 @@
 						<param name="onleft" value="9000" />
 						<param name="onright" value="9000" />
 						<param name="content" value="favourites://" />
-						<param name="visible" value="$EXP[nb_no_pictures] + !$EXP[nb_continue] + !$EXP[nb_light]" />
+						<param name="visible" value="!$EXP[nb_continue] + !$EXP[nb_light]" />
 						<param name="limit" value="20" />
 						<param name="width" value="1620" />
 						<param name="target" value="videos" />
@@ -437,7 +399,7 @@
 						<param name="onleft" value="9000" />
 						<param name="onright" value="9000" />
 						<param name="content" value="videodb://recentlyaddedmovies/" />
-						<param name="visible" value="$EXP[nb_no_pictures] + !$EXP[nb_continue] + !$EXP[nb_light] + !Integer.IsGreater(Container(5216).NumItems,0) + !Container(5216).IsUpdating" />
+						<param name="visible" value="!$EXP[nb_continue] + !$EXP[nb_light] + !Integer.IsGreater(Container(5216).NumItems,0) + !Container(5216).IsUpdating" />
 						<param name="limit" value="12" />
 						<param name="width" value="1620" />
 						<param name="target" value="videos" />
@@ -564,9 +526,10 @@
 					<height>860</height>
 					<orientation>vertical</orientation>
 					<itemgap>4</itemgap>
-					<onright condition="[$EXP[nb_continue] | [!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)]]">5100</onright>
-					<onright condition="![$EXP[nb_continue] | [!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)]] + [!$EXP[nb_no_pictures] | [Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0) | Integer.IsGreater(Container(5215).NumItems,0) | Integer.IsGreater(Container(5217).NumItems,0)]]">5200</onright>
-					<onright condition="![$EXP[nb_continue] | [!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)]] + ![!$EXP[nb_no_pictures] | [Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0) | Integer.IsGreater(Container(5215).NumItems,0) | Integer.IsGreater(Container(5217).NumItems,0)]]">5000</onright>
+					<onright condition="$EXP[nb_continue]">5100</onright>
+					<onright condition="!$EXP[nb_continue] + [$EXP[nb_full_favourites] | $EXP[nb_full_recent]]">5200</onright>
+					<onright condition="!$EXP[nb_continue] + !$EXP[nb_full_favourites] + !$EXP[nb_full_recent] + $EXP[nb_light]">5300</onright>
+					<onright condition="!$EXP[nb_continue] + !$EXP[nb_full_favourites] + !$EXP[nb_full_recent] + !$EXP[nb_light]">8500</onright>
 					<onleft>noop</onleft>
 					<onup>9022</onup>
 					<ondown>9021</ondown>
@@ -643,13 +606,6 @@
 						<param name="visible" value="Skin.HasSetting(nb_show_pictures)" />
 					</include>
 					<include content="NB_RailButton">
-						<param name="id" value="9010" />
-						<param name="label" value="$LOCALIZE[31700]" />
-						<param name="icon" value="zuhause/icons/device-cctv.png" />
-						<param name="onclick" value="RunScript(script.service.frigate.overlay,overview)" />
-						<param name="visible" value="$EXP[nb_cameras]" />
-					</include>
-					<include content="NB_RailButton">
 						<param name="id" value="9011" />
 						<param name="label" value="$LOCALIZE[31701]" />
 						<param name="icon" value="zuhause/icons/bulb.png" />
@@ -678,9 +634,10 @@
 					<height>152</height>
 					<orientation>vertical</orientation>
 					<itemgap>4</itemgap>
-					<onright condition="[$EXP[nb_continue] | [!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)]]">5100</onright>
-					<onright condition="![$EXP[nb_continue] | [!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)]] + [!$EXP[nb_no_pictures] | [Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0) | Integer.IsGreater(Container(5215).NumItems,0) | Integer.IsGreater(Container(5217).NumItems,0)]]">5200</onright>
-					<onright condition="![$EXP[nb_continue] | [!$EXP[nb_no_pictures] + Integer.IsGreater(Container(5103).NumItems,0)]] + ![!$EXP[nb_no_pictures] | [Integer.IsGreater(Container(5214).NumItems,0) | Integer.IsGreater(Container(5216).NumItems,0) | Integer.IsGreater(Container(5215).NumItems,0) | Integer.IsGreater(Container(5217).NumItems,0)]]">5000</onright>
+					<onright condition="$EXP[nb_continue]">5100</onright>
+					<onright condition="!$EXP[nb_continue] + [$EXP[nb_full_favourites] | $EXP[nb_full_recent]]">5200</onright>
+					<onright condition="!$EXP[nb_continue] + !$EXP[nb_full_favourites] + !$EXP[nb_full_recent] + $EXP[nb_light]">5300</onright>
+					<onright condition="!$EXP[nb_continue] + !$EXP[nb_full_favourites] + !$EXP[nb_full_recent] + !$EXP[nb_light]">8500</onright>
 					<onleft>noop</onleft>
 					<onup>9100</onup>
 					<ondown condition="Player.HasMedia">9001</ondown>

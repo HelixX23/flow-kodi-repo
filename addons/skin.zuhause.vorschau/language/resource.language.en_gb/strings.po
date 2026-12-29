@@ -923,10 +923,6 @@ msgstr ""
 
 # Zuhause
 
-msgctxt "#31700"
-msgid "Cameras"
-msgstr ""
-
 msgctxt "#31701"
 msgid "Light"
 msgstr ""
@@ -973,10 +969,6 @@ msgstr ""
 
 msgctxt "#31712"
 msgid "Recently added"
-msgstr ""
-
-msgctxt "#31713"
-msgid "Cameras (Frigate)"
 msgstr ""
 
 msgctxt "#31714"

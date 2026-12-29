@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.zuhause.vorschau" version="1.0.0" name="Zuhause – Vorschau" provider-name="HelixX23">
+<addon id="skin.zuhause.vorschau" version="1.0.1" name="Zuhause – Vorschau" provider-name="HelixX23">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -23,7 +23,7 @@
 		<disclaimer lang="en_GB">Based on Zuhause and Nachtblau by HelixX23 and Estuary by Team Kodi. Unofficial preview with artistically edited views.</disclaimer>
 		<license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0</license>
 		<source>https://github.com/HelixX23/flow-kodi-repo</source>
-		<news>1.0.0 – Vorschau mit 84 Gartenmotiven für vier Jahreszeiten, sieben Wetterlagen und drei Tageszeiten.</news>
+		<news>1.0.1 – Die Startseite lädt keine Kamerabilder mehr. Die Kameraknöpfe im Menü und in der Playerleiste entfallen. Neben „Weiterschauen“ erscheinen Favoriten oder zuletzt hinzugefügte Filme.</news>
 		<assets>
 			<icon>resources/icon.png</icon>
 			<fanart>resources/fanart.jpg</fanart>

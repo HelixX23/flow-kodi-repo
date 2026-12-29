@@ -220,12 +220,6 @@
 					<selected>!Skin.HasSetting(HomeMenuNoTVButton)</selected>
 					<onclick>Skin.ToggleSetting(HomeMenuNoTVButton)</onclick>
 				</control>
-				<control type="radiobutton" id="630">
-					<label>$LOCALIZE[31713]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(nb_no_cameras)</selected>
-					<onclick>Skin.ToggleSetting(nb_no_cameras)</onclick>
-				</control>
 				<control type="radiobutton" id="631">
 					<label>$LOCALIZE[31714]</label>
 					<include>DefaultSettingButton</include>

@@ -1,4 +1,5 @@
-"""Prüft die getrennte Installation und die 84 Gartenmotive der Vorschau."""
+"""Prüft die unabhängige Installation, Navigation und Gartenmotive der Vorschau."""
+import re
 import unittest
 import xml.etree.ElementTree as ET
 from itertools import product
@@ -27,6 +28,34 @@ class ZuhauseVorschauTest(unittest.TestCase):
         self.assertEqual(fallback.text, 'zuhause/bg/garten.jpg')
         self.assertEqual(texture.get('fallback'), fallback.text)
         self.assertTrue((SKIN / 'media' / fallback.text).is_file())
+
+    def test_no_frigate_dependency(self):
+        manifest = ET.parse(SKIN / 'addon.xml')
+        for dependency in manifest.findall('requires/import'):
+            self.assertNotIn('frigate', dependency.get('addon').lower())
+        # Kodi kann auch den Inhalt einer ausgeblendeten Liste abrufen.
+        for path in XML.glob('*.xml'):
+            self.assertFalse('frigate.overlay' in path.read_text(encoding='utf-8').lower(), path)
+
+    def test_window_references(self):
+        defined = {e.get('name') for path in XML.glob('*.xml')
+                   for e in ET.parse(path).iter('expression')}
+        directions = {'onleft', 'onright', 'onup', 'ondown'}
+        for name in ('Home.xml', 'VideoOSD.xml', 'SkinSettings.xml', 'Includes_Zuhause.xml'):
+            with self.subTest(window=name):
+                text = (XML / name).read_text(encoding='utf-8')
+                self.assertFalse(set(re.findall(r'\$EXP\[([^\]]+)\]', text)) - defined)
+                root = ET.fromstring(text)
+                if root.tag != 'window':
+                    continue
+                ids = {e.get('id') for e in root.iter('control')}
+                ids.update(e.get('value') for e in root.findall(".//param[@name='id']"))
+                for node in root.iter():
+                    action = node.get('name') if node.tag == 'param' else node.tag
+                    if action in directions:
+                        target = node.get('value', node.text)
+                        if target and target.isdigit():
+                            self.assertIn(target, ids)
 
     def test_first_matching_scene(self):
         seasons = {'fruehling': 'spring', 'sommer': 'summer', 'herbst': 'autumn', 'winter': 'winter'}

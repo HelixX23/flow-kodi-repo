@@ -734,10 +734,6 @@ msgstr "System"
 
 # Zuhause
 
-msgctxt "#31700"
-msgid "Cameras"
-msgstr "Kameras"
-
 msgctxt "#31701"
 msgid "Light"
 msgstr "Licht"
@@ -785,10 +781,6 @@ msgstr "Wetter einrichten"
 msgctxt "#31712"
 msgid "Recently added"
 msgstr "Neu hinzugefügt"
-
-msgctxt "#31713"
-msgid "Cameras (Frigate)"
-msgstr "Kameras (Frigate)"
 
 msgctxt "#31714"
 msgid "Light (Home Assistant)"
