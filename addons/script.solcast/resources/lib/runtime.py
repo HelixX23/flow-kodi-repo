@@ -1,12 +1,15 @@
 """Small boundary between Kodi, the local profile and the Solcast client."""
 import os
+from datetime import datetime
 
+import xbmc
 import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
 from . import solar_api
 from .diagnostics import site_summary, stamp as _stamp
+from .home_day import panel_day
 
 TITLE = "Solcast · Solarprognose"
 PANEL = "Solcast.Panel"
@@ -163,18 +166,27 @@ class HomePanel:
         if not any(site["peak"] is not None for day in week[:2] for site in day[1:]):
             self.clear()
             return
-        # Redraw on new data or settings, otherwise move the marker every five
-        # minutes. Comparing points also detects backfilled history estimates.
-        signature = (config.profile, tuple(config.names), int(stamp // 300),
+        # Read the same local weather property as Zuhause. These lookups only
+        # inspect the weather window, they do not start a provider refresh.
+        try:
+            sunset = xbmc.getInfoLabel("Window(weather).Property(Today.Sunset)")
+            updated = xbmc.getInfoLabel("Window(weather).Property(Forecast.Updated)")
+        except RuntimeError:
+            sunset = updated = ""
+        now = datetime.fromtimestamp(stamp)
+        day = panel_day(now, week[0][0], sunset, updated)
+        # Repaint on the first minute of sunset, even inside a five-minute
+        # marker interval. The next day's total also belongs to this frame.
+        signature = (config.profile, tuple(config.names), now.date(), day, int(stamp // 300),
                      info["updated"], info.get("error"), info["limit"],
-                     tuple(site["points"] for day in week[:2] for site in day))
+                     tuple(site["points"] for site in week[day]), week[day+1][0]["kwh"])
         if signature == self.signature and os.path.isfile(self.path):
             if self.home.getProperty(PANEL) != self.path:
                 self.home.setProperty(PANEL, self.path)
             return
 
         from .home_panel import render
-        frame = render(week, config.names, stamp, info)
+        frame = render(week, config.names, stamp, info, day=day)
         directory = os.path.join(config.profile, "home")
         os.makedirs(directory, mode=0o700, exist_ok=True)
         # Rotate names to invalidate Kodi's texture without accumulating files.

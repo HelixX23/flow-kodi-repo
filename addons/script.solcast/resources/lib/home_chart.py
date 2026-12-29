@@ -41,11 +41,12 @@ def _gradient(mask):
 
 
 def draw_chart(img, data, now):
-    """Draw today's combined power and roof estimates without filling data gaps."""
+    """Draw the selected day's estimates. Pass no current time for tomorrow."""
     indices = (0, 1, 2) if len(data) == 3 else (1,) if len(data) == 2 else ()
     peaks = [data[i]["peak"] for i in indices if data[i]["peak"] is not None]
     if not peaks:
-        img.text("Keine Prognose für heute", (LEFT+RIGHT)//2, 148, "DmR25",
+        day = "morgen" if now is None else "heute"
+        img.text("Keine Prognose für " + day, (LEFT+RIGHT)//2, 148, "DmR25",
                  MUTED, "center", bg=CARD)
         return
     active = [h for i in indices for h, p in data[i]["points"] if p]
@@ -85,7 +86,9 @@ def draw_chart(img, data, now):
             width = (3.5 if i else 4.5)*math.hypot(1, slope)
             img.stroke(x, y, width, ACCENTS[i], blend=True)
 
-    # No time marker at night or in a gap in both series.
+    # No time marker for tomorrow, at night, or in a gap in both series.
+    if now is None:
+        return
     px = round(xscale(now.hour + now.minute/60))
     if not any((data[i]["current"] or 0) > 0 and px in c for i, c in curves.items()):
         return

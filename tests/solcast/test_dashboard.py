@@ -115,7 +115,8 @@ class Integration(unittest.TestCase):
                 instance.waitForAbort = self.monitor.waitForAbort
                 self.running_monitor = instance
 
-        self.xbmc = types.SimpleNamespace(log=Mock(), LOGERROR=4, Monitor=Monitor)
+        self.xbmc = types.SimpleNamespace(log=Mock(), LOGERROR=4, Monitor=Monitor,
+                                          getInfoLabel=Mock(return_value=""))
         libs = dict(xbmc=self.xbmc, xbmcgui=self.gui,
                     xbmcvfs=types.SimpleNamespace(translatePath=str),
                     xbmcaddon=types.SimpleNamespace(Addon=lambda:self.addon))
@@ -264,6 +265,48 @@ class Integration(unittest.TestCase):
         self.assertEqual(len(self.calls), 4)
         self.assertNotIn("Solcast.Panel", self.properties)
         self.assertNotIn("Solcast.TodayKWh", self.properties)
+
+    def test_sunset_and_midnight_refresh_the_home_strip_from_cache(self):
+        from resources.lib.home_panel import render as render_panel
+
+        self.config.enable()
+        self.config.data.update(automatic="false")
+        cfg = self.svc.Config()
+        info = cfg.refresh("manual")
+        initial_calls = list(self.calls)
+        self.xbmc.getInfoLabel.side_effect = {
+            "Window(weather).Property(Today.Sunset)": "04:23 PM",
+            "Window(weather).Property(Forecast.Updated)": "21.04.2026 15:10",
+        }.__getitem__
+        # 16:22 and 16:23 lie inside the same five-minute marker interval.
+        times = [(21, 16, 22, 0), (21, 16, 23, 1), (21, 16, 24, 1),
+                 (21, 23, 59, 1), (22, 0, 0, 0)]
+        steps = [(int(datetime.datetime(2026, 4, d, h, m).timestamp()), day)
+                 for d, h, m, day in times]
+        paths = []
+
+        def wait(seconds):
+            stamp, day = steps[len(paths)]
+            week = build(info["series"], stamp)
+            path = Path(self.properties["Solcast.Panel"])
+            paths.append(path)
+            self.assertEqual(path.read_bytes(), render_panel(week, cfg.names, stamp, info, day=day))
+            # Today's public values keep their actual meaning for other skins.
+            tomorrow = "{:.2f}".format(week[1][0]["kwh"]).replace(".", ",")
+            self.assertEqual(self.properties["Solcast.TomorrowKWh"], tomorrow)
+            if len(paths) == len(steps):
+                return True
+            time.time.return_value = steps[len(paths)][0]
+            return False
+
+        time.time.return_value = steps[0][0]
+        self.monitor.waitForAbort.side_effect = wait
+        self.svc.main()
+        self.assertNotEqual(paths[0], paths[1])
+        self.assertEqual(paths[1], paths[2])
+        self.assertNotEqual(paths[3], paths[4])
+        self.assertEqual(self.calls, initial_calls)
+        self.xbmc.log.assert_not_called()
 
     def test_panel_cache_rotation_and_empty_results(self):
         self.config.enable()

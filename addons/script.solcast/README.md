@@ -1,4 +1,4 @@
-# Solcast · Solarprognose 1.5.0
+# Solcast · Solarprognose 1.6.0
 
 Inoffizielles Programm-Add-on für private Solcast-Hobbykonten. Das deutschsprachige Dashboard ist für Kodi 20 und neuer ausgelegt. Die ZIP-Datei enthält das Add-on mit Python-Quelltext, Hintergrunddienst und Grafiken. Es gibt keine zusätzlichen Add-on-Abhängigkeiten.
 
@@ -58,9 +58,13 @@ Das Schlüsselfeld ist maskiert. Kodi kann Einstellungen im lokalen Profil im Kl
 
 Verwende den Skin **Zuhause** und Solcast jeweils ab Version **1.1.0**. Nach der Einrichtung erscheint die Prognose unter dem Wetter. Drücke im Seitenmenü **Rechts** oder beim Wetter **Runter** und dann **OK**, um alle sieben Tage zu sehen. Mit **Zurück** kommst du zur Startseite.
 
-Links stehen die erwarteten Erträge für heute und morgen. Fehlen die ersten Stunden, zeigt **Heute noch erwartet** den Rest des Tages, sofern dafür vollständige Daten vorliegen. Die Kurven in der Mitte zeigen die Leistung in kW. Bei zwei Dachflächen steht Weiß für die Summe, Gold und Türkis für die einzelnen Flächen. Rechts siehst du die geschätzte Leistung und die Erträge je Dachfläche. Nach der letzten produktiven halben Stunde erscheint dort bei vollständigen Daten die Tagesspitze. Bei einer Dachfläche zeigt die Leiste eine goldene Kurve und rechts zusätzlich die Spitze und den Restertrag.
+Tagsüber stehen links die erwarteten Erträge für heute und morgen. Fehlen die ersten Stunden, zeigt **Heute noch erwartet** den Rest des Tages, sofern dafür vollständige Daten vorliegen. Die Kurven in der Mitte zeigen die Leistung in kW. Bei zwei Dachflächen steht Weiß für die Summe, Gold und Türkis für die einzelnen Flächen. Rechts siehst du die geschätzte Leistung und die Erträge je Dachfläche. Bei einer Dachfläche zeigt die Leiste eine goldene Kurve und rechts zusätzlich die Spitze und den Restertrag.
 
-Die Leiste verwendet die gespeicherten Daten und verbraucht keine zusätzlichen Solcast-Anfragen. Bei neuen Daten und sonst alle fünf Minuten zeichnet der Dienst die Grafik neu. **Stand** gibt den letzten erfolgreichen Prognoseabruf an.
+**Ab Sonnenuntergang** wechselt die Startseite mit Solcast 1.6.0 zu **Morgen erwartet**. Die Kurven, die Leistungsspitze mit Uhrzeit und die Erträge je Dachfläche beziehen sich dann auf morgen. Bei einer Dachfläche siehst du den Ertrag vor und nach 12 Uhr. Unter dem Tageswert steht die Prognose für übermorgen. Um Mitternacht wird aus „Morgen“ automatisch „Heute“. Der angezeigte Kalendertag bleibt dabei derselbe. Die Sieben-Tage-Ansicht und die Werte für andere Skins behalten ihre bisherige Bedeutung.
+
+Der Dienst liest die Ortszeit des Sonnenuntergangs aus dem Kodi-Wetterfenster. Fehlt eine brauchbare Uhrzeit, verwendet er nachmittags das Ende der letzten produktiven halben Stunde, wenn die restliche Prognose vollständig ist. Ohne verwertbare Kurve greift wie in Zuhause die Ersatzzeit 20 Uhr. Fehlende Prognosen zeigt die Leiste als Strich an.
+
+Die Leiste verwendet die gespeicherten Daten und verbraucht keine zusätzlichen Solcast-Anfragen. Der Dienst prüft die Umschaltung minütlich und zeichnet die Grafik bei einem Wechsel, bei neuen Daten und sonst alle fünf Minuten neu. **Stand** gibt den letzten erfolgreichen Prognoseabruf an.
 
 ## Wie das Tagesbudget funktioniert
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.solcast" name="Solcast · Solarprognose" version="1.5.0" provider-name="Zuhause">
+<addon id="script.solcast" name="Solcast · Solarprognose" version="1.6.0" provider-name="Zuhause">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -16,7 +16,7 @@
     <disclaimer lang="en_GB">Solcast values are estimates. All devices and apps share the account allowance. Kodi may store your key in plain text in the local profile.</disclaimer>
     <platform>all</platform>
     <source>https://github.com/HelixX23/flow-kodi-repo</source>
-    <news>1.5.0 – Unter „Konto und Anlagen“ kannst du den gespeicherten API-Schlüssel kurz einblenden und einzelne Zeichen korrigieren. Wähle „API-Schlüssel anzeigen und bearbeiten“, markiere mit Links oder Rechts eine Stelle und ersetze sie mit OK. Danach „Übernehmen“ wählen und die Einstellungen mit OK speichern.</news>
+    <news>1.6.0 – Ab Sonnenuntergang zeigt die Startseite von Zuhause die Ertragsprognose, Kurven und Leistungsspitze für morgen. Darunter steht der Ertrag für übermorgen. Die Leiste nutzt die gespeicherten Prognosen ohne zusätzliche Solcast-Abfragen.</news>
     <assets>
       <icon>icon.png</icon>
       <screenshot>resources/screenshot.jpg</screenshot>

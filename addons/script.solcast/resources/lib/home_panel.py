@@ -58,19 +58,21 @@ def _heading(img, now, names, info):
     img.text("Details", 1553, 35, "DmB25")
 
 
-def _energy(img, today, tomorrow, field):
-    title = "Heute noch erwartet" if field == "remaining" else "Heute erwartet"
+def _energy(img, total, following, field, day):
+    title = "Morgen erwartet" if day else "Heute erwartet"
+    if field == "remaining":
+        title = "Heute noch erwartet"
     img.text(title, 54, 105, "DmB26", SOFT, bg=CARD)
-    value = number(today[field])
+    value = number(total[field])
     large = measure(value, "DmB78", -1.5) <= 216
     font, y = ("DmB78", 178) if large else ("DmB37", 163)
     w = img.text(value, 50, y, font, WHITE, spacing=-1.5, bg=CARD)
     img.text("kWh", 64+w, y-2, "DmR31", SOFT, bg=CARD)
-    img.text("Morgen", 54, 216, "DmR25", MUTED, bg=CARD)
-    img.text(number(tomorrow["kwh"]) + " kWh", 355, 216, "DmB26", WHITE, "right", bg=CARD)
+    img.text("Übermorgen" if day else "Morgen", 54, 216, "DmR25", MUTED, bg=CARD)
+    img.text(number(following["kwh"]) + " kWh", 355, 216, "DmB26", WHITE, "right", bg=CARD)
 
 
-def _metrics(img, data, tomorrow, names, field):
+def _metrics(img, data, following, names, field, day):
     total = data[0]
     peak = total["peak"]
     peak_title = "Spitze " + clock(total["peak_time"]) if peak else "Spitze"
@@ -79,14 +81,17 @@ def _metrics(img, data, tomorrow, names, field):
     if len(names) == 2:
         # After the last productive half-hour, show the day's peak instead of 0 kW.
         finished = not total["partial"] and total["remaining"] == 0 and peak
-        rows = [maximum if finished else current, (names[0], data[1][field], "kWh", GOLD),
+        rows = [maximum if day or finished else current, (names[0], data[1][field], "kWh", GOLD),
                 (names[1], data[2][field], "kWh", CYAN)]
+    elif day:
+        rows = [maximum, ("Bis 12 Uhr", total["before"], "kWh", None),
+                ("Ab 12 Uhr", total["after"], "kWh", None)]
     else:
         # No duplicate site total. If the main figure already shows the
         # remaining energy, use the third line for tomorrow's peak instead.
         rows = [current, maximum, ("Heute noch", total["remaining"], "kWh", None)]
         if field == "remaining":
-            rows[-1] = ("Spitze morgen", None if tomorrow["partial"] else tomorrow["peak"], "kW", None)
+            rows[-1] = ("Spitze morgen", None if following["partial"] else following["peak"], "kW", None)
     for y, (label, value, unit, ink) in zip((102, 152, 202), rows):
         if ink:
             img.dot(1246, y, 7, ink)
@@ -97,17 +102,19 @@ def _metrics(img, data, tomorrow, names, field):
         img.text(label, x, y+9, "DmR25", SOFT, maximum=1540-w-x, bg=CARD)
 
 
-def render(week, names, stamp, info):
+def render(week, names, stamp, info, day=0):
+    """Show today (0) or tomorrow (1), keeping the update stamp relative to now."""
     img = Surface(1680, 256)
     now = datetime.fromtimestamp(stamp)
-    data = week[0]
-    today = data[0]
-    field = "remaining" if today["partial"] and today["remaining"] is not None else "kwh"
+    data = week[day]
+    total, following = data[0], week[day+1][0]
+    rest_only = day == 0 and total["partial"] and total["remaining"] is not None
+    field = "remaining" if rest_only else "kwh"
     _heading(img, now, names, info)
     img.box(20, 59, 1644, 184, CARD, 20)
     for x in (390, 1204):
         img.box(x, 86, 2, 130, RULE)
-    _energy(img, today, week[1][0], field)
-    draw_chart(img, data, now)
-    _metrics(img, data, week[1][0], names, field)
+    _energy(img, total, following, field, day)
+    draw_chart(img, data, now if day == 0 else None)
+    _metrics(img, data, following, names, field, day)
     return img.png()

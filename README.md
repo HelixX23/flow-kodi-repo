@@ -433,6 +433,8 @@ Die Jahreszeit wechselt am 1. März, 1. Juni, 1. September und 1. Dezember nach 
 
 Installiere **Solcast · Solarprognose** ab Version **1.1.0** und [richte deine Dachflächen ein](addons/script.solcast/README.md#erste-einrichtung). Das Add-on ist optional. Die Leiste unter dem Wetter nutzt die gespeicherten Prognosen ohne zusätzliche API-Abfragen. Drücke im Seitenmenü **Rechts** oder beim Wetter **Runter** und dann **OK** für die Sieben-Tage-Ansicht.
 
+Mit **Solcast 1.6.0** wechselt die Startseite bei Sonnenuntergang automatisch zur Prognose für morgen. Die Kurven und die Leistungsspitze gehören dann ebenfalls zu morgen. Darunter siehst du den erwarteten Ertrag für übermorgen. [Umschaltung und Ersatzzeit bei fehlenden Wetterdaten](addons/script.solcast/README.md#auf-der-startseite-von-zuhause)
+
 ## Eine neue Version veröffentlichen
 
 1. Dateien unter `addons/<addon-id>/` ändern.
