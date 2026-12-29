@@ -1,4 +1,5 @@
 """Solcast programme add-on. All Kodi UI operations stay on the main script thread."""
+import copy
 import os
 import queue
 import threading
@@ -46,6 +47,9 @@ class Dashboard:
     def update(self, info):
         now = time.time()
         self.info = info
+        self.config.names = self.config.display_names(info)
+        if self.roof > len(self.config.names) or len(self.config.names) < 2:
+            self.roof = 0
         self.week = build(info["series"], now)
         self.next_read = now + (1 if info.get("busy") else 60 - now % 60)
         publish(info, self.week)
@@ -55,7 +59,9 @@ class Dashboard:
         if self.worker or self.info.get("busy"):
             return
         response = queue.Queue()
-        config = self.config
+        # Do not change chart labels on the GUI thread until their series arrives.
+        config = copy.copy(self.config)
+        self.pending_mode = mode
 
         def run():
             try:
@@ -79,6 +85,12 @@ class Dashboard:
                 value = self.config.refresh("read")
                 value["error"] = "Abruf fehlgeschlagen. Einstellungen prüfen."
             self.update(value)
+            if self.pending_mode == "scan":
+                if value.get("scan_ok"):
+                    self.ui.notification(TITLE, "Erkannt · " + " und ".join(value["detected"]))
+                    self.next_read = 0
+                else:
+                    self.ui.ok(TITLE, value.get("error") or "Ein anderer Abruf läuft bereits.")
             refresh_panel()
         elif now >= self.next_read:
             self.update(self.config.refresh("read"))
@@ -89,15 +101,19 @@ class Dashboard:
     def draw(self):
         msg = ""
         if self.worker or self.info.get("busy"):
-            msg = "Solcast-Daten werden abgerufen …"
+            if self.config.sites is None and (not self.info.get("detected") or
+                    (self.worker and self.pending_mode == "scan")):
+                msg = "Solcast-Anlagen werden gesucht …"
+            else:
+                msg = "Solcast-Daten werden abgerufen …"
         elif not self.config.ready():
-            msg = "Anlagen in den Einstellungen einrichten"
+            msg = "API-Schlüssel in den Einstellungen eintragen"
         elif self.info.get("error"):
             msg = self.info["error"]
         elif not self.config.limit:
             msg = "API-Abrufe pausiert · Tageslimit 0"
         elif not any(self.info["series"]):
-            if self.info["used"] + len(self.config.sites) > self.config.limit:
+            if self.info["used"] + len(self.config.names) > self.config.limit:
                 msg = "Tagesbudget ausgeschöpft"
             elif not self.config.automatic:
                 msg = "Mit OK eine Prognose abrufen"
@@ -119,17 +135,35 @@ class Dashboard:
         if not self.config.ready():
             self.settings()
             return
-        total = len(self.config.sites)
+        total = len(self.config.names)
         available = max(0, self.info["limit"]-self.info["used"])
         if self.worker or self.info.get("busy"):
             self.ui.ok(TITLE, "Ein Abruf läuft bereits.")
         elif available < total:
             self.ui.ok(TITLE, "Für diese Prognose sind {} Anfragen nötig. "
                        "Heute noch verfügbar (UTC)   {}. Prüfe das Tageslimit.".format(total, available))
+        elif self.config.sites is None and not self.info.get("detected"):
+            if self.ui.yesno(TITLE, "Anlagen erkennen und Prognose abrufen? Eine Prognose "
+                             "verbraucht je Anlage eine Anfrage. Es sind noch {} verfügbar.".format(available)):
+                self.request("manual")
         elif self.ui.yesno(TITLE, "Prognose jetzt aktualisieren? Das verbraucht bis zu {} von "
                            "{} verbleibenden Anfragen in diesem Kodi-Profil. "
                            "Alle Apps teilen sich das Solcast-Kontolimit.".format(total, available)):
             self.request("manual")
+
+    def scan(self):
+        if self.worker or self.info.get("busy"):
+            self.ui.ok(TITLE, "Ein Abruf läuft bereits.")
+        elif not self.config.ready():
+            self.settings()
+        elif not self.config.limit:
+            self.ui.ok(TITLE, "Das Tageslimit 0 pausiert auch die Anlagensuche.")
+        elif self.config.sites is not None:
+            self.ui.ok(TITLE, "Manuell eingetragene IDs haben Vorrang. Leere unter "
+                       "„Manuelle Anlagen-IDs (optional)“ beide Felder für die automatische Erkennung.")
+            self.settings()
+        else:
+            self.request("scan")
 
     def settings(self):
         if self.worker or self.info.get("busy"):
@@ -146,6 +180,7 @@ class Dashboard:
             "Abrufe und Datenstand",
             "Prognose jetzt abrufen",
             "Einstellungen und API-Limit",
+            "Anlagen neu einlesen",
             "Heute anzeigen",
             "Dashboard schließen"])
         if choice == 0:
@@ -155,9 +190,11 @@ class Dashboard:
         elif choice == 2:
             self.settings()
         elif choice == 3:
+            self.scan()
+        elif choice == 4:
             self.day = 0
             self.dirty = True
-        elif choice == 4:
+        elif choice == 5:
             self.exit = True
 
     def handle(self, key):
@@ -170,7 +207,7 @@ class Dashboard:
             self.day = (self.day + (1 if key == RIGHT else -1)) % 7
             self.dirty = True
         elif key in (UP, DOWN):
-            n = len(self.config.sites)
+            n = len(self.config.names)
             self.roof = (self.roof + (1 if key == DOWN else -1)) % (n+1) if n > 1 else 0
             self.dirty = True
         elif key in OK:
@@ -200,8 +237,8 @@ def main():
     monitor = xbmc.Monitor()
     config = Config()
     if not config.ready():
-        xbmcgui.Dialog().ok(TITLE, "Trage deinen API-Schlüssel und die Resource ID jeder "
-                            "Dachfläche aus dem Solcast Toolkit ein. Voreingestellt sind "
+        xbmcgui.Dialog().ok(TITLE, "Trage nur deinen API-Schlüssel aus dem Solcast Toolkit ein. "
+                            "Kodi erkennt deine Dachflächen automatisch. Voreingestellt sind "
                             "10 Anfragen je UTC-Tag. Wenn andere Apps das Konto nutzen, "
                             "senke vor dem Speichern das API-Limit.")
         xbmcaddon.Addon().openSettings()

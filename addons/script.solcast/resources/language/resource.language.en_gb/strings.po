@@ -27,11 +27,11 @@ msgid "One request per site for each forecast or history update"
 msgstr ""
 
 msgctxt "#32004"
-msgid "Site 1 · Resource ID"
+msgid "Site 1 · Resource ID (optional)"
 msgstr ""
 
 msgctxt "#32005"
-msgid "Site 1 · Display name"
+msgid "Site 1 · Display name (optional)"
 msgstr ""
 
 msgctxt "#32006"
@@ -39,7 +39,7 @@ msgid "Site 2 · Resource ID (optional)"
 msgstr ""
 
 msgctxt "#32007"
-msgid "Site 2 · Display name"
+msgid "Site 2 · Display name (optional)"
 msgstr ""
 
 msgctxt "#32008"
@@ -51,7 +51,7 @@ msgid "All apps share up to 10 requests per UTC day"
 msgstr ""
 
 msgctxt "#32010"
-msgid "Daily limit on this device (0 pauses requests)"
+msgid "Daily limit for this Kodi profile (0 pauses all requests)"
 msgstr ""
 
 msgctxt "#32011"
@@ -66,8 +66,16 @@ msgctxt "#32013"
 msgid "Include estimates for earlier today"
 msgstr ""
 
+msgctxt "#32014"
+msgid "All you need for automatic site detection is your API key"
+msgstr ""
+
+msgctxt "#32015"
+msgid "Manual site IDs (optional)"
+msgstr ""
+
 msgctxt "#32100"
-msgid "Enter your key and one or two Resource IDs from the Solcast Toolkit. If other apps use this account, lower the API limit before saving."
+msgid "Enter your Solcast API key and leave both IDs blank to detect your sites. If other apps use this account, lower the API limit before saving."
 msgstr ""
 
 msgctxt "#32102"
@@ -75,23 +83,23 @@ msgid "Copy the key from the account menu in the Solcast Toolkit. Kodi masks it 
 msgstr ""
 
 msgctxt "#32104"
-msgid "Copy the Resource ID from the first site’s details in the Solcast Toolkit. Enter just the ID without the URL."
+msgid "Leave both IDs blank for automatic detection. To select a site manually, enter just its Resource ID from the Solcast Toolkit."
 msgstr ""
 
 msgctxt "#32105"
-msgid "Choose a short name for this roof in the dashboard."
+msgid "Leave blank to use the detected roof direction or site name. Enter a short name to override the label on the dashboard."
 msgstr ""
 
 msgctxt "#32106"
-msgid "Leave blank for one site. For a second roof, enter its own Resource ID. Each update then takes two requests."
+msgid "For two manually selected sites, fill in both IDs. For one, fill in only the first. Each update uses one request per site."
 msgstr ""
 
 msgctxt "#32108"
-msgid "The Solcast Hobby limit resets at midnight UTC. Allow for all devices and apps using this account. Kodi only counts its own requests."
+msgid "The account limit resets at 00:00 UTC. Kodi counts forecast and history requests for this profile. Site discovery is separate."
 msgstr ""
 
 msgctxt "#32110"
-msgid "Reduce this limit if other devices or apps use the same account. Each round must cover all sites. Set 0 to pause all requests."
+msgid "Reduce the limit if other devices or apps share this account. Each round must cover all sites. Set 0 to pause all requests, including site discovery."
 msgstr ""
 
 msgctxt "#32112"
@@ -100,4 +108,8 @@ msgstr ""
 
 msgctxt "#32113"
 msgid "If enough requests remain, one round a day fetches past estimates instead of forecasts. With two sites and 10 requests, this leaves four forecast rounds."
+msgstr ""
+
+msgctxt "#32115"
+msgid "Manual IDs take priority. Clear both fields to detect the sites associated with your API key automatically."
 msgstr ""

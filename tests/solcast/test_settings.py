@@ -32,14 +32,25 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual(self.xml.get('version'), '1')
         self.assertEqual([s.get('id') for s in self.xml.findall('section')], ['script.solcast'])
         self.assertEqual({key: node.findtext('default') for key, node in self.controls.items()}, {
-            'api_key': '', 'site1': '', 'site2': '', 'name1': 'Südost', 'name2': 'Südwest',
+            'api_key': '', 'site1': '', 'site2': '', 'name1': '', 'name2': '',
             'limit': '10', 'automatic': 'true', 'history': 'true',
         })
         self.assertEqual(self.controls['api_key'].findtext('control/hidden'), 'true')
-        for field in ('api_key', 'site1', 'site2'):
+        for field in ('api_key', 'site1', 'site2', 'name1', 'name2'):
             self.assertEqual(self.controls[field].findtext('constraints/allowempty'), 'true')
         for node in self.controls.values():
             self.assertEqual(node.findtext('level'), '0')
+
+    def test_key_only_setup_and_manual_override(self):
+        account = self.xml.find('section/category')
+        self.assertEqual(account.get('id'), 'account')
+        self.assertEqual([x.get('id') for x in account.iter('setting')], ['api_key', 'name1', 'name2'])
+        manual = self.xml.find('section/category[@id="manual"]')
+        self.assertEqual([x.get('id') for x in manual.iter('setting')], ['site1', 'site2'])
+        german = catalogue('de_de')
+        self.assertIn('genügt der API-Schlüssel', german[account.find('group').get('label')][1])
+        self.assertIn('beide Felder', german[manual.get('help')][1])
+        self.assertIn('Anlagenliste', german[self.xml.find('section/category[@id="requests"]').get('help')][1])
 
     def test_quota(self):
         limit = self.controls['limit']

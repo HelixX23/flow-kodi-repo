@@ -277,6 +277,121 @@ class Client(unittest.TestCase):
             self.assertEqual(error['series'], cached['series'])
             self.assertEqual(error['used'], 4)
 
+    def test_discovery_concurrent_and_separate_from_forecast_budget(self):
+        entered, release = threading.Event(), threading.Event()
+        def request(key, path):
+            self.assertEqual(path, "/rooftop_sites?format=json")
+            entered.set()
+            self.assertTrue(release.wait(5))
+            return json.dumps({"sites": [{"resource_id": ROOFS[0], "azimuth": -135},
+                                          {"resource_id": ROOFS[1], "azimuth": 135}]})
+        with patch.object(api, "_request", side_effect=request) as lookup, \
+                patch.object(api, "_fetch", self.data), ThreadPoolExecutor(max_workers=8) as pool:
+            startup = pool.submit(self.pull, sites=None)
+            try:
+                self.assertTrue(entered.wait(5))
+                reads = list(pool.map(lambda i: self.pull(sites=None), range(12)))
+                self.assertTrue(all(r["busy"] and r["used"] == 0 for r in reads))
+            finally:
+                release.set()
+            self.assertEqual(startup.result()["used"],4)
+            self.assertEqual(self.pull(sites=None)["used"],4)
+            self.assertEqual(lookup.call_count,1)
+            self.assertEqual(len(self.calls),4)
+
+    def test_discovery_handles_account_change_and_manual_cache_migration(self):
+        raw = json.dumps({"sites": [{"resource_id": ROOFS[0], "azimuth": -135, "latitude": 51.123456,
+                                     "tags": ["private-tower"], "api_key": KEY},
+                                    {"resource_id": ROOFS[1], "azimuth": 135}]})
+        with patch.object(api, "_request", return_value=raw) as lookup, patch.object(api, "_fetch",self.data):
+            first = self.pull()
+            after = self.pull(sites=None)
+            self.assertEqual(lookup.call_count,1)
+            self.assertEqual(after["series"], first["series"])
+            self.assertEqual(after["used"], first["used"])
+            self.assertEqual(after["detected"], ["Südost","Südwest"])
+            self.assertNotIn(KEY,str(after))
+            cached = (self.path/"solcast.sqlite3").read_bytes()
+            for item in (KEY, '51.123456', 'private-tower'):
+                self.assertNotIn(item.encode(),cached)
+            other = self.pull(key="new-key",sites=None,mode="read")
+            self.assertEqual(other["detected"],[])
+            self.assertFalse(any(other["series"]))
+            self.assertEqual(other["used"],4)
+            lookup.return_value = json.dumps({"sites":[{"resource_id":"different","azimuth":90}]})
+            self.assertEqual(self.pull(key="new-key",sites=None,mode="scan")["detected"],["West"])
+            self.assertEqual(lookup.call_count,2)
+
+    def test_empty_list_backoff_retry_and_bad_rescan(self):
+        with patch.object(api,"_request",return_value='{"sites":[]}') as lookup:
+            unavailable = self.pull(sites=None)
+            self.assertEqual(unavailable["used"],0)
+            self.assertIn("Keine eigene",unavailable["error"])
+            self.now += api.DAY
+            self.assertEqual(self.pull(sites=None)["error"],unavailable["error"])
+            self.assertEqual(lookup.call_count,1)
+            lookup.return_value = '{"sites":[{"resource_id":"one","azimuth":-90}]}'
+            success = self.pull(sites=None,mode="scan")
+            self.assertEqual(success["detected"],["Ost"])
+            self.assertEqual(success["used"],0)
+            lookup.return_value = 'bad-data'
+            fail = self.pull(sites=None,mode="scan")
+            self.assertTrue(fail["error"])
+            self.assertFalse(fail["scan_ok"])
+            self.assertEqual(fail["detected"],["Ost"])
+            self.assertEqual(self.pull(sites=None,mode="read")["detected"],["Ost"])
+            self.assertEqual(lookup.call_count,3)
+
+    def test_list_auth_and_account_limit(self):
+        with patch.object(api.http.client, 'HTTPSConnection') as conn:
+            reply = conn.return_value.getresponse.return_value
+            reply.status = 401
+            self.assertTrue(self.pull(sites=None)["error"])
+            self.assertTrue(self.pull(sites=None)["error"])
+            self.assertEqual(conn.call_count,1)
+            reply.status = 429
+            retry = self.pull(sites=None,mode="scan")
+            self.assertEqual(retry["used"],0)
+            self.assertIn('UTC',retry["error"])
+            self.assertIn('UTC',self.pull(mode="manual")["error"])
+            self.assertEqual(conn.call_count,2)
+            self.assertFalse(reply.read.called)
+
+    def test_discovery_validates_key_and_respects_budget(self):
+        with patch.object(api,'_request') as lookup, patch.object(api, "_fetch",self.data):
+            for bad in ["", "not a key", "bad\r\nvalue"]:
+                self.assertTrue(self.pull(sites=None,key=bad)["error"])
+            self.pull(sites=None,mode="scan",limit=0)
+            self.pull(sites=None,mode="read")
+            self.pull(sites=None,automatic=False)
+            lookup.assert_not_called()
+            lookup.return_value = json.dumps({"sites":[{"resource_id": rid} for rid in ROOFS]})
+            info = self.pull(sites=None,limit=1)
+            self.assertTrue(info["error"])
+            self.assertEqual(info["used"],0)
+            self.assertFalse(self.calls)
+            self.assertEqual(self.pull(sites=None,limit=2)["used"],2)
+            self.assertEqual(lookup.call_count,1)
+
+    def test_two_roof_storage_failure_returns_one_placeholder(self):
+        raw = json.dumps({"sites": [{"resource_id": rid} for rid in ROOFS]})
+        with patch.object(api, "_request", return_value=raw), \
+                patch.object(api, "_run", side_effect=api.sqlite3.OperationalError("locked")):
+            out = self.pull(sites=None)
+        self.assertTrue(out["error"])
+        self.assertEqual(out["series"], [[]])
+        self.assertFalse(out["next"])
+
+    def test_transient_directory_error_backs_off(self):
+        with patch.object(api, "_request", side_effect=api._Failure("offline")) as lookup:
+            self.assertTrue(self.pull(sites=None)["error"])
+            self.now += 60
+            self.assertTrue(self.pull(sites=None)["error"])
+            self.assertEqual(lookup.call_count, 1)
+            self.now += api.STEP
+            self.assertEqual(self.pull(sites=None)["used"], 0)
+            self.assertEqual(lookup.call_count, 2)
+
     def test_broken_db_fails_closed(self):
         (self.path / 'solcast.sqlite3').write_bytes(b'broken state')
         with patch.object(api, '_fetch', self.data):

@@ -1,14 +1,22 @@
-# Solcast · Solarprognose 1.1.1
+# Solcast · Solarprognose 1.2.0
 
 Inoffizielles Programm-Add-on für private Solcast-Hobbykonten. Das deutschsprachige Dashboard ist für Kodi 20 und neuer ausgelegt. Die ZIP-Datei enthält das Add-on mit Python-Quelltext, Hintergrunddienst und Grafiken. Es gibt keine zusätzlichen Add-on-Abhängigkeiten.
 
 ## Erste Einrichtung
 
 1. Installiere **Solcast · Solarprognose** unter **HelixX23 Repository → Programm-Add-ons** oder per ZIP-Datei. Öffne das Add-on. Die ältere Offline-Vorschau ist ein separater Eintrag.
-2. Öffne das [Solcast Toolkit](https://toolkit.solcast.com.au/). Den API-Schlüssel findest du im Kontomenü, die jeweilige **Resource ID** in den Details jeder Dachfläche. Kopiere jeweils nur den Wert.
-3. Trage in Kodi unter **Konto und Anlagen** den Schlüssel und die IDs ein. Ordne die erste ID der Voreinstellung **Südost**, die zweite **Südwest** zu oder wähle eigene kurze Namen. Für eine einzelne PV-Anlage lass die zweite ID leer.
-4. Überprüfe vor dem Speichern die Kategorie **API-Limit**. Mit den Vorgaben beginnt Kodi nach dem Speichern automatisch mit dem Abruf. Stelle das Gerät auf die Zeitzone deiner Anlage.
-5. Drücke im Dashboard **OK** und wähle **Abrufe und Datenstand**, um den letzten erfolgreichen Prognoseabruf und das verbleibende Budget zu sehen.
+2. Kopiere im [Solcast Toolkit](https://toolkit.solcast.com.au/) den API-Schlüssel aus dem Kontomenü.
+3. Trage unter **Konto und Anlagen** nur den Schlüssel ein. Lass die beiden Felder unter **Manuelle Anlagen-IDs (optional)** leer. Du kannst eigene kurze Anzeigenamen vergeben.
+4. Überprüfe vor dem Speichern die Kategorie **API-Limit**. Mit den Vorgaben erkennt Kodi nach dem Speichern die Anlagen und lädt die Prognose. Verwende auf dem Gerät die Zeitzone deiner Anlage.
+5. Drücke im Dashboard **OK → Abrufe und Datenstand**. Dort siehst du die erkannten Dachflächen, den letzten Prognoseabruf und das verbleibende Budget.
+
+### Automatische Anlagenerkennung
+
+Kodi liest die Liste deiner Anlagen einmal pro API-Schlüssel über HTTPS ein. Das Add-on berücksichtigt bis zu zwei eigene PV-Anlagen und filtert gekennzeichnete Solcast-Beispielanlagen heraus. Es ordnet die Dachflächen anhand ihrer Ausrichtung zu. Bei Südost und Südwest steht Südost an erster Stelle. Fehlt die Ausrichtung, verwendet Kodi nach Möglichkeit den Anlagennamen. Eigene Anzeigenamen haben Vorrang.
+
+Das Add-on speichert für die Erkennung die zugehörigen IDs und kurzen Bezeichnungen im lokalen Kodi-Profil. Es speichert weder die vollständige Listenantwort noch die Standortkoordinaten. Mit **OK → Anlagen neu einlesen** übernimmst du Änderungen aus dem Solcast Toolkit. Bei ausgeschalteter Automatik startet die erste Suche erst über diesen Menüpunkt oder zusammen mit **Prognose jetzt abrufen**. Das Tageslimit 0 pausiert auch die Suche.
+
+**Umstieg von älteren Versionen** – Vorhandene manuelle IDs werden weiterverwendet. Lösche beide IDs und speichere die Einstellungen, wenn du zur Erkennung wechseln möchtest. Um nur eine bestimmte Anlage zu nutzen, trage ausschließlich ihre Resource ID im ersten Feld ein. Die IDs findest du im Toolkit in den jeweiligen Anlagendetails.
 
 Das Schlüsselfeld ist maskiert. Kodi kann Einstellungen im lokalen Profil im Klartext speichern. Schütze deshalb auch deine Profilkopien und Backups. Veröffentliche keine Einstellungsdateien. Das Add-on übermittelt den Schlüssel nur im Autorisierungsheader an die Solcast-API über HTTPS.
 
@@ -18,7 +26,7 @@ Das Schlüsselfeld ist maskiert. Kodi kann Einstellungen im lokalen Profil im Kl
 | --- | --- |
 | Links / rechts | Heute und sechs weitere Tage durchblättern |
 | Hoch / runter | Zwischen Gesamtansicht und den zwei Dachflächen wechseln |
-| OK oder Kontextmenü | Status, manuelle Prognose, Einstellungen oder heutige Ansicht öffnen |
+| OK oder Kontextmenü | Status, manuelle Prognose, Anlagensuche, Einstellungen oder heutige Ansicht öffnen |
 | Zurück | Dashboard schließen |
 
 ## Auf der Startseite von Zuhause
@@ -31,7 +39,7 @@ Die Leiste verwendet die gespeicherten Daten und verbraucht keine zusätzlichen 
 
 ## Wie das Tagesbudget funktioniert
 
-Das [Solcast-Hobbykonto](https://docs.solcast.com.au/docs/section/rooftop-sites-hobbyist) erlaubt bis zu zehn Anfragen je UTC-Tag für alle Geräte und Anwendungen zusammen. Der Zähler unten rechts erfasst nur die Versuche dieses Kodi-Profils. Bei Verwendung in mehreren Profilen oder Geräten die Teilbudgets so wählen, dass sie zusammen das Kontolimit einhalten. Beispiel bei zwei Dachflächen und zwei Geräten mit demselben Konto sind 6 und 4 Anfragen.
+Das [Solcast-Hobbykonto](https://docs.solcast.com.au/docs/section/rooftop-sites-hobbyist) erlaubt bis zu zehn Anfragen je UTC-Tag für alle Geräte und Anwendungen zusammen. Der Zähler unten rechts erfasst die Prognose- und Rückblickabrufe dieses Kodi-Profils. Die separate Metadatenabfrage der [Anlagenliste](https://github.com/BJReplay/ha-solcast-solar/blob/main/FAQ.md) belastet nach den Erfahrungen anderer Integrationen das Prognosekontingent nicht. Bei Verwendung in mehreren Profilen oder Geräten die Teilbudgets so wählen, dass sie zusammen das Kontolimit einhalten. Beispiel bei zwei Dachflächen und zwei Geräten mit demselben Konto sind 6 und 4 Anfragen.
 
 | Einstellung | Wirkung |
 | --- | --- |
@@ -51,8 +59,8 @@ Ein Strich zeigt fehlende Daten an. Summen setzen vollständige Werte aller bete
 
 ## Fehlerbehebung
 
-- **Keine Daten** – Prüfe Schlüssel, unterschiedliche Resource IDs, Gerätezeit, Internetzugang und Tagesbudget. Mit ausgeschalteter Automatik wähle **OK → Prognose jetzt abrufen**.
-- **Zugriff verweigert** – Prüfe Schlüssel und Anlagen-IDs. Korrigiere die Einstellungen oder versuche nach der Korrektur einen manuellen Abruf.
+- **Keine Daten** – Prüfe Schlüssel, Gerätezeit, Internetzugang und Tagesbudget. Versuche **OK → Anlagen neu einlesen**. Prüfe bei manueller Auswahl die eingegebenen IDs. Mit ausgeschalteter Automatik wähle **OK → Prognose jetzt abrufen**.
+- **Zugriff verweigert** – Prüfe den Schlüssel und gegebenenfalls manuell eingetragene Anlagen-IDs. Korrigiere die Einstellungen oder versuche nach der Korrektur einen manuellen Abruf.
 - **Anfragelimit bei Solcast** – Kodi pausiert weitere Abrufe bis zum nächsten UTC-Tag. Prüfe, welche Geräte das Konto nutzen.
 - **Veraltete Werte** – Öffne den Datenstand im Menü. Bei einem Verbindungsfehler bleiben vorhandene Werte mit ihrem ursprünglichen Zeitstempel im Speicher.
 

@@ -1,6 +1,6 @@
 """Solcast Hobbyist client. Only the standard library is needed, including on Kodi.
 
-A short, durable transaction reserves each request *before* opening the socket.
+A short, durable transaction reserves each metered request before opening the socket.
 The foreground script and service can therefore share one local request budget.
 No DB lock is held during HTTPS. Cached values are period-average AC power in kW,
 indexed by the UTC end of their 30-minute interval.
@@ -17,6 +17,8 @@ import re
 import sqlite3
 import ssl
 import time
+
+from .solar_sites import parse_sites
 
 FORECAST = 'forecasts'
 HISTORY = 'estimated_actuals'
@@ -66,12 +68,10 @@ def _parse(raw, kind):
         raise _Failure(_BAD) from None
 
 
-def _fetch(key, site, kind):
-    # Fixed endpoint, validated resource ID, no HTTP redirects and no key in URL.
-    hours = 168 if kind == FORECAST else 24
-    path = '/rooftop_sites/{}/{}?format=json&hours={}'.format(site, kind, hours)
+def _request(key, path):
+    # Fixed host, no redirects and no key in URL. Never return error bodies.
     headers = {'Authorization': 'Bearer ' + key, 'Accept': 'application/json',
-               'User-Agent': 'Kodi-Solcast/1.0'}
+               'User-Agent': 'Kodi-Solcast/1.2'}
     try:
         ctx = ssl.create_default_context()
         with closing(http.client.HTTPSConnection('api.solcast.com.au', timeout=3.5,
@@ -91,12 +91,18 @@ def _fetch(key, site, kind):
                 raise _Failure(message, status)
             raw = response.read(_MAX_BYTES + 1)
             if len(raw) > _MAX_BYTES:
-                raise _Failure(_BAD)
-            return _parse(raw, kind)
+                raise _Failure('Die Antwort von Solcast ist zu groß.')
+            return raw
     except ssl.SSLError:
         raise _Failure('Sichere Verbindung zu Solcast fehlgeschlagen. Gerätezeit prüfen.') from None
     except (OSError, http.client.HTTPException, ValueError):
         raise _Failure('Solcast nicht erreichbar. Internetverbindung prüfen.') from None
+
+
+def _fetch(key, site, kind):
+    hours = 168 if kind == FORECAST else 24
+    path = '/rooftop_sites/{}/{}?format=json&hours={}'.format(site, kind, hours)
+    return _parse(_request(key, path), kind)
 
 
 @contextmanager
@@ -187,11 +193,20 @@ def _merge(item, kind, points, now):
         item['updated'] = now
 
 
-def _settings(key, sites):
+def _key_error(key):
     if not key:
         return 'Bitte den Solcast-API-Schlüssel eintragen.'
     if not re.fullmatch(r'[A-Za-z0-9._~+\-=/]{1,256}', key):
         return 'Ungültiges Format des Solcast-API-Schlüssels.'
+    return ''
+
+
+def _settings(key, sites):
+    problem = _key_error(key)
+    if problem:
+        return problem
+    if len(sites) == 2 and not sites[0] and sites[1]:
+        return 'Bitte die erste Anlagen-ID ausfüllen oder beide Felder leeren.'
     if len(sites) not in (1, 2) or not all(
             re.fullmatch(r'[A-Za-z0-9_\-]{1,128}', s) for s in sites):
         return 'Bitte eine oder zwei gültige Solcast-Anlagen-IDs eintragen.'
@@ -296,15 +311,81 @@ def _run(db, config, key, sites, limit, automatic, history, mode, clock, stoppin
     return info
 
 
+def _discover(db, key, limit, automatic, mode, clock, stopping):
+    """Cache only the ID and label pairs for this key, separately from forecast usage.
+
+    Reuse the profile's network lease so a simultaneous dashboard and service
+    startup can never both request the list. A failed rescan keeps the last list.
+    """
+    now = clock()
+    tag = hashlib.sha256(key.encode('utf-8')).hexdigest()
+    owner = os.urandom(16).hex()
+    with _transaction(db) as data:
+        entry = data.get('directory', {})
+        if entry.get('account') != tag:
+            entry = {'account': tag}
+        rows = entry.get('rows', [])
+        used = data['usage'].get(str(now // DAY), 0)
+        busy = data.get('expires', 0) > now
+        error = _key_error(key)
+        result = dict(rows=rows, used=used, busy=busy, error=error, next=0, scanned=False)
+        if error or busy or not limit or (stopping and stopping()):
+            return result
+        if data.get('blocked', 0) > now:
+            result.update(error=_LIMIT, next=data['blocked']+60 if automatic else 0)
+            return result
+        if rows and mode != 'scan':
+            return result
+        if mode in ('read', 'auto'):
+            wait = entry.get('retry', 0)
+            if entry.get('error') and entry['error'] != _LIMIT:
+                result['error'] = entry['error']
+            if not automatic or entry.get('invalid'):
+                return result
+            if wait > now or mode == 'read':
+                result['next'] = max(wait, now)
+                return result
+        data.update(owner=owner, expires=now + 60)
+    # This metadata call is separate from the metered power data endpoints.
+    try:
+        raw = _request(key, '/rooftop_sites?format=json')
+        try:
+            rows = parse_sites(raw)
+        except ValueError as exc:
+            # Empty or ambiguous lists require an explicit scan or manual IDs.
+            raise _Failure(str(exc), 'invalid_list') from None
+        entry = {'account': tag, 'rows': rows}
+        result.update(rows=rows, scanned=True, error='')
+    except _Failure as exc:
+        error = str(exc)
+        if exc.status in (400, 404, 422):
+            error = 'Anlagenliste nicht verfügbar. IDs können manuell eingetragen werden.'
+        retry = ((now // DAY + 1) * DAY + 60 if exc.status == 429 else now + STEP)
+        invalid = exc.status in (400, 401, 403, 404, 422, 'invalid_list')
+        if not rows:
+            entry.update(error=error, retry=retry, invalid=invalid)
+        result.update(error=error, next=retry if automatic and not invalid else 0)
+    finally:
+        with _transaction(db) as data:
+            if data.get('owner') != owner:
+                result.update(rows=[], busy=True, scanned=False)
+            else:
+                data.update(directory=entry, expires=0, owner='')
+                if result['error'] == _LIMIT:
+                    data['blocked'] = (now // DAY + 1) * DAY
+    return result
+
+
 def refresh(profile, key, sites, limit=10, automatic=True, history=True,
             mode='auto', now=None, stopping=None):
     """Get cached data and optionally refresh. Times are Unix seconds.
 
     mode='read' never contacts Solcast. 'auto' respects the daylight schedule
     and 'manual' explicitly requests one forecast round, never bypassing quota.
+    sites=None selects account discovery. 'scan' refreshes the site list only.
     Series are sorted (UTC period_end, kW) pairs in input site order.
     """
-    if mode not in ('auto', 'manual', 'read'):
+    if mode not in ('auto', 'manual', 'read', 'scan'):
         raise ValueError('Unbekannter Aktualisierungsmodus')
     try:
         limit = max(0, min(10, int(limit)))
@@ -312,14 +393,32 @@ def refresh(profile, key, sites, limit=10, automatic=True, history=True,
         limit = 0
     clock = (lambda: int(time.time())) if now is None else (lambda: int(now))
     key = str(key or '').strip()
+    manual = sites is not None
     sites = [str(site or '').strip() for site in (sites or [])]
-    # Only a one-way configuration tag is stored, never API keys or site IDs.
-    config = hashlib.sha256(json.dumps([key, sites]).encode('utf-8')).hexdigest()
     try:
         os.makedirs(profile, mode=0o700, exist_ok=True)
         with closing(sqlite3.connect(os.path.join(profile, 'solcast.sqlite3'), timeout=2)) as db:
-            return _run(db, config, key, sites, limit, automatic, history, mode, clock, stopping)
+            directory = None
+            if not manual:
+                directory = _discover(db, key, limit, automatic, mode, clock, stopping)
+                sites = [entry[0] for entry in directory['rows']]
+                if not sites:
+                    # Keep one empty chart lane while the list is unavailable.
+                    return dict(series=[[]], used=directory['used'], limit=limit,
+                                updated=0, busy=directory['busy'], error=directory['error'],
+                                next=directory['next'], detected=[])
+            # Preserve the v1.1 cache and schedule if the same IDs were entered by hand.
+            config = hashlib.sha256(json.dumps([key, sites]).encode('utf-8')).hexdigest()
+            if mode == 'scan' or (directory and directory['error']):
+                mode = 'read'
+            info = _run(db, config, key, sites, limit, automatic, history, mode, clock, stopping)
+            if directory:
+                info['detected'] = [entry[1] for entry in directory['rows']]
+                if directory['error']:
+                    info.update(error=directory['error'], next=directory['next'])
+                info['scan_ok'] = directory['scanned']
+            return info
     except (OSError, sqlite3.Error, KeyError, ValueError, TypeError, IndexError,
             AttributeError, OverflowError):
-        return dict(series=[[] for _ in sites], used=limit, limit=limit, updated=0,
+        return dict(series=[[] for _ in sites] if manual else [[]], used=limit, limit=limit, updated=0,
                     error=_STORAGE, next=0, busy=False)

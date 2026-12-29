@@ -136,6 +136,11 @@ class Integration(unittest.TestCase):
             assert method=='GET' and 'my-test-key' not in path
             assert headers['Authorization']=='Bearer my-test-key'
             self.calls.append(path)
+            if path == '/rooftop_sites?format=json':
+                reply = conn.getresponse.return_value
+                reply.status = 200
+                reply.read.return_value = json.dumps({"sites": self.site_rows}).encode()
+                return
             history = 'estimated_actuals' in path
             key = 'estimated_actuals' if history else 'forecasts'
             series = []
@@ -323,6 +328,98 @@ class Integration(unittest.TestCase):
             series.append([])
             validate(render(build(series,self.now),['Südost','Südwest'],0,0,self.now,info,
                             'Langer Fehlertext '*18))
+
+    def key_only(self):
+        self.config.data["api_key"] = "my-test-key"
+        self.site_rows = [dict(resource_id="y-southwest", azimuth=135),
+                          dict(resource_id="example", tags=["-solcast-sample-site"]),
+                          dict(resource_id="x-southeast", azimuth=-135)]
+
+    def test_key_only_first_run_dashboard_then_service(self):
+        self.addon.openSettings.side_effect = self.key_only
+        self.app.main()
+        dash = self.dashboard()
+        self.assertEqual(self.calls[0], '/rooftop_sites?format=json')
+        self.assertEqual(len(self.calls), 5)
+        self.assertEqual(dash.info['used'], 4)
+        self.assertEqual(dash.config.names, ['Südost', 'Südwest'])
+        self.assertIn('x-southeast', self.calls[1])
+        self.assertIn('y-southwest', self.calls[2])
+        self.assertNotIn('example', str(self.calls))
+        self.assertNotIn('my-test-key', str(self.calls))
+        self.assertNotIn('x-southeast', str(dash.info))
+        self.assertIsNotNone(dash.week[0][0]['kwh'])
+        for r in range(3):
+            self.assertEqual(dash.roof, r)
+            dash.draw()
+            validate(dash.window.changes[-1])
+            dash.handle(4)
+        self.config.data['name1'] = "Garage"
+        self.svc.main()
+        self.xbmc.log.assert_not_called()
+        dash = self.dashboard()
+        self.assertEqual(dash.config.names, ['Garage', 'Südwest'])
+        self.assertEqual(len(self.calls), 5)
+        self.assertEqual(self.config.data['site1'], '')
+        self.assertEqual(self.config.data['site2'], '')
+
+    def test_key_only_service_first_and_panel(self):
+        self.key_only()
+        def wait(seconds):
+            validate(Path(self.properties['Solcast.Panel']).read_bytes(), 1680, 256)
+            self.assertEqual(self.properties['Solcast.Used'], '4')
+            return True
+        self.monitor.waitForAbort.side_effect = wait
+        self.svc.main()
+        self.xbmc.log.assert_not_called()
+        self.assertEqual(self.dashboard().config.names, ['Südost','Südwest'])
+        self.assertEqual(len(self.calls),5)
+
+    def test_manual_mode_key_only_and_rescan_after_removing_site(self):
+        self.key_only()
+        self.config.data['automatic'] = 'false'
+        self.svc.main()
+        dash = self.dashboard()
+        self.assertFalse(self.calls)
+        dash.draw()
+        self.dialog.yesno.return_value = True
+        dash.manual()
+        dash.worker.join()
+        dash.poll()
+        self.assertEqual(len(self.calls), 3)
+        self.assertEqual(dash.info['used'], 2)
+        dash.handle(3)
+        self.assertEqual(dash.roof, 2)
+        self.site_rows = self.site_rows[:1]
+        self.dialog.select.return_value = 3
+        dash.handle(7)
+        dash.worker.join()
+        dash.poll()
+        self.assertEqual(self.calls[-1], '/rooftop_sites?format=json')
+        self.assertEqual(len(self.calls), 4)
+        self.assertEqual(dash.info['used'], 2)
+        self.assertEqual(dash.roof, 0)
+        self.assertEqual(dash.config.names, ['Südwest'])
+        self.assertIsNone(dash.week[0][0]['kwh'])
+        dash.draw()
+        validate(dash.window.changes[-1])
+        self.dialog.notification.assert_called_once()
+
+    def test_no_discovery_if_paused_or_manual(self):
+        self.key_only()
+        self.config.data['limit'] = '0'
+        self.svc.main()
+        dash = self.dashboard()
+        dash.scan()
+        self.assertFalse(self.calls)
+        self.config.data['limit'] = '10'
+        self.config.enable()
+        dash = self.dashboard()
+        self.assertEqual(len(self.calls), 4)
+        self.assertFalse(any(path == '/rooftop_sites?format=json' for path in self.calls))
+        dash.scan()
+        self.assertEqual(self.config.data['site1'], 'x-southeast')
+        self.assertEqual(len(self.calls), 4)
 
     def test_metadata(self):
         manifest=ET.parse(ADDON/'addon.xml').getroot()

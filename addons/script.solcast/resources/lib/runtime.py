@@ -24,21 +24,29 @@ class Config:
         integer = settings.getInt if settings is not None else addon.getSettingInt
         self.key = read("api_key").strip()
         first, second = read("site1").strip(), read("site2").strip()
-        self.sites = [first, second] if second else [first]
-        self.names = []
-        for i, default in enumerate(("Südost", "Südwest")[:len(self.sites)], 1):
-            self.names.append(" ".join(read("name{}".format(i)).split())[:36] or default)
+        # Empty IDs enable discovery. Keep existing manual configurations intact.
+        self.sites = [first, second] if second else ([first] if first else None)
+        self.labels = [" ".join(read("name{}".format(i)).split())[:36] for i in (1, 2)]
+        self.names = self.display_names({})
         self.limit = max(0, min(integer("limit"), 10))
         self.automatic = boolean("automatic")
         self.history = boolean("history")
 
     def ready(self):
-        return bool(self.key and self.sites[0])
+        return bool(self.key)
+
+    def display_names(self, status):
+        if self.sites is None:
+            defaults = status.get("detected") or ["Anlage"]
+        else:
+            defaults = ("Südost", "Südwest")[:len(self.sites)]
+        return [self.labels[i] or name for i, name in enumerate(defaults)]
 
     def refresh(self, mode, stopping=None):
         status = solar_api.refresh(self.profile, self.key, self.sites, self.limit,
                                    self.automatic, self.history, mode=mode, stopping=stopping)
         status["automatic"] = self.automatic
+        self.names = self.display_names(status)
         return status
 
     @property
@@ -51,7 +59,7 @@ def _stamp(timestamp):
 
 
 def status_text(config, info):
-    count = len(config.sites)
+    count = len(config.names)
     free = max(0, info["limit"]-info["used"])
     estimate = config.automatic and config.history and config.limit >= 2*count
     mode = "automatisch" if config.automatic else "nur manuell"
@@ -64,6 +72,13 @@ def status_text(config, info):
              "Letzte Prognose für alle Anlagen   " + _stamp(info["updated"]),
              "Nächster geplanter Abruf   " + _stamp(info.get("next")),
              "Rückblick   " + ("bis zu eine Runde am Tag" if estimate else "nicht eingeplant")]
+    if config.sites is None and not info.get("detected"):
+        lines = [lines[0], "Heute (UTC)   {} von {} Anfragen · {}".format(
+            info["used"], info["limit"], mode), "Anlagen noch nicht erkannt · OK → Anlagen neu einlesen"]
+    else:
+        source = "Manuell ausgewählt" if config.sites else "Automatisch erkannt"
+        labels = " und ".join(config.names).replace("[", "(").replace("]", ")")
+        lines.append(source + "   " + labels)
     if info.get("error"):
         lines += ["", "[B]Hinweis[/B]", info["error"]]
     if info.get("busy"):
@@ -71,7 +86,8 @@ def status_text(config, info):
     lines += ["", "[B]Solcast-Hobbykonto[/B]",
               "Bis zu 10 Anfragen pro UTC-Tag für alle Apps und Geräte zusammen. "
               "Um 00:00 UTC beginnt ein neuer Tag. Der Zähler erfasst nur dieses Kodi-Profil. "
-              "Auch manuelle und fehlgeschlagene Versuche zählen. "
+              "Manuelle und fehlgeschlagene Prognose- und Rückblickabrufe zählen mit. "
+              "Die separate Anlagensuche wird lokal gespeichert. "
               "Senke das Tageslimit in den Einstellungen, wenn du das Konto anderswo verwendest.",
               "", "[B]Angezeigte Daten[/B]",
               "Solcast schätzt die mittlere Leistung je halber Stunde. Die Werte stammen "
